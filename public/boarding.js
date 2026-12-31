@@ -15,6 +15,8 @@ en:{
   mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
   monl:['January','February','March','April','May','June','July','August','September','October','November','December'],
   cal_tap:'Tap a stay to open it. To change its kennel, open it and use “Move”, or hold and drag it.',
+  planner:'Booking planner', days_n:n=>`${n} days`, available:'Available', due_out:'Due out', pet_out:n=>`${n} out`,
+  lg_booked:'Booked', lg_free:'Free', lg_due:'Due out', lg_alert_s:'Alert', cal_prev:'Previous days', cal_next:'Next days',
   prev:'Earlier', next:'Later', today:'Today',
   leg_fit:'What fits in each kennel', fit_h_rec2:'1 of any size, or 2 up to large', fit_h_large:'1 of any size', fit_h_upto2:'1 of any size, or 2 up to large',
   fit_rec1:"Lucy's dogs, 1 each (up to large) · max 2 free by pairing them", fit_cat:' · 1 more if needed', fit_hand:'Anything else only by hand, with a confirmation (never in Rec 1).',
@@ -114,6 +116,8 @@ es:{
   mon:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
   monl:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
   cal_tap:'Toca una estancia para abrirla. Para cambiarla de jaula, ábrela y usa «Mover», o mantenla pulsada y arrástrala.',
+  planner:'Planificador', days_n:n=>`${n} días`, available:'Libres', due_out:'Sale', pet_out:n=>`${n} sale`,
+  lg_booked:'Reservado', lg_free:'Libre', lg_due:'Sale', lg_alert_s:'Alerta', cal_prev:'Días anteriores', cal_next:'Días siguientes',
   prev:'Antes', next:'Después', today:'Hoy',
   leg_fit:'Qué cabe en cada jaula', fit_h_rec2:'1 de cualquier tamaño, o 2 hasta grande', fit_h_large:'1 de cualquier tamaño', fit_h_upto2:'1 de cualquier tamaño, o 2 hasta grande',
   fit_rec1:'perros de Lucy, 1 por jaula (hasta grande) · máx. 2 libres juntándolos', fit_cat:' · 1 más si hace falta', fit_hand:'Lo demás, solo a mano y con confirmación (nunca en Rec 1).',
@@ -656,8 +660,8 @@ const isEmg=b=>!!CAGE[b.cage].res||CAGE[b.cage].tier===4||isOver(b);
    ============================================================ */
 const VIEWS=['today','cal','new','clients'];
 let view=(location.hash.slice(1)||'today');if(!VIEWS.includes(view))view='today';
-let calStart=add(TODAY,-3);
-const DAYS=21;
+let calStart=TODAY;
+let calDays=7;
 const MAXD=6;            /* most animals in one booking (same family) */
 let authing=false;       /* true while the sign-in screen is showing */
 let recovering=false;    /* true while the "new password" screen is showing (came from the e-mail link) */
@@ -832,41 +836,51 @@ function viewToday(){
 }
 
 /* ---------- Calendar ---------- */
+function monthPill(start,days){
+  const a=parse(start),b=parse(add(start,days-1));
+  const ma=T.mon[a.getUTCMonth()],mb=T.mon[b.getUTCMonth()];
+  return a.getUTCMonth()===b.getUTCMonth()&&a.getUTCFullYear()===b.getUTCFullYear()?ma:`${ma} – ${mb}`;
+}
+function dayLabel(d){const dt=parse(d);return `${dt.getUTCDate()} ${T.mon[dt.getUTCMonth()]}`}
+/* open health problems for a pet, including stays that are not today */
+function petOpenIssue(id){return observations.some(o=>o.dog===id&&o.kind==='problem'&&!issueDone(o))}
+function petAlert(p){return !!(p&&(hasAlert(p)||p.meds||petOpenIssue(p.id)))}
+function staysOn(cage,day){return bookings.filter(b=>b.cage===cage&&covers(b,day))}
+function staysOut(cage,day){return bookings.filter(b=>b.cage===cage&&b.end===day)}
+function plannerCell(c,day){
+  if(c.off)return `<div class="pcell off" aria-hidden="true"></div>`;
+  const here=staysOn(c.id,day),out=staysOut(c.id,day);
+  const pets=here.flatMap(bPets);
+  const leaving=out.flatMap(bPets).filter(p=>!pets.some(x=>x.id===p.id));
+  const shown=pets.length?pets:leaving;
+  if(!shown.length)return `<button type="button" class="pcell free" data-act="kennel" data-k="${c.id}">${T.lg_free}</button>`;
+  const due=!pets.length;
+  const names=shown.slice(0,2).map(p=>esc(p.name)).join(' + ');
+  const extra=shown.length>2?shown.length-2:(shown.some(p=>p.notes)?1:0);
+  const alert=shown.some(petAlert);
+  const size=`<span class="badges">${badges(shown.map(p=>p.size))}</span>`;
+  const outLine=leaving.length&&pets.length?`<small>${leaving.length===1?T.pet_out(esc(leaving[0].name)):T.due_out}</small>`:due?`<small>${T.due_out}</small>`:'';
+  const one=here.length===1&&!leaving.length?here[0]:(here.length===0&&out.length===1?out[0]:null);
+  const drag=one?` class="pcell bar ${due?'due':'book'}${one.id===justMoved?' arrive':''}" data-b="${one.id}"`:` class="pcell ${due?'due':'book'}" data-act="kennel" data-k="${c.id}"`;
+  const label=`${shown.map(p=>p.name).join(' + ')}${due?', '+T.due_out:''}, ${dayLabel(day)}`;
+  return `<button type="button"${drag} aria-label="${esc(label)}">${alert?'<span class="alertx" aria-hidden="true">✚</span>':''}${size}<span class="pn"><b>${names}</b>${outLine}</span>${extra?`<span class="plus">+${extra}</span>`:''}</button>`;
+}
 function viewCal(){
-  const end=add(calStart,DAYS-1);
-  const a=parse(calStart),b=parse(end);
-  const ml=a.getUTCMonth()===b.getUTCMonth()?`${cap(T.monl[a.getUTCMonth()])} ${a.getUTCFullYear()}`:`${cap(T.monl[a.getUTCMonth()])} – ${cap(T.monl[b.getUTCMonth()])}`;
-  const W=`calc(var(--cw) * ${DAYS})`;
-  const ti=diff(calStart,TODAY);
-  const tcol=(ti>=0&&ti<DAYS)?`<div class="tcol" style="left:calc(var(--cw) * ${ti})"></div>`:'';
-  let h=`${spSwitch()}<div class="cal-head"><h1>${ml}</h1>
-  <div class="navbtns"><button class="btn sm" data-act="prev">‹ ${T.prev}</button><button class="btn sm" data-act="today">${T.today}</button><button class="btn sm" data-act="next">${T.next} ›</button></div></div>
-  <p class="sub">${T.cal_tap}</p>
-  <div class="legend"><span><i class="sw"></i>${T.lg_stay}</span><span><span class="ax">⚠</span> ${T.lg_alert}</span>${sp==='dog'
-    ?`<span><i class="sw e"></i>${T.lg_emg}</span><span>${badges(ALL)} ${T.lg_size}</span><span>✂ ${T.lg_groom}</span><span><span class="vx">✚</span> ${T.lg_vet}</span><span>👥 ${T.lg_mix}</span><span>📏 ${T.lg_szok}</span>`
-    :`<span><i class="sw e"></i>${T.lg_over}</span><span>${badges(['C','C'])} ${T.lg_cats}</span><span><span class="vx">✚</span> ${T.lg_vet}</span>`}</div>
-  <details class="fitleg" id="fitleg"${fitOpen?' open':''}><summary>📐 ${T.leg_fit}</summary>
-   <dl>${fitGroups(sp).map(g=>`<div${g.off?' class="off"':''}><dt>${g.name}</dt><dd>${g.t}</dd></div>`).join('')}</dl>
-   <p class="hint">${sp==='dog'?T.fit_hand+' ':''}${T.k_tap}</p></details>
-  <div class="cal-scroll" id="calScroll"><div class="cal">`;
-  let days='',free='';
-  for(let i=0;i<DAYS;i++){
-    const d=add(calStart,i),dt=parse(d),wd=dt.getUTCDay();
-    days+=`<div class="dc${d===TODAY?' today':''}${wd===0||wd===6?' we':''}"><small>${T.wd[wd].slice(0,2)}</small><b>${dt.getUTCDate()}</b></div>`;
-    const f=freeCount(d,sp);
-    free+=`<div class="fc${f===0?' zero':f<=(sp==='dog'?3:1)?' low':''}">${f}</div>`;
-  }
-  h+=`<div class="row hrow"><div class="lab"><small>${T.cage}</small></div><div class="track" style="width:${W}">${days}</div></div>`;
-  h+=`<div class="row frow"><div class="lab"><small>${T.free}</small></div><div class="track" style="width:${W}">${free}</div></div>`;
+  const days=[];for(let i=0;i<calDays;i++)days.push(add(calStart,i));
+  let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><span class="monthpill">${monthPill(calStart,calDays)}</span>
+  <div class="dayseg" role="group" aria-label="${T.planner}">${[3,7,14].map(n=>`<button type="button" data-act="caldays" data-n="${n}" aria-pressed="${calDays===n}">${T.days_n(n)}</button>`).join('')}</div></div>
+  <div class="plan-nav"><button class="parrow" type="button" data-act="prev" aria-label="${T.cal_prev}">‹</button><button class="parrow" type="button" data-act="next" aria-label="${T.cal_next}">›</button></div>
+  <div class="plan-scroll" id="calScroll"><div class="planner" style="--days:${calDays}">
+  <div class="prow dates">${days.map(d=>`<div class="pday${d===TODAY?' today':''}">${dayLabel(d)}</div>`).join('')}</div>
+  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav">${freeCount(d,sp)}</div>`).join('')}</div>`;
   ZONES[sp].forEach(z=>{
-    const note=z==='large'?T.z_large_note:'';   /* long notes (Rec 1, cats) live in the "what fits" list and the kennel sheet */
-    h+=`<div class="row zrow"><div class="lab">${T['z_'+z]}${note?` <em>· ${note}</em>`:''}</div></div>`;
+    h+=`<div class="pzone"><span>${T.cage}</span><b>${T['z_'+z]}</b></div>`;
     CAGES.filter(c=>c.zone===z).forEach(c=>{
-      const bars=c.off?'':cageBars(c),tall=!c.off&&c._lanes>2?` style="height:${8+c._lanes*23}px"`:'';   /* 3 or more stays at once (J4): the row grows */
-      h+=`<div class="row crow${c.res?' res':''}${c.off?' off':''}" data-cage="${c.id}"${tall}><button class="lab klab" type="button" data-act="kennel" data-k="${c.id}" aria-label="${cname(c)}${c.res?` · ${c.res} (Lucy)`:''}"><b>${clabel(c)}</b>${chint(c)?`<small>${chint(c)}</small>`:''}</button><div class="track" style="width:${W}">${c.off?'':tcol+bars}</div></div>`;
+      h+=`<div class="prow crow${c.res?' res':''}${c.off?' off':''}" data-cage="${c.id}"><button class="plab klab" type="button" data-act="kennel" data-k="${c.id}"><b>${clabel(c)}</b>${chint(c)?`<small>${chint(c)}</small>`:''}</button>${days.map(d=>plannerCell(c,d)).join('')}</div>`;
     });
   });
-  return h+`</div></div>`;
+  return h+`</div></div>
+  <div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div>`;
 }
 /* the folded "what fits" list remembers if it was open */
 let fitOpen=false;
@@ -874,7 +888,7 @@ document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='fitleg')fitOp
 /* tapping a kennel name: what it takes, and who is in it on the nights shown in the calendar */
 function openKennel(id){
   const c=CAGE[id];if(!c)return;
-  const rEnd=add(calStart,DAYS);
+  const rEnd=add(calStart,calDays);
   const bs=bookings.filter(b=>b.cage===c.id&&b.start<rEnd&&b.end>calStart).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);
   const sizes=c.sp==='cat'?'':`<dt>${T.k_sizes}</dt><dd><span class="badges">${badges(c.sizes)}</span> ${c.sizes.map(z=>T.sizes[z].toLowerCase()).join(', ')}</dd>`;
   sheet(cname(c),head(cname(c),c.res?`${T.k_lucy}: ${c.res}`:'')+`
@@ -1421,9 +1435,10 @@ document.addEventListener('click',e=>{
     case 'big':document.body.classList.toggle('big');LS.set('ppt.big',document.body.classList.contains('big')?'1':'0');chrome();break;
     case 'goto':{const el=document.getElementById(D.to);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break}
     case 'kennel':openKennel(D.k);break;
-    case 'prev':calStart=add(calStart,-7);render();break;
-    case 'next':calStart=add(calStart,7);render();break;
-    case 'today':calStart=add(TODAY,-3);render();break;
+    case 'prev':calStart=add(calStart,-calDays);render();break;
+    case 'next':calStart=add(calStart,calDays);render();break;
+    case 'today':calStart=TODAY;render();break;
+    case 'caldays':{const n=Number(D.n);if(n===3||n===7||n===14){calDays=n;render()}break}
     /* new stay */
     case 'nbn':nb.nNew=Number(D.n);render();break;
     case 'nbsize':nb.news[Number(D.i)].size=D.z;$$(`[data-act="nbsize"][data-i="${D.i}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===D.z));nbResults();break;
