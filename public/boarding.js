@@ -662,6 +662,9 @@ const VIEWS=['today','cal','new','clients'];
 let view=(location.hash.slice(1)||'today');if(!VIEWS.includes(view))view='today';
 let calStart=TODAY;
 let calDays=7;
+let calFocus=TODAY;
+let calScrollLeft=0;
+let scrollingUntil=0;
 const MAXD=6;            /* most animals in one booking (same family) */
 let authing=false;       /* true while the sign-in screen is showing */
 let recovering=false;    /* true while the "new password" screen is showing (came from the e-mail link) */
@@ -771,7 +774,9 @@ function syncForms(){
 /* re-draw after fresh data arrives, but never under someone who is typing or has a sheet open */
 function softRender(){
   if(document.getElementById('cfm')||authing||recovering||drag.active||$('#sheetRoot').innerHTML)return;
+  if(Date.now()<scrollingUntil)return;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  const sc=$('#calScroll');if(sc)calScrollLeft=sc.scrollLeft;
   if(view==='today'||view==='cal'||view==='clients')render();
 }
 
@@ -779,13 +784,20 @@ function softRender(){
    7. VIEWS
    ============================================================ */
 function render(){
+  const y=window.scrollY;
   $$('.tab').forEach(t=>t.removeAttribute('aria-current'));
   const tab=$(`.tab[data-view="${view}"]`);if(tab)tab.setAttribute('aria-current','page');
+  document.body.classList.toggle('calview',view==='cal');
   try{history.replaceState(null,'','#'+view)}catch(e){}
   if(view==='today')main.innerHTML=viewToday();
   if(view==='cal')main.innerHTML=viewCal();
   if(view==='new'){main.innerHTML=nb.step===2?viewNewDetails():viewNew();if(nb.step===1){nbClientList();nbResults()}}
   if(view==='clients'){main.innerHTML=viewClients();clientList()}
+  if(view==='cal'){
+    const sc2=$('#calScroll');
+    if(sc2)sc2.scrollLeft=calScrollLeft;
+    window.scrollTo(0,y);
+  }
 }
 /* ---------- Today ---------- */
 function item(b,right){
@@ -870,8 +882,8 @@ function viewCal(){
   let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><span class="monthpill">${monthPill(calStart,calDays)}</span>
   <div class="dayseg" role="group" aria-label="${T.planner}">${[3,7,14].map(n=>`<button type="button" data-act="caldays" data-n="${n}" aria-pressed="${calDays===n}">${T.days_n(n)}</button>`).join('')}</div></div>
   <div class="plan-nav"><button class="parrow" type="button" data-act="prev" aria-label="${T.cal_prev}">‹</button><button class="parrow" type="button" data-act="next" aria-label="${T.cal_next}">›</button></div>
-  <div class="plan-scroll" id="calScroll"><div class="planner" style="--days:${calDays}">
-  <div class="prow dates">${days.map(d=>`<div class="pday${d===TODAY?' today':''}">${dayLabel(d)}</div>`).join('')}</div>
+  <div class="plan-scroll" id="calScroll"><div class="planner days-${calDays}" style="--days:${calDays}">
+  <div class="prow dates">${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
   <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav">${freeCount(d,sp)}</div>`).join('')}</div>`;
   ZONES[sp].forEach(z=>{
     h+=`<div class="pzone"><span>${T.cage}</span><b>${T['z_'+z]}</b></div>`;
@@ -1418,6 +1430,7 @@ document.addEventListener('pointercancel',()=>dragEnd(false));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.bar'))e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(drag.active)e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',()=>{},{passive:true});   /* iPhone only shows :active (the pressed look) when a touchstart listener exists */
+document.addEventListener('scroll',()=>{scrollingUntil=Date.now()+500},{passive:true,capture:true});
 
 
 /* ============================================================
@@ -1435,10 +1448,17 @@ document.addEventListener('click',e=>{
     case 'big':document.body.classList.toggle('big');LS.set('ppt.big',document.body.classList.contains('big')?'1':'0');chrome();break;
     case 'goto':{const el=document.getElementById(D.to);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break}
     case 'kennel':openKennel(D.k);break;
-    case 'prev':calStart=add(calStart,-calDays);render();break;
-    case 'next':calStart=add(calStart,calDays);render();break;
-    case 'today':calStart=TODAY;render();break;
-    case 'caldays':{const n=Number(D.n);if(n===3||n===7||n===14){calDays=n;render()}break}
+    case 'prev':calStart=add(calStart,-calDays);calFocus=calStart;calScrollLeft=0;render();break;
+    case 'next':calStart=add(calStart,calDays);calFocus=calStart;calScrollLeft=0;render();break;
+    case 'today':calStart=TODAY;calFocus=TODAY;calScrollLeft=0;render();break;
+    case 'caldays':{const n=Number(D.n);if(n===3||n===7||n===14){calDays=n;calScrollLeft=0;render()}break}
+    case 'calday':{
+      calFocus=D.d;
+      $$('.pday').forEach(b=>b.classList.toggle('on',b.dataset.d===calFocus));
+      const col=[...document.querySelectorAll('.pday')].findIndex(b=>b.dataset.d===calFocus);
+      const cell=document.querySelector('.crow .pcell:nth-child('+(col+2)+')');
+      cell&&cell.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+      break}
     /* new stay */
     case 'nbn':nb.nNew=Number(D.n);render();break;
     case 'nbsize':nb.news[Number(D.i)].size=D.z;$$(`[data-act="nbsize"][data-i="${D.i}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===D.z));nbResults();break;

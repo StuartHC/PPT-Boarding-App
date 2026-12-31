@@ -258,17 +258,24 @@ body.big .wrap,body.big .sheet,body.big nav.tabs{zoom:1.15}
 .dayseg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .dayseg button{font:inherit;font-weight:800;font-size:13px;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer}
 .dayseg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.plan-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:0 -2px;padding:2px}
+.plan-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;overscroll-behavior-y:none;margin:0 -2px;padding:2px;touch-action:pan-x pan-y}
 .plan-nav{display:flex;justify-content:space-between;margin:0 0 8px}
 .planner{display:flex;flex-direction:column;gap:6px;min-width:calc(96px + var(--days) * 112px)}
 .prow{display:grid;grid-template-columns:96px repeat(var(--days),minmax(104px,1fr));gap:6px;align-items:stretch}
+.planner.days-3 .prow,.planner.days-3 .prow.dates{grid-template-columns:96px repeat(3,minmax(104px,1fr))}
+.planner.days-7 .prow,.planner.days-7 .prow.dates{grid-template-columns:96px repeat(7,minmax(104px,1fr))}
+.planner.days-14 .prow,.planner.days-14 .prow.dates{grid-template-columns:96px repeat(14,minmax(104px,1fr))}
+.planner.days-3{min-width:calc(96px + 3 * 112px)}
+.planner.days-7{min-width:calc(96px + 7 * 112px)}
+.planner.days-14{min-width:calc(96px + 14 * 112px)}
 .prow.dates{grid-template-columns:96px repeat(var(--days),minmax(104px,1fr))}
-.prow.dates::before{content:""; }
+.prow.dates::before{content:"";position:sticky;left:0;z-index:4;background:var(--bg)}
+.prow.avail .plab{z-index:4}
 .parrow{font:inherit;font-weight:800;font-size:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;min-height:44px;min-width:52px;cursor:pointer}
 .parrow.ghost{visibility:hidden;pointer-events:none;border:0;background:transparent}
-.pday{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:800;font-size:14px}
-.pday.today{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.plab{display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:13px;line-height:1.15;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:left;position:sticky;left:0;z-index:2}
+.pday{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.pday.today,.pday.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.plab{display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:13px;line-height:1.15;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:left;position:sticky;left:0;z-index:3}
 button.plab{font:inherit;cursor:pointer}
 .plab small{font-weight:700;color:var(--muted);font-size:11px}
 .pav{display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--ok);min-height:36px}
@@ -300,11 +307,14 @@ button.plab{font:inherit;cursor:pointer}
 .plegend .sw.free{background:var(--ok-soft)}
 .plegend .sw.due{background:var(--warn-soft)}
 @media (min-width:720px){
-  .planner{min-width:0}
-  .prow{grid-template-columns:118px repeat(var(--days),minmax(0,1fr))}
-  .prow.dates{grid-template-columns:118px repeat(var(--days),minmax(0,1fr))}
+  .planner,.planner.days-3,.planner.days-7,.planner.days-14{min-width:0}
+  .planner.days-3 .prow,.planner.days-3 .prow.dates{grid-template-columns:118px repeat(3,minmax(0,1fr))}
+  .planner.days-7 .prow,.planner.days-7 .prow.dates{grid-template-columns:118px repeat(7,minmax(0,1fr))}
+  .planner.days-14 .prow,.planner.days-14 .prow.dates{grid-template-columns:118px repeat(14,minmax(0,1fr))}
   .pzone{grid-template-columns:118px 1fr}
 }
+html,body{overscroll-behavior-y:none}
+body.calview{overscroll-behavior:none}
 body.authing nav.tabs{display:none}
 .spsw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
 .spsw button{font:inherit;font-weight:800;font-size:17px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;touch-action:manipulation}
