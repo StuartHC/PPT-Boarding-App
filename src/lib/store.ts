@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { loadOffice, notifyNewBooking } from "./office";
 import { dbError, json, type Gate } from "./guard";
 import {
   CAGES,
@@ -52,13 +53,13 @@ function sameIds(a: string[], b: string[]): boolean {
   return left.every((item, index) => item === right[index]);
 }
 
-export async function loadAll(realm: string): Promise<Response> {
+export async function loadAll(realm: string, email = ""): Promise<Response> {
   try {
     const [families, pets, bookings, observations, kennelCare, careChecks, handover] = await Promise.all([
       sql("select id, name, phone, emergency_name, emergency_phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
       sql("select id, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, photo, age, weight, vaccine_info, vaccine_expiry, vet_name, vet_phone, created_by, created_at, updated_by, updated_at from pets where realm = $1", [realm]),
       sql(
-        "select id, family_id, pet_ids, cage, start_date, end_date, grooming_ids, vet_ids, mix_fams, mix_by, mix_at, size_ok, size_ok_by, size_ok_at, checked_in_at, checked_in_by, checked_out_at, checked_out_by, arrive_time, collect_time, created_by, created_at, updated_by, updated_at from bookings where realm = $1 and end_date >= ((timezone('Europe/Madrid', now()))::date - 400)",
+        "select id, family_id, pet_ids, cage, start_date, end_date, grooming_ids, vet_ids, mix_fams, mix_by, mix_at, size_ok, size_ok_by, size_ok_at, checked_in_at, checked_in_by, checked_out_at, checked_out_by, arrive_time, collect_time, price, deposit, balance, cancelled_at, cancelled_by, cancel_reason, created_by, created_at, updated_by, updated_at from bookings where realm = $1 and (end_date >= ((timezone('Europe/Madrid', now()))::date - 400) or cancelled_at >= ((timezone('Europe/Madrid', now()))::date - 400))",
         [realm],
       ),
       sql(
@@ -128,6 +129,12 @@ export async function loadAll(realm: string): Promise<Response> {
         outBy: str(row.checked_out_by),
         arriveTime: str(row.arrive_time),
         collectTime: str(row.collect_time),
+        price: Number(row.price) || 0,
+        deposit: Number(row.deposit) || 0,
+        balance: Number(row.balance) || 0,
+        cancelledAt: textTime(row.cancelled_at),
+        cancelledBy: str(row.cancelled_by),
+        cancelReason: str(row.cancel_reason),
         by: str(row.created_by),
         cAt: textTime(row.created_at),
         ub: str(row.updated_by),
@@ -181,6 +188,7 @@ export async function loadAll(realm: string): Promise<Response> {
         ackBy: str(row.ack_by),
         ackAt: textTime(row.ack_at),
       })),
+      ...(await loadOffice(realm, email)),
     });
   } catch (error) {
     return dbError(error, "load");
@@ -558,6 +566,7 @@ async function stayBlocked(
   const busy = await sql<{ id: string; family_id: string; mix_fams: string[] | null }>(
     `select id, family_id, mix_fams from bookings
      where realm = $1 and cage = $2 and start_date < $3::date and end_date > $4::date
+       and cancelled_at is null
        and ($5::uuid is null or id <> $5::uuid)`,
     [realm, cage, end, start, exclude],
   );
@@ -571,6 +580,7 @@ async function stayBlocked(
     const clash = await sql(
       `select id from bookings
        where realm = $1 and pet_ids && $2::uuid[] and start_date < $3::date and end_date > $4::date
+         and cancelled_at is null
          and ($5::uuid is null or id <> $5::uuid)
        limit 1`,
       [realm, petIds, end, start, exclude],
@@ -638,6 +648,7 @@ export async function createBooking(gate: Ok, body: Record<string, unknown>): Pr
         gate.label,
       ],
     );
+    if (rows.length) await notifyNewBooking(gate.realm, `${start} to ${end}`);
     return rows.length ? json({ id }, 201) : json({ error: "Could not save" }, 500);
   } catch (error) {
     return dbError(error, "save");
@@ -714,7 +725,11 @@ export async function removeBooking(gate: Ok, body: Record<string, unknown>): Pr
   const id = uuid(body.id);
   if (!id) return json({ error: "Bad request" }, 400);
   try {
-    const rows = await sql("delete from bookings where id = $1 and realm = $2 returning id", [id, gate.realm]);
+    const reason = clip(body.reason, 200) || "";
+    const rows = await sql(
+      "update bookings set cancelled_at = coalesce(cancelled_at, now()), cancelled_by = case when cancelled_at is null then $1 else cancelled_by end, cancel_reason = case when cancel_reason = '' then $2 else cancel_reason end, updated_by = $1, updated_at = now() where id = $3 and realm = $4 returning id",
+      [gate.label, reason, id, gate.realm],
+    );
     return rows.length ? new Response(null, { status: 204, headers: { "cache-control": "private, no-store" } }) : json({ error: "That stay was not found" }, 404);
   } catch (error) {
     return dbError(error, "save");
