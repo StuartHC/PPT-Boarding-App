@@ -15,9 +15,23 @@ en:{
   mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
   monl:['January','February','March','April','May','June','July','August','September','October','November','December'],
   cal_tap:'Tap a stay to open it. To change its kennel, open it and use “Move”, or hold and drag it.',
-  planner:'Booking planner', days_n:n=>`${n} days`, month:'Month', available:'Available', due_out:'Due out', pet_out:n=>`${n} out`,
+  planner:'Booking planner', days_n:n=>`${n} days`, month:'Month', month_pick:'Choose a month', available:'Available', due_out:'Due out', pet_out:n=>`${n} out`,
   lg_booked:'Booked', lg_free:'Free', lg_due:'Due out', lg_alert_s:'Alert', cal_prev:'Previous days', cal_next:'Next days',
-  prev:'Earlier', next:'Later', today:'Today',
+  prev:'Earlier', next:'Later', today:'Today', day_prev:'Previous day', day_next:'Next day',
+  day_sub:{dog:d=>`Dog kennels on ${d}.`,cat:d=>`Cat kennels on ${d}.`},
+  night_n:{dog:'Dogs that night',cat:'Cats that night'}, free_night:'Free kennels that night',
+  arriving_on:'Arriving', leaving_on:'Leaving', nobody_in_on:'Nobody arriving that day.', nobody_out_on:'Nobody leaving that day.', nobody_stay_on:'Nobody else staying that night.',
+  staying_on:'Staying that night', other_sp_on:(n,a)=>`${n} that night · ${a} arriving`,
+  on_site:'On site', expected_n:'Expected tonight', search_today:'Find a pet, owner or kennel', search_none:'No matches.',
+  pri_red:'Safety', pri_amber:'Special care', pri_blue:'General info', pri_green:'Positive', pri_none:'No care notes for this day.',
+  check_in:'Check in', check_out:'Check out', checked_in:'Checked in', checked_out:'Checked out', pending:'Pending', done:'Done',
+  arrive_at:'Arrival time', collect_at:'Collection time', save_times:'Save times',
+  kennels:'Kennels', k_available:'Available', k_occupied:'Occupied', k_clean_need:'Needs cleaning', mark_clean:'Mark clean', cleaned:'Kennel marked clean',
+  care_today:'Daily care', care_hist:'Recent checklist',
+  care:{feed_am:'Morning feeding',walk_am:'Morning exercise',meds:'Medication checks',clean:'Kennel cleaning',walk_pm:'Afternoon exercise',feed_pm:'Evening feeding',secure:'Final security check'},
+  handover:'Handover notes', handover_ph:'Note for the next shift', handover_add:'Add note', handover_none:'No handover notes for this day.',
+  photo:'Photo', photo_add:'Add photo', photo_change:'Change photo', care_notes:'Care instructions',
+  checked_in_ok:'Checked in', checked_out_ok:'Checked out · kennel needs cleaning', times_saved:'Times saved', note_saved:'Handover note saved',
   leg_fit:'What fits in each kennel', fit_h_rec2:'1 of any size, or 2 up to large', fit_h_large:'1 of any size', fit_h_upto2:'1 of any size, or 2 up to large',
   fit_rec1:"Lucy's dogs, 1 each (up to large) · max 2 free by pairing them", fit_cat:' · 1 more if needed', fit_hand:'Anything else only by hand, with a confirmation (never in Rec 1).',
   pl:{small:'Kennels',wood:'Wood',large:'Large',cats:'Cats'}, k_fits:'Takes', k_sizes:'Sizes', k_lucy:"Lucy's dog", k_nights:(a,b)=>`From ${a} to ${b}`, k_free:'Free on these nights', k_tap:'Tap a kennel name to see what it takes.',
@@ -116,9 +130,23 @@ es:{
   mon:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
   monl:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
   cal_tap:'Toca una estancia para abrirla. Para cambiarla de jaula, ábrela y usa «Mover», o mantenla pulsada y arrástrala.',
-  planner:'Planificador', days_n:n=>`${n} días`, month:'Mes', available:'Libres', due_out:'Sale', pet_out:n=>`${n} sale`,
+  planner:'Planificador', days_n:n=>`${n} días`, month:'Mes', month_pick:'Elegir mes', available:'Libres', due_out:'Sale', pet_out:n=>`${n} sale`,
   lg_booked:'Reservado', lg_free:'Libre', lg_due:'Sale', lg_alert_s:'Alerta', cal_prev:'Días anteriores', cal_next:'Días siguientes',
-  prev:'Antes', next:'Después', today:'Hoy',
+  prev:'Antes', next:'Después', today:'Hoy', day_prev:'Día anterior', day_next:'Día siguiente',
+  day_sub:{dog:d=>`Jaulas de perros el ${d}.`,cat:d=>`Jaulas de gatos el ${d}.`},
+  night_n:{dog:'Perros esa noche',cat:'Gatos esa noche'}, free_night:'Jaulas libres esa noche',
+  arriving_on:'Entran', leaving_on:'Salen', nobody_in_on:'Nadie entra ese día.', nobody_out_on:'Nadie sale ese día.', nobody_stay_on:'Nadie más se queda esa noche.',
+  staying_on:'Se quedan esa noche', other_sp_on:(n,a)=>`${n} esa noche · ${a} ${a===1?'entra':'entran'}`,
+  on_site:'En el hotel', expected_n:'Previstos esta noche', search_today:'Buscar mascota, dueño o jaula', search_none:'Sin resultados.',
+  pri_red:'Seguridad', pri_amber:'Cuidados especiales', pri_blue:'Información', pri_green:'Positivo', pri_none:'No hay notas de cuidado para este día.',
+  check_in:'Entrada', check_out:'Salida', checked_in:'Ha entrado', checked_out:'Ha salido', pending:'Pendiente', done:'Hecho',
+  arrive_at:'Hora de llegada', collect_at:'Hora de recogida', save_times:'Guardar horas',
+  kennels:'Jaulas', k_available:'Libre', k_occupied:'Ocupada', k_clean_need:'Hay que limpiar', mark_clean:'Marcar limpia', cleaned:'Jaula marcada como limpia',
+  care_today:'Cuidados del día', care_hist:'Lista reciente',
+  care:{feed_am:'Comida de mañana',walk_am:'Paseo de mañana',meds:'Revisión de medicación',clean:'Limpieza de jaulas',walk_pm:'Paseo de tarde',feed_pm:'Comida de noche',secure:'Cierre y seguridad'},
+  handover:'Notas de relevo', handover_ph:'Nota para el siguiente turno', handover_add:'Añadir nota', handover_none:'No hay notas de relevo para este día.',
+  photo:'Foto', photo_add:'Añadir foto', photo_change:'Cambiar foto', care_notes:'Instrucciones de cuidado',
+  checked_in_ok:'Entrada registrada', checked_out_ok:'Salida registrada · hay que limpiar la jaula', times_saved:'Horas guardadas', note_saved:'Nota de relevo guardada',
   leg_fit:'Qué cabe en cada jaula', fit_h_rec2:'1 de cualquier tamaño, o 2 hasta grande', fit_h_large:'1 de cualquier tamaño', fit_h_upto2:'1 de cualquier tamaño, o 2 hasta grande',
   fit_rec1:'perros de Lucy, 1 por jaula (hasta grande) · máx. 2 libres juntándolos', fit_cat:' · 1 más si hace falta', fit_hand:'Lo demás, solo a mano y con confirmación (nunca en Rec 1).',
   pl:{small:'Jaulas',wood:'Madera',large:'Grandes',cats:'Gatos'}, k_fits:'Admite', k_sizes:'Tamaños', k_lucy:'Perro de Lucy', k_nights:(a,b)=>`Del ${a} al ${b}`, k_free:'Libre esas noches', k_tap:'Toca el nombre de una jaula para ver qué admite.',
@@ -288,6 +316,8 @@ const TIER={1:['t1',''],2:['t2',''],3:['t3','warn'],4:['t4','warn'],5:['t5','war
 const uuid=()=>(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});
 
 let families=[],pets=[],bookings=[],observations=[];
+let kennelCare=[],careChecks=[],handover=[];
+let todayQ='',todayFocus='';
 const famById=id=>families.find(f=>f.id===id);
 const petById=id=>pets.find(d=>d.id===id);
 
@@ -319,6 +349,7 @@ const Api={
   async deleteFamily(id){await api('DELETE','/api/families',{id});},
   async insertObs(o){await api('POST','/api/observations',obsBody(o));},
   async deleteObs(id){await api('DELETE','/api/observations',{id});},
+  async ops(body){return api('POST','/api/ops',body);},
 };
 let DB=Api;
 
@@ -326,10 +357,11 @@ const Store={
   user:'', pending:0, chain:Promise.resolve(),
   _apply(d){
     families=(d.families||[]).map(f=>Object.assign({phone:''},f));
-    pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
+    pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:'',photo:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
     const known=new Set(pets.map(p=>p.id));
-    bookings=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
+    bookings=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',inAt:b.inAt||'',inBy:b.inBy||'',outAt:b.outAt||'',outBy:b.outBy||'',arriveTime:b.arriveTime||'',collectTime:b.collectTime||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
     observations=(d.observations||[]).filter(o=>known.has(o.dog)).map(o=>Object.assign({kind:'note',issue:null,status:''},o));
+    kennelCare=d.kennelCare||[];careChecks=d.careChecks||[];handover=d.handover||[];
   },
   async load(){
     const d=await DB.load();
@@ -620,7 +652,7 @@ function suggestAll(sizes,fam,s,e,k,lones=[]){
 function freeCount(d,k){
   let n=0;const r1=new Set();
   cagesOf(k).forEach(c=>{
-    const occ=bookings.some(b=>b.cage===c.id&&covers(b,d));
+    const occ=CALIX?(CALIX.here[c.id+'|'+d]||[]).length>0:bookings.some(b=>b.cage===c.id&&covers(b,d));
     if(c.res){if(occ)r1.add(c.id)}else if(!occ)n++;
   });
   return k==='dog'?n+Math.max(0,2-r1.size):n;
@@ -642,13 +674,14 @@ function openIssues(id){const st=curStay(id);if(!st)return [];return observation
 /* who did it: the part of the email before @ */
 const who=e=>e?cap(esc(String(e).split('@')[0])):'';
 /* treatment with dates: where today falls in it */
-function medInfo(d){
+function medInfo(d,on){
   if(!d.meds)return null;
   if(!d.medEnd)return {active:true};
-  const st=d.medStart||TODAY;
-  if(TODAY<st)return {active:false,future:true,label:T.med_starts(fmt(st))};
-  if(TODAY>d.medEnd)return {active:false,ended:true,label:T.med_ended(fmt(d.medEnd))};
-  const day=diff(st,TODAY)+1,total=diff(st,d.medEnd)+1,last=TODAY===d.medEnd;
+  const at=on||TODAY;
+  const st=d.medStart||at;
+  if(at<st)return {active:false,future:true,label:T.med_starts(fmt(st))};
+  if(at>d.medEnd)return {active:false,ended:true,label:T.med_ended(fmt(d.medEnd))};
+  const day=diff(st,at)+1,total=diff(st,d.medEnd)+1,last=at===d.medEnd;
   return {active:true,day,total,last,chip:T.med_day(day,total),label:last?T.med_last:T.med_ends(fmt(d.medEnd))};
 }
 const medChip=m=>m&&m.chip?`<span class="chip ${m.last?'bad':'warn'}">${m.chip}</span> <span class="hint">${m.label}</span>`:m&&m.label?`<span class="hint">${m.label}</span>`:'';
@@ -660,13 +693,18 @@ const isEmg=b=>!!CAGE[b.cage].res||CAGE[b.cage].tier===4||isOver(b);
    ============================================================ */
 const VIEWS=['today','cal','new','clients'];
 let view=(location.hash.slice(1)||'today');if(!VIEWS.includes(view))view='today';
-let calStart=TODAY;
-let calDays=7;
-let calMonth=false;
-let calRevealToday=false;
+let boardDay=TODAY;
+let calStart=add(TODAY,-14);
+let calEnd=(()=>{const y=parse(TODAY).getUTCFullYear()+1;return `${y}-12-31`})();
+let calDays=diff(calStart,calEnd)+1;
+let calRevealToday=true;
+let calJump=null;
 let calFocus=TODAY;
 let calScrollLeft=0;
+let calScrollTop=0;
+let calStamp='';
 let scrollingUntil=0;
+let CALIX=null;
 const MAXD=6;            /* most animals in one booking (same family) */
 let authing=false;       /* true while the sign-in screen is showing */
 let recovering=false;    /* true while the "new password" screen is showing (came from the e-mail link) */
@@ -774,11 +812,18 @@ function syncForms(){
   const q=$('#cl-q');if(q)cq=q.value;
 }
 /* re-draw after fresh data arrives, but never under someone who is typing or has a sheet open */
+function calDataStamp(){
+  return sp+'|'+lang+'|'+(document.body.classList.contains('big')?'1':'0')+'|'
+    +bookings.map(b=>[b.id,b.cage,b.start,b.end,(b.pets||[]).join(','),(b.mix||[]).join(','),b.groom,b.vet].join(':')).join('|')+'|'
+    +pets.map(p=>[p.id,p.name,p.size,p.notes,p.meds,(p.alerts||[]).join(','),p.medStart,p.medEnd].join(':')).join('|')+'|'
+    +observations.map(o=>[o.id,o.dog,o.kind,o.at,o.text,(o.tags||[]).join(',')].join(':')).join('|');
+}
 function softRender(){
   if(document.getElementById('cfm')||authing||recovering||drag.active||$('#sheetRoot').innerHTML)return;
   if(Date.now()<scrollingUntil)return;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
-  const sc=$('#calScroll');if(sc)calScrollLeft=sc.scrollLeft;
+  const sc=$('#calScroll');if(sc){calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop}
+  if(view==='cal'&&calDataStamp()===calStamp)return;
   if(view==='today'||view==='cal'||view==='clients')render();
 }
 
@@ -797,87 +842,207 @@ function render(){
   if(view==='clients'){main.innerHTML=viewClients();clientList()}
   if(view==='cal'){
     const sc2=$('#calScroll');
-    if(sc2)sc2.scrollLeft=calScrollLeft;
-    const monthPlan=document.querySelector('.planner.days-month');
-    if(monthPlan){
-      const n=monthPlan.style.getPropertyValue('--days')||'31';
-      const cols=(sc2&&sc2.clientWidth>700?'118px':'88px')+` repeat(${n},minmax(72px,1fr))`;
-      monthPlan.querySelectorAll('.prow').forEach(r=>{r.style.gridTemplateColumns=cols});
+    if(sc2){
+      if(calJump){const day=calJump;calJump=null;calRevealToday=false;calScrollToDay(day)}
+      else if(calRevealToday){calRevealToday=false;calScrollToDay(TODAY)}
+      else{sc2.scrollLeft=calScrollLeft;sc2.scrollTop=calScrollTop}
+      calScrollLeft=sc2.scrollLeft;calScrollTop=sc2.scrollTop;
+      syncMonthPill();
     }
-    if(sc2&&calRevealToday){
-      calRevealToday=false;
-      const todayBtn=sc2.querySelector('.pday.today');
-      if(todayBtn)sc2.scrollLeft=Math.max(0,todayBtn.offsetLeft-Math.round(sc2.clientWidth/2)+Math.round(todayBtn.offsetWidth/2));
-      calScrollLeft=sc2.scrollLeft;
-    }
-    window.scrollTo(0,y);
-  }
+    calStamp=calDataStamp();
+    window.scrollTo(0,0);
+  }else window.scrollTo(0,y);
 }
 /* ---------- Today ---------- */
 function item(b,right){
   const f=famById(b.fam)||{name:''};
   return `<button class="item" data-b="${b.id}"><span class="badges">${badges(bSizes(b))}</span><span class="tx"><b>${esc(names(b))}</b><span>${esc(f.name)} · ${fmt(b.start)} → ${fmt(b.end)}</span>${SERVICES.some(s=>b[s.k].length)?`<span class="gline">${SERVICES.filter(s=>b[s.k].length).map(s=>`${s.icon} ${T[s.k]}`).join(' · ')}</span>`:''}</span><span class="rt"><span class="chip${isEmg(b)?' warn':''}">${cname(b.cage)}</span>${right?`<br><span class="hint">${right}</span>`:''}</span></button>`;
 }
-function viewToday(){
-  const B=bks(sp),cnt=a=>a.reduce((n,b)=>n+b.pets.length,0);
-  const stay=B.filter(b=>covers(b,TODAY)),ins=B.filter(b=>b.start===TODAY),outs=B.filter(b=>b.end===TODAY);
-  const here=stay.concat(outs);                                   /* everyone on site at some point today */
-  const rows=here.flatMap(b=>bPets(b).map(d=>({b,d})));
-  const meds=rows.map(x=>Object.assign({m:medInfo(x.d)},x)).filter(x=>x.m&&x.m.active);
-  const since=Date.now()-48*3600*1000;
-  const issues=rows.flatMap(x=>openIssues(x.d.id).map(i=>({b:x.b,d:x.d,i}))).sort((a,b)=>issueRed(b.i)-issueRed(a.i)||issueDay(b.i)-issueDay(a.i));
-  const obsNow=rows.map(x=>Object.assign({o:obsOf(x.d.id).find(o=>o.kind==='note')},x)).filter(x=>x.o&&new Date(x.o.at).getTime()>=since);
-  const svcs=SERVICES.flatMap(s=>rows.filter(x=>x.b[s.k].includes(x.d.id)).map(x=>Object.assign({s},x)));
-  const emg=stay.filter(isEmg);
-  const als=rows.filter(x=>hasAlert(x.d));
-  /* kennels shared tonight by dogs of different families */
-  const byCage={};stay.forEach(b=>{(byCage[b.cage]=byCage[b.cage]||[]).push(b)});
-  const mixes=Object.entries(byCage).filter(([,bs])=>new Set(bs.map(b=>b.fam)).size>1);
-  const other=sp==='dog'?'cat':'dog',OB=bks(other);
-  const oT=cnt(OB.filter(b=>covers(b,TODAY)))+(other==='dog'?LUCY.length:0),oA=cnt(OB.filter(b=>b.start===TODAY));
-  let h=`<h1>${cap(fmtLong(TODAY))}</h1><p class="sub">${T.today_sub[sp]}</p>${spSwitch()}
-  <div class="stats">
-   <button class="stat" data-act="goto" data-to="sec-stay"><div class="n">${cnt(stay)+(sp==='dog'?LUCY.length:0)}</div><div class="t">${T.tonight_n[sp]}${sp==='dog'?`<br><span class="hint">${T.incl_lucy(LUCY.length)}</span>`:''}</div></button>
-   <button class="stat" data-view="cal"><div class="n">${freeCount(TODAY,sp)}</div><div class="t">${T.free_tonight}</div></button>
-   <button class="stat" data-act="goto" data-to="sec-in"><div class="n">${cnt(ins)}</div><div class="t">${T.arriving}</div></button>
-   <button class="stat" data-act="goto" data-to="sec-out"><div class="n">${cnt(outs)}</div><div class="t">${T.leaving}</div></button>
+function setBoardDay(day){
+  if(day<calStart)day=calStart;
+  if(day>calEnd)day=calEnd;
+  if(day===boardDay)return;
+  boardDay=day;render();window.scrollTo(0,0);
+}
+const CARE_KEYS=['feed_am','walk_am','meds','clean','walk_pm','feed_pm','secure'];
+const RED_AL=new Set(['bites','escapes','nomix','strangers']);
+const AMBER_AL=new Set(['scratch','fearful','lead','cats','muzzle']);
+const photoOk=p=>!!(p&&typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo));
+const petPic=(p,cls)=>photoOk(p)?`<img class="${cls}" src="${p.photo}" alt="">`:'';
+const dirtyCage=id=>{const r=kennelCare.find(x=>x.cage===id);return !!(r&&r.dirty)};
+function stayOnSite(b,day){
+  if(b.outAt)return false;
+  if(b.inAt)return b.start<=day&&b.end>=day;
+  return b.start<day&&b.end>=day;
+}
+function stayExpected(b,day){return !b.outAt&&b.start<=day&&b.end>day}
+function noteBlob(p){return `${p.notes||''} ${p.alertsNote||''}`.toLowerCase()}
+function safetyWords(t){return /\b(bite|bites|biting|muerde|morder|aggressive|agresiv|attack|atac|escape|escapes|escapa|must not mix|don't mix|do not mix|no mezclar)\b/.test(t)}
+function positiveWords(t){return /\b(bueno|buena|friendly|sociable|good boy|good girl|calm|cariñoso|simpatico|simpático|gentle)\b/.test(t)}
+function careLevel(p,day){
+  const als=petAlerts(p),blob=noteBlob(p),friendly=positiveWords(blob)&&!safetyWords(blob);
+  if(als.some(k=>RED_AL.has(k))||(!friendly&&safetyWords(blob)))return 'red';
+  const med=medInfo(p,day);
+  if((med&&med.active)||als.some(k=>AMBER_AL.has(k))||/\b(elderly|senior|anciano|diet|dieta|special food|comida especial)\b/.test(`${blob} ${p.food||''}`.toLowerCase())||(p.meds&&String(p.meds).trim()))return 'amber';
+  if(positiveWords(blob))return 'green';
+  if((p.notes&&p.notes.trim())||(p.food&&p.food.trim())||(p.alertsNote&&p.alertsNote.trim()))return 'blue';
+  return '';
+}
+function careLine(p,day){
+  const bits=[];
+  if(petAlerts(p).length)bits.push(alertText(p));
+  const med=medInfo(p,day);if(p.meds)bits.push(p.meds+(med&&med.chip?` · ${med.chip}`:''));
+  if(p.food)bits.push(p.food);
+  if(p.notes)bits.push(p.notes);
+  return bits.filter(Boolean).join(' · ');
+}
+function moveRow(b,kind){
+  const done=kind==='in'?!!b.inAt:!!b.outAt;
+  const when=kind==='in'?b.arriveTime:b.collectTime;
+  const stamp=kind==='in'?b.inAt:b.outAt, whoBy=kind==='in'?b.inBy:b.outBy;
+  return `<div class="mover ${done?'done':'pend'}" id="${kind==='in'?'in':'out'}-${b.id}">
+    <button type="button" class="mover-main" data-b="${b.id}">${petPic(bPets(b)[0],'pthumb')}<span class="tx"><b>${esc(names(b))}</b><span>${esc((famById(b.fam)||{}).name||'')} · ${cname(b.cage)}${when?` · ${esc(when)}`:''}</span></span></button>
+    <span class="chip ${done?'ok':'warn'}">${done?(kind==='in'?T.checked_in:T.checked_out):T.pending}</span>
+    ${done?`<span class="hint">${whoBy?esc(whoBy):''}${stamp?` · ${fmtAt(stamp)}`:''}</span>`:`<button type="button" class="btn sm ${kind==='in'?'blue':'primary'}" data-act="${kind==='in'?'chin':'chout'}" data-b2="${b.id}">${kind==='in'?T.check_in:T.check_out}</button>`}
+    <div class="timerow"><label>${kind==='in'?T.arrive_at:T.collect_at}<input type="time" data-time="${kind}" data-b2="${b.id}" value="${esc(when)}"></label></div>
   </div>`;
-  if(als.length||meds.length||emg.length||obsNow.length||svcs.length||issues.length||mixes.length){
-    h+=`<h2>${T.attention}</h2><div class="list">`;
-    als.forEach(x=>h+=`<button class="alert item al" data-act="pet" data-p="${x.d.id}"><b>⚠</b><span><b class="ach">${esc(x.d.name)}</b> (${cname(x.b.cage)}): <b class="ach">${alertText(x.d)}</b></span></button>`);
-    mixes.forEach(([cid,bs])=>h+=`<button class="alert item" data-b="${bs[0].id}"><b>👥</b><span><b>${T.mix_today(andJoin(bs.flatMap(b=>bPets(b).map(p=>esc(p.name)))),cname(cid))}</b></span></button>`);
-    issues.forEach(x=>h+=issueCard(x.i,x.d,x.b,'',false));
-    meds.forEach(x=>h+=`<button class="alert item" data-act="pet" data-p="${x.d.id}"><b>💊</b><span><b>${esc(x.d.name)}</b> (${cname(x.b.cage)}): ${esc(x.d.meds)}${x.m.chip?`<span class="medline">${medChip(x.m)}</span>`:''}</span></button>`);
-    obsNow.forEach(x=>h+=`<button class="alert item" data-act="pet" data-p="${x.d.id}"><b>🩺</b><span><span class="clamp3"><b>${esc(x.d.name)}</b> (${cname(x.b.cage)}): ${obsLine(x.o)}</span><span class="hint">${fmtAt(x.o.at)}</span></span></button>`);
-    svcs.forEach(x=>h+=`<button class="alert item" data-b="${x.b.id}"><b>${x.s.icon}</b><span>${T.svc_due(T[x.s.k],`<b>${esc(x.d.name)}</b>`,cname(x.b.cage),fmt(x.b.end))}</span></button>`);
-    emg.forEach(b=>{const c=CAGE[b.cage],n=`<b>${esc(names(b))}</b>`;h+=`<button class="alert item" data-b="${b.id}"><b>!</b><span>${c.res?T.emg_rec1(n,b.cage):isOver(b)?T.emg_over(n,cname(c),c.normal):T.emg_large(n,cname(c))}</span></button>`});
-    h+=`</div>`;
-  }
-  const rest=stay.filter(b=>b.start!==TODAY);
-  h+=`<h2 id="sec-in">${T.arriving}</h2>`+(ins.length?`<div class="list">${ins.map(b=>item(b)).join('')}</div>`:`<div class="empty">${T.nobody_in}</div>`);
-  h+=`<h2 id="sec-out">${T.leaving}</h2>`+(outs.length?`<div class="list">${outs.map(b=>item(b)).join('')}</div>`:`<div class="empty">${T.nobody_out}</div>`);
-  h+=`<h2 id="sec-stay">${T.staying}</h2>`+(rest.length?`<div class="list">${rest.map(b=>item(b,T.leaves(fmt(b.end)))).join('')}</div>`:`<div class="empty">${T.nobody_stay}</div>`);
-  h+=`<h2>${T.Sp[other]}</h2><button class="item" data-act="sp" data-sp="${other}"><span class="tx"><b>${T.Sp[other]}</b><span>${T.other_sp(oT,oA)}</span></span><span class="rt go">${T.see}</span></button>`;
-  return h;
+}
+function openKennelDay(id){
+  const c=CAGE[id];if(!c)return;
+  const day=boardDay;
+  const here=bookings.filter(b=>b.cage===id&&!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)||b.end===day));
+  const petsHere=here.flatMap(bPets);
+  const dirty=dirtyCage(id);
+  sheet(cname(c),head(cname(c),c.res?`${T.k_lucy}: ${c.res}`:fitText(c))+`
+    <p class="hint">${dirty?T.k_clean_need:petsHere.length||c.res?T.k_occupied:T.k_available}</p>
+    ${c.res?`<p><b>${esc(c.res)}</b> · ${T.k_lucy}</p>`:''}
+    ${petsHere.length?petsHere.map(p=>`<button type="button" class="item" data-act="pet" data-p="${p.id}">${petPic(p,'pthumb')}<span class="tx"><b>${esc(p.name)}</b><span>${esc(careLine(p,day)||T.care_notes)}</span></span></button>`).join(''):(!c.res?`<div class="empty">${T.k_available}</div>`:'')}
+    ${dirty?`<div class="actions"><button type="button" class="btn blue" data-act="kclean" data-k="${id}">${T.mark_clean}</button></div>`:''}`,'kd:'+id);
+}
+function searchHits(q){
+  const s=q.trim().toLowerCase();if(!s)return '';
+  const ps=pets.filter(p=>p.species===sp&&(p.name.toLowerCase().includes(s)||((famById(p.fam)||{}).name||'').toLowerCase().includes(s))).slice(0,8);
+  const fs=families.filter(f=>f.name.toLowerCase().includes(s)||(f.phone||'').includes(s)).slice(0,6);
+  const cs=CAGES.filter(c=>c.sp===sp&&(cname(c).toLowerCase().includes(s)||c.id.toLowerCase().includes(s)||(c.res||'').toLowerCase().includes(s))).slice(0,6);
+  if(!ps.length&&!fs.length&&!cs.length)return `<div class="empty">${T.search_none}</div>`;
+  return `<div class="list">${ps.map(p=>`<button type="button" class="item" data-act="pet" data-p="${p.id}">${petPic(p,'pthumb')}<span class="tx"><b>${esc(p.name)}</b><span>${esc((famById(p.fam)||{}).name||'')}</span></span></button>`).join('')}${fs.map(f=>`<button type="button" class="item" data-act="client" data-f="${f.id}"><span class="tx"><b>${esc(f.name)}</b><span>${esc(f.phone||T.no_phone)}</span></span></button>`).join('')}${cs.map(c=>`<button type="button" class="item" data-act="kday" data-k="${c.id}"><span class="tx"><b>${cname(c)}</b><span>${T.cage}</span></span></button>`).join('')}</div>`;
+}
+function viewToday(){
+  const day=boardDay,onToday=day===TODAY;
+  const B=bks(sp),cnt=a=>a.reduce((n,b)=>n+b.pets.length,0);
+  const site=B.filter(b=>stayOnSite(b,day)),exp=B.filter(b=>stayExpected(b,day));
+  const ins=B.filter(b=>b.start===day),outs=B.filter(b=>b.end===day);
+  const long=fmtLong(day);
+  const siteN=cnt(site)+(sp==='dog'?LUCY.length:0),expN=cnt(exp)+(sp==='dog'?LUCY.length:0);
+  let h=`<div class="todaydash"><div class="daynav"><button type="button" class="darrow" data-act="dayprev" aria-label="${T.day_prev}">‹</button><h1>${cap(long)}</h1><button type="button" class="darrow" data-act="daynext" aria-label="${T.day_next}">›</button></div>
+  ${onToday?'':`<button type="button" class="chip todaychip" data-act="daytoday">${T.today}</button>`}
+  <p class="sub">${onToday?T.today_sub[sp]:T.day_sub[sp](long)}</p>${spSwitch()}
+  <div class="field searchf"><input id="tq" value="${esc(todayQ)}" placeholder="${T.search_today}" autocomplete="off"></div>
+  <div id="tq-hits">${searchHits(todayQ)}</div>
+  <div class="stats compact">
+   <button class="stat${todayFocus==='site'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="site"><div class="n">${siteN}</div><div class="t">${(onToday?T.tonight_n:T.night_n)[sp]}<br><span class="hint">${T.on_site} ${siteN} · ${T.expected_n} ${expN}</span></div></button>
+   <button class="stat${todayFocus==='free'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="free"><div class="n">${freeCount(day,sp)}</div><div class="t">${onToday?T.free_tonight:T.free_night}</div></button>
+   <button class="stat${todayFocus==='in'?' on':''}" data-act="tfocus" data-to="sec-in" data-f="in"><div class="n">${cnt(ins)}</div><div class="t">${onToday?T.arriving:T.arriving_on}</div></button>
+   <button class="stat${todayFocus==='out'?' on':''}" data-act="tfocus" data-to="sec-out" data-f="out"><div class="n">${cnt(outs)}</div><div class="t">${onToday?T.leaving:T.leaving_on}</div></button>
+  </div>`;
+  const seen=new Set(),pri={red:[],amber:[],blue:[],green:[]};
+  site.concat(ins,outs).forEach(b=>bPets(b).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);const lv=careLevel(p,day);if(lv)pri[lv].push({p,b})}));
+  h+=`<h2>${T.pri_red} · ${T.pri_amber} · ${T.pri_blue} · ${T.pri_green}</h2>`;
+  const any=pri.red.length+pri.amber.length+pri.blue.length+pri.green.length;
+  if(!any)h+=`<div class="empty">${T.pri_none}</div>`;
+  ['red','amber','blue','green'].forEach(lv=>{
+    if(!pri[lv].length)return;
+    h+=`<div class="prigroup ${lv}"><b>${T['pri_'+lv]}</b>${pri[lv].map(x=>`<button type="button" class="pri ${lv}" data-act="pet" data-p="${x.p.id}">${petPic(x.p,'pthumb')}<span><b>${esc(x.p.name)}</b> · ${cname(x.b.cage)}<small>${esc(careLine(x.p,day))}</small></span></button>`).join('')}</div>`;
+  });
+  h+=`<h2 id="sec-in">${onToday?T.arriving:T.arriving_on}</h2>`+(ins.length?ins.map(b=>moveRow(b,'in')).join(''):`<div class="empty">${onToday?T.nobody_in:T.nobody_in_on}</div>`);
+  h+=`<h2 id="sec-out">${onToday?T.leaving:T.leaving_on}</h2>`+(outs.length?outs.map(b=>moveRow(b,'out')).join(''):`<div class="empty">${onToday?T.nobody_out:T.nobody_out_on}</div>`);
+  h+=`<h2 id="sec-kennels">${T.kennels}</h2><div class="kgrid${todayFocus==='free'?' freeonly':''}">`;
+  CAGES.filter(c=>c.sp===sp).forEach(c=>{
+    const occ=bookings.filter(b=>b.cage===c.id&&!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)|| (b.start<=day&&b.end>=day&&!b.outAt)));
+    const namesHere=occ.flatMap(bPets);
+    const safety=namesHere.some(p=>careLevel(p,day)==='red');
+    const dirty=dirtyCage(c.id);
+    const busy=!!(namesHere.length||c.res);
+    const cls=dirty&&!busy?'dirty':busy?'busy':'free';
+    if(todayFocus==='free'&&cls!=='free')return;
+    h+=`<button type="button" class="kcell ${cls}${safety?' risk':''}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b><span>${c.res?esc(c.res):namesHere.length?esc(namesHere.map(p=>p.name).join(', ')):dirty?T.k_clean_need:T.k_available}</span>${safety?'<i class="riskdot" aria-hidden="true"></i>':''}</button>`;
+  });
+  h+=`</div><div class="klegend"><span><i class="sw free"></i>${T.k_available}</span><span><i class="sw busy"></i>${T.k_occupied}</span><span><i class="sw dirty"></i>${T.k_clean_need}</span><span><i class="riskdot"></i>${T.pri_red}</span></div>`;
+  const done=new Set(careChecks.filter(x=>x.day===day).map(x=>x.item));
+  h+=`<h2>${T.care_today}</h2><div class="carelist">${CARE_KEYS.map(k=>{const row=careChecks.find(x=>x.day===day&&x.item===k);return `<button type="button" class="careitem${row?' on':''}" data-act="care" data-k="${k}" data-on="${row?'0':'1'}"><b>${T.care[k]}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:T.pending}</span></button>`}).join('')}</div>`;
+  const hist=careChecks.filter(x=>x.day!==day).slice(0,8);
+  if(hist.length)h+=`<p class="hint">${T.care_hist}: ${hist.map(x=>`${fmt(x.day)} ${T.care[x.item]||x.item}`).join(' · ')}</p>`;
+  const notes=handover.filter(n=>n.day===day);
+  h+=`<h2>${T.handover}</h2><div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div><div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
+  h+=notes.length?`<div class="list">${notes.map(n=>`<div class="honote"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span><p>${esc(n.text)}</p></div>`).join('')}</div>`:`<div class="empty">${T.handover_none}</div>`;
+  return h+`</div>`;
 }
 
 /* ---------- Calendar ---------- */
-function monthPill(start,days){
-  if(calMonth){const d=parse(start);return cap(T.monl[d.getUTCMonth()])}
-  const a=parse(start),b=parse(add(start,days-1));
-  const ma=T.mon[a.getUTCMonth()],mb=T.mon[b.getUTCMonth()];
-  return a.getUTCMonth()===b.getUTCMonth()&&a.getUTCFullYear()===b.getUTCFullYear()?ma:`${ma} – ${mb}`;
-}
 function monthStart(day){const d=parse(day);return iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)))}
-function monthLen(day){const d=parse(day);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()}
 function shiftMonth(day,n){const d=parse(day);return iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)))}
-function calSpan(){return calMonth?monthLen(calStart):calDays}
+function calSpan(){return calDays}
 function dayLabel(d){const dt=parse(d);return `${dt.getUTCDate()} ${T.mon[dt.getUTCMonth()]}`}
+function monthPillLabel(day){
+  const d=parse(day),y0=parse(TODAY).getUTCFullYear();
+  const m=T.mon[d.getUTCMonth()];
+  return d.getUTCFullYear()===y0?m:`${m} ${d.getUTCFullYear()}`;
+}
+function calLabW(sc){
+  const lab=sc.querySelector('.prow.avail .plab')||sc.querySelector('.plab');
+  return lab?Math.round(lab.getBoundingClientRect().width):88;
+}
+function calDayInView(){
+  const sc=$('#calScroll');if(!sc)return TODAY;
+  const days=sc.querySelectorAll('.pday');
+  if(!days.length)return TODAY;
+  const edge=sc.getBoundingClientRect().left+calLabW(sc)+4;
+  for(const b of days){if(b.getBoundingClientRect().right>edge)return b.dataset.d}
+  return days[days.length-1].dataset.d;
+}
+function syncMonthPill(){
+  const pill=$('#monthPill');if(!pill)return;
+  pill.textContent=monthPillLabel(calDayInView());
+}
+function calScrollToDay(day){
+  const sc=$('#calScroll');if(!sc)return;
+  if(day<calStart)day=calStart;
+  if(day>calEnd)day=calEnd;
+  const btn=sc.querySelector('.pday[data-d="'+day+'"]');
+  if(!btn)return;
+  const scRect=sc.getBoundingClientRect(),btnRect=btn.getBoundingClientRect();
+  sc.scrollLeft=Math.max(0,sc.scrollLeft+btnRect.left-scRect.left-calLabW(sc)-6);
+  calScrollLeft=sc.scrollLeft;
+  syncMonthPill();
+}
+function staysIndex(){
+  const here=Object.create(null),out=Object.create(null);
+  bookings.forEach(b=>{
+    for(let d=b.start;d<b.end;d=add(d,1)){
+      const k=b.cage+'|'+d;(here[k]||(here[k]=[])).push(b);
+    }
+    const k=b.cage+'|'+b.end;(out[k]||(out[k]=[])).push(b);
+  });
+  return {here,out};
+}
+function openMonthPick(){
+  const y0=parse(TODAY).getUTCFullYear(),cur=monthStart(TODAY),inView=monthStart(calDayInView());
+  let h=head(T.month_pick,'');
+  [y0,y0+1].forEach(y=>{
+    h+=`<h2 class="sech">${y}</h2><div class="mpick">`;
+    for(let m=0;m<12;m++){
+      const start=`${y}-${String(m+1).padStart(2,'0')}-01`;
+      h+=`<button type="button" class="mbtn${start===cur?' now':''}${start===inView&&start!==cur?' on':''}" data-act="pickmonth" data-d="${start}">${cap(T.monl[m])}</button>`;
+    }
+    h+=`</div>`;
+  });
+  sheet(T.month_pick,h,'monthpick');
+}
 /* open health problems for a pet, including stays that are not today */
 function petOpenIssue(id){return observations.some(o=>o.dog===id&&o.kind==='problem'&&!issueDone(o))}
 function petAlert(p){return !!(p&&(hasAlert(p)||p.meds||petOpenIssue(p.id)))}
-function staysOn(cage,day){return bookings.filter(b=>b.cage===cage&&covers(b,day))}
-function staysOut(cage,day){return bookings.filter(b=>b.cage===cage&&b.end===day)}
+function staysOn(cage,day){return CALIX?(CALIX.here[cage+'|'+day]||[]):bookings.filter(b=>b.cage===cage&&covers(b,day))}
+function staysOut(cage,day){return CALIX?(CALIX.out[cage+'|'+day]||[]):bookings.filter(b=>b.cage===cage&&b.end===day)}
 function plannerCell(c,day){
   if(c.off)return `<div class="pcell off" aria-hidden="true"></div>`;
   const here=staysOn(c.id,day),out=staysOut(c.id,day);
@@ -899,18 +1064,18 @@ function plannerCell(c,day){
 function viewCal(){
   const span=calSpan();
   const days=[];for(let i=0;i<span;i++)days.push(add(calStart,i));
-  let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><span class="monthpill">${monthPill(calStart,span)}</span>
-  <div class="dayseg" role="group" aria-label="${T.planner}">${[3,7,14].map(n=>`<button type="button" data-act="caldays" data-n="${n}" aria-pressed="${!calMonth&&calDays===n}">${T.days_n(n)}</button>`).join('')}<button type="button" data-act="caldays" data-n="month" aria-pressed="${calMonth}">${T.month}</button></div></div>
-  <div class="plan-nav"><button class="parrow" type="button" data-act="prev" aria-label="${T.cal_prev}">‹</button><button class="parrow" type="button" data-act="next" aria-label="${T.cal_next}">›</button></div>
-  <div class="plan-scroll" id="calScroll"><div class="planner ${calMonth?'days-month':('days-'+calDays)}" style="--days:${span}">
-  <div class="prow dates">${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
-  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav">${freeCount(d,sp)}</div>`).join('')}</div>`;
+  CALIX=staysIndex();
+  let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><button type="button" class="monthpill" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${monthPillLabel(TODAY)}</button></div>
+  <div class="plan-scroll" id="calScroll"><div class="planner" style="--days:${span}">
+  <div class="phead"><div class="prow dates">${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
+  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav">${freeCount(d,sp)}</div>`).join('')}</div></div>`;
   ZONES[sp].forEach(z=>{
     h+=`<div class="pzone"><span>${T.cage}</span><b>${T['z_'+z]}</b></div>`;
     CAGES.filter(c=>c.zone===z).forEach(c=>{
       h+=`<div class="prow crow${c.res?' res':''}${c.off?' off':''}" data-cage="${c.id}"><button class="plab klab" type="button" data-act="kennel" data-k="${c.id}"><b>${clabel(c)}</b>${chint(c)?`<small>${chint(c)}</small>`:''}</button>${days.map(d=>plannerCell(c,d)).join('')}</div>`;
     });
   });
+  CALIX=null;
   return h+`</div></div>
   <div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div>`;
 }
@@ -1117,7 +1282,7 @@ async function nbSave(){
     for(let i=0;i<nb.nNew;i++){const d=nb.news[i],id=Store.addPet(fam,sp,d);ids.push(id);mySvc.forEach(s=>{if(d.svc[s.k])want[s.k].add(id)})}
     nb.opt.parts.forEach(p=>{const mine=p.idx.map(i=>ids[i]),svc={};mySvc.forEach(s=>{svc[s.k]=mine.filter(id=>want[s.k].has(id))});Store.addBooking(fam,mine,p.cage,nb.s,nb.e,svc,nb.opt.manual?(nb.opt.mix||[]):[],!!(nb.opt.manual&&nb.opt.size))});
     toast(T.saved_in(nb.opt.parts.map(p=>cname(p.cage)).join(' + ')));
-    calStart=add(nb.s,-2);nb=freshNB();view='cal';render();window.scrollTo(0,0);
+    calJump=nb.s;nb=freshNB();view='cal';render();window.scrollTo(0,0);
   }finally{saving=false}
 }
 
@@ -1307,6 +1472,7 @@ function openPet(id,back,edit){
   if(edit){sheet(esc(d.name),head(title,esc(f.name),back)+petForm(d,d.fam,d.species,back),'p:'+d.id+':e');$('#pf-name').focus();return}
   const stays=bookings.filter(b=>b.pets.includes(id)).sort((a,b)=>a.start<b.start?1:-1);
   sheet(esc(d.name),head(title,T.sp1[d.species],back)+alertBox(d)+`
+   <div class="photorow">${petPic(d,'pphoto')||`<div class="pphoto emptyph">${T.photo}</div>`}<label class="btn sm">${d.photo?T.photo_change:T.photo_add}<input id="pet-photo" data-p="${d.id}" type="file" accept="image/*" hidden></label></div>
    <dl class="kv"><dt>${T.breed}</dt><dd>${esc(breedLabel(d.breed))||'—'}</dd>
     ${d.species==='dog'?`<dt>${T.size}</dt><dd>${T.sizes[d.size]}</dd>`:''}
     <dt>${T.owner}</dt><dd><button class="linkbtn" type="button" data-act="client" data-f="${f.id}">${esc(f.name)}</button></dd>
@@ -1317,6 +1483,19 @@ function openPet(id,back,edit){
    <div class="actions" style="margin-top:0"><button class="btn blue sm" type="button" data-act="pet" data-p="${d.id}" data-back="${back||''}" data-mode="edit">${T.edit}</button></div>
    ${obsSection(d,back)}
    <h2 class="sech">${T.stays}</h2><div class="list">${stays.map(stayItem).join('')||`<div class="empty">${T.no_stays}</div>`}</div>`,'p:'+d.id);
+}
+function savePetPhoto(id,file){
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const c=document.createElement('canvas'),s=Math.min(1,240/Math.max(img.width,img.height,1));
+    c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    const photo=c.toDataURL('image/jpeg',0.72);
+    Api.ops({action:'photo',id,photo}).then(()=>Store.refresh()).then(()=>{const d=petById(id);if(d)d.photo=photo;openPet(id);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast(T.db_err,true)};
+  img.src=url;
 }
 function savePet(t){
   const v=id=>($('#'+id)||{}).value||'';
@@ -1410,8 +1589,8 @@ function dragOver(e){
     }else{drag.tip.className='dragtip';drag.tip.textContent=T.drag_hint}
   }
   /* auto-scroll the calendar when near its edges */
-  const sc=$('#calScroll');if(sc){const r=sc.getBoundingClientRect();if(e.clientX<r.left+40)sc.scrollLeft-=8;else if(e.clientX>r.right-40)sc.scrollLeft+=8}
-  if(e.clientY<110)window.scrollBy(0,-8);else if(e.clientY>innerHeight-110)window.scrollBy(0,8);
+  const sc=$('#calScroll');if(sc){const r=sc.getBoundingClientRect();if(e.clientX<r.left+40)sc.scrollLeft-=8;else if(e.clientX>r.right-40)sc.scrollLeft+=8;if(e.clientY<r.top+40)sc.scrollTop-=8;else if(e.clientY>r.bottom-40)sc.scrollTop+=8}
+  else if(e.clientY<110)window.scrollBy(0,-8);else if(e.clientY>innerHeight-110)window.scrollBy(0,8);
 }
 function dragEnd(commit){
   clearTimeout(drag.timer);
@@ -1450,7 +1629,26 @@ document.addEventListener('pointercancel',()=>dragEnd(false));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.bar'))e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(drag.active)e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',()=>{},{passive:true});   /* iPhone only shows :active (the pressed look) when a touchstart listener exists */
-document.addEventListener('scroll',()=>{scrollingUntil=Date.now()+500},{passive:true,capture:true});
+let daySwipe=null;
+document.addEventListener('touchstart',e=>{
+  if(view!=='today'||e.touches.length!==1||$('#sheetRoot').innerHTML){daySwipe=null;return}
+  daySwipe={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!daySwipe||view!=='today'){daySwipe=null;return}
+  const t=e.changedTouches[0],dx=t.clientX-daySwipe.x,dy=t.clientY-daySwipe.y;
+  daySwipe=null;
+  if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  setBoardDay(add(boardDay,dx<0?1:-1));
+},{passive:true});
+document.addEventListener('scroll',e=>{
+  scrollingUntil=Date.now()+700;
+  const sc=e.target&&e.target.id==='calScroll'?e.target:null;
+  if(!sc)return;
+  calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop;
+  if(drag.timer){clearTimeout(drag.timer);drag.timer=null;if(drag.bar){drag.bar.classList.remove('press');drag.bar=null}}
+  syncMonthPill();
+},{passive:true,capture:true});
 
 
 /* ============================================================
@@ -1461,30 +1659,46 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-view],[data-act],[data-b],[data-lang]');if(!t)return;
   const D=t.dataset,a=D.act;
   if(D.lang){setLang(D.lang);return}
-  if(D.view&&!a){syncForms();const changed=D.view!==view;view=D.view;closeSheet();render();if(changed)fadeMain();window.scrollTo(0,0);return}
+  if(D.view&&!a){syncForms();const changed=D.view!==view;if(D.view==='today'&&changed)boardDay=TODAY;view=D.view;closeSheet();render();if(changed)fadeMain();window.scrollTo(0,0);return}
   if(D.b&&!a){openStay(D.b);return}
   switch(a){
     case 'sp':setSp(D.sp);break;
+    case 'dayprev':setBoardDay(add(boardDay,-1));break;
+    case 'daynext':setBoardDay(add(boardDay,1));break;
+    case 'daytoday':setBoardDay(TODAY);break;
+    case 'tfocus':{
+      todayFocus=D.f||'';
+      render();
+      const el=document.getElementById(D.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+      break}
+    case 'kday':openKennelDay(D.k);break;
+    case 'chin':
+    case 'chout':{
+      const act=a==='chin'?'in':'out';
+      Api.ops({action:act,id:D.b2}).then(()=>Store.refresh()).then(()=>{toast(act==='in'?T.checked_in_ok:T.checked_out_ok);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break}
+    case 'kclean':
+      Api.ops({action:'clean',cage:D.k}).then(()=>Store.refresh()).then(()=>{toast(T.cleaned);closeSheet();render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break;
+    case 'care':
+      Api.ops({action:'check',id:uuid(),day:boardDay,item:D.k,on:D.on==='1'}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break;
+    case 'handover':{
+      const text=(($('#ho-text')||{}).value||'').trim();
+      if(!text){toast(T.obs_need,true);break}
+      Api.ops({action:'handover',id:uuid(),day:boardDay,text}).then(()=>Store.refresh()).then(()=>{toast(T.note_saved);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break}
     case 'big':document.body.classList.toggle('big');LS.set('ppt.big',document.body.classList.contains('big')?'1':'0');chrome();break;
     case 'goto':{const el=document.getElementById(D.to);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break}
     case 'kennel':openKennel(D.k);break;
-    case 'prev':
-    case 'next':{
-      const dir=a==='next'?1:-1;
-      if(calMonth){calStart=shiftMonth(calStart,dir);calRevealToday=true}
-      else calStart=add(calStart,dir*calDays);
-      calFocus=calStart;calScrollLeft=0;render();break}
-    case 'today':calStart=calMonth?monthStart(TODAY):TODAY;calFocus=TODAY;calScrollLeft=0;calRevealToday=calMonth;render();break;
-    case 'caldays':{
-      if(D.n==='month'){calMonth=true;calStart=monthStart(TODAY);calFocus=TODAY;calRevealToday=true}
-      else{const n=Number(D.n);if(n===3||n===7||n===14){if(calMonth)calStart=TODAY;calMonth=false;calDays=n;calRevealToday=false}}
-      calScrollLeft=0;render();break}
+    case 'monthpick':openMonthPick();break;
+    case 'pickmonth':{
+      closeSheet();
+      let day=D.d;if(day<calStart)day=calStart;
+      calFocus=day;calScrollToDay(day);break}
     case 'calday':{
       calFocus=D.d;
       $$('.pday').forEach(b=>b.classList.toggle('on',b.dataset.d===calFocus));
-      const col=[...document.querySelectorAll('.pday')].findIndex(b=>b.dataset.d===calFocus);
-      const cell=document.querySelector('.crow .pcell:nth-child('+(col+2)+')');
-      cell&&cell.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
       break}
     /* new stay */
     case 'nbn':nb.nNew=Number(D.n);render();break;
@@ -1548,6 +1762,7 @@ document.addEventListener('input',e=>{
   const id=e.target.id||'';
   if(id==='nb-q'){nb.q=e.target.value;nbClientList()}
   if(id==='cl-q'){cq=e.target.value;clientList()}
+  if(id==='tq'){todayQ=e.target.value;const box=$('#tq-hits');if(box)box.innerHTML=searchHits(todayQ)}
   if(id==='nb-s'||id==='es-s')fixOut(id);
   if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;nbResults()}
   const m=id.match(/^nb-b(\d)$/);
@@ -1560,7 +1775,18 @@ function fixOut(id){
   const si=$('#'+id),so=$('#'+id.replace(/-s$/,'-e'));if(!si||!so)return;
   if(si.value&&so.value&&si.value>=so.value)so.value=add(si.value,1);
 }
-document.addEventListener('change',e=>{const id=e.target.id||'';if(id==='mv'||id==='nb-mc'){const x=document.getElementById(id==='mv'?'mvx':'nb-mx');if(x)x.innerHTML='';mixPending=null}if(id==='nb-s'||id==='es-s')fixOut(id);if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;nbResults()}});
+document.addEventListener('change',e=>{
+  const id=e.target.id||'';
+  if(id==='mv'||id==='nb-mc'){const x=document.getElementById(id==='mv'?'mvx':'nb-mx');if(x)x.innerHTML='';mixPending=null}
+  if(id==='nb-s'||id==='es-s')fixOut(id);
+  if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;nbResults()}
+  if(e.target.matches&&e.target.matches('[data-time]')){
+    const b=bookings.find(x=>x.id===e.target.dataset.b2);if(!b)return;
+    if(e.target.dataset.time==='in')b.arriveTime=e.target.value;else b.collectTime=e.target.value;
+    Api.ops({action:'times',id:b.id,arriveTime:b.arriveTime||'',collectTime:b.collectTime||''}).then(()=>toast(T.times_saved)).catch(err=>toast(T.db_err+': '+(err.message||err),true));
+  }
+  if(id==='pet-photo'&&e.target.files&&e.target.files[0])savePetPhoto(e.target.dataset.p,e.target.files[0]);
+});
 /* nothing submits natively (some embedded previews block forms): buttons and Enter are handled here */
 document.addEventListener('submit',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{
