@@ -823,7 +823,7 @@ function pupSVG(){
    <rect class="lg b" x="34" y="29" width="5" height="12" rx="2.5" fill="currentColor"/><rect class="lg a" x="40" y="29" width="5" height="12" rx="2.5" fill="currentColor"/>
    <rect x="14" y="17" width="33" height="16" rx="8" fill="currentColor"/>${head}</g></svg>`;
 }
-const loadingView=(kind,small)=>`<div class="loading${small?' sm':''}" role="status">${pupSVG()}<span>${T['busy_'+kind]}</span></div>`;
+const loadingView=(kind)=>`<div class="loading" role="status" aria-live="polite"><div class="loader"><div class="mark"><div class="glow" aria-hidden="true"></div><svg class="ring" viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="60"/><circle class="arc" cx="62" cy="62" r="60" pathLength="100"/></svg><img class="logo" src="/ppt-loader.png" alt="" width="96" height="96"></div><p>${T['busy_'+kind]}</p></div></div>`;
 /* the small floating one: shows only if the wait lasts more than a moment, and stays long enough to be seen */
 const Busy={n:0,kind:'load',timer:null,shownAt:0,
   start(kind){

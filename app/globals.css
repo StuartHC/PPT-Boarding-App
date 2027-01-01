@@ -551,8 +551,20 @@ h2[id]{scroll-margin-top:84px}
 
 /* ---- waiting for the database: a small trotting dog (or cat) ---- */
 .busy{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:65;display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink);border:2px solid var(--accent-soft);border-radius:999px;padding:4px 16px 4px 8px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.15);pointer-events:none}
-.loading{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 12px;color:var(--muted);font-weight:800;font-size:18px;text-align:center}
-.loading.sm{padding:6px 0;flex-direction:row;justify-content:center;font-size:16px}
+.loading{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#101925;color-scheme:dark}
+.loading .loader{display:flex;flex-direction:column;align-items:center;gap:20px;animation:ppt-enter .28s cubic-bezier(.2,.7,.3,1) both}
+.loading .mark{position:relative;width:124px;height:124px;display:grid;place-items:center}
+.loading .logo{width:96px;height:96px;display:block;animation:ppt-breathe 2s ease-in-out infinite}
+.loading .ring{position:absolute;inset:0;width:124px;height:124px;transform:rotate(-90deg)}
+.loading .track{fill:none;stroke:#8DB1E0;stroke-opacity:.16;stroke-width:1.5}
+.loading .arc{fill:none;stroke:#8DB1E0;stroke-width:1.75;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:70;transform-origin:center;animation:ppt-trace 2s linear infinite}
+.loading .glow{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,rgba(62,111,176,.28),rgba(62,111,176,0) 72%);animation:ppt-glow 2s ease-in-out infinite}
+.loading p{margin:0;padding-left:.12em;font:500 13px/1.4 var(--font);letter-spacing:.12em;color:#8DB1E0}
+@keyframes ppt-enter{from{opacity:.35;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes ppt-breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.025);opacity:.94}}
+@keyframes ppt-glow{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes ppt-trace{0%{stroke-dashoffset:0;transform:rotate(0deg)}50%{stroke-dashoffset:-45;transform:rotate(180deg)}100%{stroke-dashoffset:0;transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loading .loader,.loading .logo,.loading .arc,.loading .glow{animation:none}.loading .arc{stroke-dashoffset:60}}
 .pup{width:56px;height:42px;color:var(--accent);flex:0 0 auto;overflow:visible}
 .loading .pup{width:110px;height:82px}
 .loading.sm .pup{width:56px;height:42px}
