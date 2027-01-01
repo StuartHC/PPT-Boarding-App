@@ -1,9 +1,10 @@
-import { requireIdentity } from "../../cursor/identity.js";
+import { sql } from "./db";
+import { readSession } from "./session";
 
 export type Realm = "production" | "preview";
 
 export type Gate =
-  | { ok: true; label: string; realm: Realm }
+  | { ok: true; label: string; email: string; realm: Realm; admin: boolean }
   | { ok: false; response: Response };
 
 const PRIVATE = { "cache-control": "private, no-store" };
@@ -33,20 +34,20 @@ export function actorLabel(identity: { name?: string; email?: string }): string 
   return (prefix || "staff").slice(0, 80);
 }
 
-export async function gate(request: Request): Promise<Gate> {
+export async function gate(request: Request, needStaff = true): Promise<Gate> {
   const blocked = sameSite(request);
   if (blocked) return { ok: false, response: blocked };
-  const identity = await requireIdentity(request);
-  if (identity instanceof Response) {
-    const headers = new Headers(identity.headers);
-    headers.set("cache-control", "private, no-store");
-    return {
-      ok: false,
-      response: new Response(identity.body, { status: identity.status, headers }),
-    };
+  const session = await readSession(request);
+  if (!session) return { ok: false, response: json({ error: "unauthorized" }, 401) };
+  if (needStaff && !session.staff) return { ok: false, response: json({ error: "Choose who you are" }, 403) };
+  const email = session.staff;
+  let label = "";
+  if (email) {
+    const rows = await sql<{ name: string }>("select name from staff where email = $1 and active = true", [email]);
+    if (!rows.length) return { ok: false, response: json({ error: "Choose who you are" }, 403) };
+    label = rows[0].name;
   }
-  const stage = "stage" in identity && identity.stage === "preview" ? "preview" : "production";
-  return { ok: true, label: actorLabel(identity), realm: stage };
+  return { ok: true, label, email, realm: "production", admin: email === "stuart@premierpettravel.com" };
 }
 
 export function dbError(error: unknown, action: "load" | "save"): Response {

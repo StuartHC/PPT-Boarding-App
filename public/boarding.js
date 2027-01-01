@@ -98,7 +98,8 @@ en:{
   new_client:'New client', edit_client:'Edit client', client_saved:'Client saved', pets:'Pets', no_pets:'No pets saved yet.',
   add_dog:'+ Add a dog', add_cat:'+ Add a cat', new_pet:{dog:'New dog',cat:'New cat'}, stay_for:'New stay for this client', recent_stays:'Recent stays', no_stays:'No stays yet.',
   st_local:'Saved on this device only.', st_shared:'Shared database', logout:'Sign out',
-  login_title:'Sign in', login_sub:'Use the email and password you were given.', email:'Email', password:'Password', login_btn:'Sign in', login_bad:'Email or password not correct.',
+  login_title:'Staff password', login_sub:'Enter the staff password to open the boarding board.', email:'Email', password:'Password', login_btn:'Continue', login_bad:'That password is not correct.',
+  pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved',
   forgot:'Forgot your password?', forgot_need:'Write your email above first, then tap "Forgot your password?" again.',
   forgot_sent:'If that email has an account, we have sent it a link to choose a new password. Check your inbox and the spam folder.',
   forgot_fail:"Couldn't send the email. Ask Luis to reset your password.", busy_forgot:'Sending…',
@@ -213,7 +214,8 @@ es:{
   new_client:'Cliente nuevo', edit_client:'Editar cliente', client_saved:'Cliente guardado', pets:'Mascotas', no_pets:'Aún no tiene mascotas guardadas.',
   add_dog:'+ Añadir perro', add_cat:'+ Añadir gato', new_pet:{dog:'Perro nuevo',cat:'Gato nuevo'}, stay_for:'Nueva estancia para este cliente', recent_stays:'Últimas estancias', no_stays:'Aún no tiene estancias.',
   st_local:'Guardado solo en este aparato.', st_shared:'Base de datos compartida', logout:'Cerrar sesión',
-  login_title:'Iniciar sesión', login_sub:'Usa el correo y la contraseña que te dieron.', email:'Correo', password:'Contraseña', login_btn:'Entrar', login_bad:'Correo o contraseña incorrectos.',
+  login_title:'Contraseña del personal', login_sub:'Escribe la contraseña del personal para abrir el panel.', email:'Correo', password:'Contraseña', login_btn:'Continuar', login_bad:'Esa contraseña no es correcta.',
+  pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado',
   forgot:'¿Has olvidado tu contraseña?', forgot_need:'Escribe primero tu correo arriba y vuelve a pulsar «¿Has olvidado tu contraseña?».',
   forgot_sent:'Si ese correo tiene cuenta, le hemos enviado un enlace para elegir una contraseña nueva. Mira la bandeja de entrada y la de spam.',
   forgot_fail:'No se pudo enviar el correo. Pide a Luis que te cambie la contraseña.', busy_forgot:'Enviando…',
@@ -338,6 +340,9 @@ const bookBody=b=>({id:b.id,fam:b.fam,pets:b.pets||[],cage:b.cage,start:b.start,
 const obsBody=o=>({id:o.id,dog:o.dog,at:o.at,tags:o.tags||[],text:o.text||'',kind:o.kind||'note',issue:o.issue||null,status:o.status||''});
 const Api={
   async me(){return api('GET','/api/me');},
+  async login(password){return api('POST','/api/login',{password});},
+  async logout(){return api('POST','/api/logout',{});},
+  async staff(body){return api('POST','/api/staff',body);},
   async load(){return api('GET','/api/data');},
   async insertFamily(f){await api('POST','/api/families',{id:f.id,name:f.name,phone:f.phone||''});},
   async updateFamily(f){await api('PATCH','/api/families',{id:f.id,name:f.name,phone:f.phone||''});},
@@ -798,6 +803,30 @@ function chrome(){
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   const big=$('#bigbtn');big.setAttribute('aria-pressed',document.body.classList.contains('big'));big.setAttribute('aria-label',T.big);big.title=T.big;
   $('#breeds').innerHTML=BREEDS.map(b=>`<option value="${esc(lang==='es'?b[1]:b[0])}">`).join('');
+  let box=$('#staffbtns');
+  if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
+  box.innerHTML=Store.user?`${Store.admin?`<button type="button" class="btn sm" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" class="btn sm" data-act="changeuser">${T.change_user}</button><button type="button" class="btn sm" data-act="signout">${T.sign_out}</button>`:'';
+}
+function passwordView(note){
+  return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
+    <div class="field"><label for="staff-pass">${T.password}</label><input id="staff-pass" type="password" autocomplete="current-password"></div>
+    ${note?`<div class="err">${esc(note)}</div>`:''}
+    <div class="actions"><button class="btn blue" type="button" data-act="dologin">${T.login_btn}</button></div></div>`;
+}
+function staffPickView(list){
+  return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.pick_who}</h1><div class="list">${(list||[]).map(s=>`<button type="button" class="item" data-act="pickstaff" data-email="${esc(s.email)}"><span class="tx"><b>${esc(s.name)}</b></span></button>`).join('')}</div></div>`;
+}
+async function openStaffAdmin(){
+  const me=await Api.me();
+  sheet(T.staff_admin,head(T.staff_admin,'')+`
+    <div class="list">${(me.staff||[]).map(s=>`<div class="item"><span class="tx"><b>${esc(s.name)}</b><span>${esc(s.email)}</span></span>${s.email==='stuart@premierpettravel.com'?'':`<button type="button" class="btn sm danger" data-act="staffdel" data-email="${esc(s.email)}">${T.staff_remove}</button>`}</div>`).join('')}</div>
+    <div class="field"><label>${T.name}</label><input id="st-name" maxlength="80"></div>
+    <div class="field"><label>${T.email}</label><input id="st-email" maxlength="80"></div>
+    <div class="actions"><button type="button" class="btn blue" data-act="staffadd">${T.staff_add}</button></div>
+    <h2 class="sech">${T.staff_pass}</h2>
+    <div class="field"><label>${T.staff_current}</label><input id="st-cur" type="password"></div>
+    <div class="field"><label>${T.staff_next}</label><input id="st-new" type="password"></div>
+    <div class="actions"><button type="button" class="btn" data-act="staffpass">${T.staff_pass}</button></div>`,'staff');
 }
 function setSp(k){
   if(k===sp)return;
@@ -1756,6 +1785,29 @@ document.addEventListener('click',e=>{
     case 'delobs':t.textContent=T.obs_del2;t.classList.add('danger');D.act='delobs2';break;
     case 'delobs2':Store.deleteObs(D.o);toast(T.obs_deleted);openPet(D.p,D.back);render();break;
     case 'retry':location.reload();break;
+    case 'dologin':{
+      const password=($('#staff-pass')||{}).value||'';
+      Api.login(password).then(()=>boot()).catch(()=>{main.innerHTML=passwordView(T.login_bad)});
+      break}
+    case 'pickstaff':
+      Api.staff({action:'pick',email:D.email}).then(()=>boot()).catch(e=>toast(e.message||T.db_err,true));
+      break;
+    case 'changeuser':
+      Api.staff({action:'clear'}).then(()=>boot()).catch(()=>boot());
+      break;
+    case 'signout':
+      Api.logout().finally(()=>{Store.user='';Store.admin=false;location.reload()});
+      break;
+    case 'staffadmin':openStaffAdmin().catch(e=>toast(e.message||T.db_err,true));break;
+    case 'staffadd':
+      Api.staff({action:'add',name:($('#st-name')||{}).value||'',email:($('#st-email')||{}).value||''}).then(()=>openStaffAdmin()).catch(e=>toast(e.message||T.db_err,true));
+      break;
+    case 'staffdel':
+      Api.staff({action:'remove',email:D.email}).then(()=>openStaffAdmin()).catch(e=>toast(e.message||T.db_err,true));
+      break;
+    case 'staffpass':
+      Api.staff({action:'password',current:($('#st-cur')||{}).value||'',next:($('#st-new')||{}).value||''}).then(()=>{toast(T.staff_saved);closeSheet()}).catch(e=>toast(e.message||T.db_err,true));
+      break;
   }
 });
 document.addEventListener('input',e=>{
@@ -1813,9 +1865,22 @@ async function boot(){
   if(LS.get('ppt.big')==='1')document.body.classList.add('big');
   chrome();
   main.innerHTML=loadingView('start');
+  let me=null;
+  try{me=await Api.me()  }catch(e){
+    authing=true;Store.user='';Store.admin=false;chrome();
+    main.innerHTML=passwordView(e&&e.message&&e.message!=='unauthorized'&&e.message!=='HTTP 401'?e.message:'');
+    booted=true;return;
+  }
+  if(!me.email){
+    authing=true;Store.user='';Store.admin=false;chrome();
+    main.innerHTML=staffPickView(me.staff);
+    booted=true;return;
+  }
+  authing=false;
+  Store.user=me.label||'';
+  Store.admin=!!me.admin;
+  chrome();
   try{
-    const me=await Api.me();
-    Store.user=(me&&me.label)||'';
     await Store.load();
     startSync();
   }catch(e){
