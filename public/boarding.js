@@ -30,8 +30,11 @@ en:{
   arrive_at:'Arrival time', collect_at:'Collection time', save_times:'Save times',
   kennels:'Kennels', k_available:'Available', k_occupied:'Occupied', k_clean_need:'Needs cleaning', mark_clean:'Mark clean', cleaned:'Kennel marked clean',
   care_today:'Daily care', care_hist:'Recent checklist',
-  care:{feed_am:'Morning feeding',walk_am:'Morning exercise',meds:'Medication checks',clean:'Kennel cleaning',walk_pm:'Afternoon exercise',feed_pm:'Evening feeding',secure:'Final security check'},
+  care:{feed_am:'Morning feeding',walk_am:'Exercise and toilet',meds:'Medication',clean:'Kennel cleaning',walk_pm:'Afternoon exercise',feed_pm:'Evening feeding',secure:'Final security check',water:'Fresh water',observe:'Health and behaviour',groom:'Grooming'},
+  care_late:'Overdue', care_dose:'Dose already recorded', care_animals:'Animals', care_kennels:'Kennels',
   handover:'Handover notes', handover_ph:'Note for the next shift', handover_add:'Add note', handover_none:'No handover notes for this day.',
+  ho_animal:'Animal', ho_kennel:'Kennel', ho_any:'Any', ho_pri:'Priority', ho_normal:'Normal', ho_important:'Important', ho_urgent:'Urgent',
+  ho_actions:'Outstanding actions', ho_ack:'Acknowledge', ho_acked:'Acknowledged', ho_need_other:'Another staff member needs to acknowledge this note.',
   photo:'Photo', photo_add:'Add photo', photo_change:'Change photo', care_notes:'Care instructions',
   checked_in_ok:'Checked in', checked_out_ok:'Checked out · kennel needs cleaning', times_saved:'Times saved', note_saved:'Handover note saved',
   leg_fit:'What fits in each kennel', fit_h_rec2:'1 of any size, or 2 up to large', fit_h_large:'1 of any size', fit_h_upto2:'1 of any size, or 2 up to large',
@@ -157,8 +160,11 @@ es:{
   arrive_at:'Hora de llegada', collect_at:'Hora de recogida', save_times:'Guardar horas',
   kennels:'Jaulas', k_available:'Libre', k_occupied:'Ocupada', k_clean_need:'Hay que limpiar', mark_clean:'Marcar limpia', cleaned:'Jaula marcada como limpia',
   care_today:'Cuidados del día', care_hist:'Lista reciente',
-  care:{feed_am:'Comida de mañana',walk_am:'Paseo de mañana',meds:'Revisión de medicación',clean:'Limpieza de jaulas',walk_pm:'Paseo de tarde',feed_pm:'Comida de noche',secure:'Cierre y seguridad'},
+  care:{feed_am:'Comida de mañana',walk_am:'Paseo y pipí',meds:'Medicación',clean:'Limpieza de jaulas',walk_pm:'Paseo de tarde',feed_pm:'Comida de noche',secure:'Cierre y seguridad',water:'Agua fresca',observe:'Salud y comportamiento',groom:'Peluquería'},
+  care_late:'Atrasado', care_dose:'Esta dosis ya está apuntada', care_animals:'Animales', care_kennels:'Jaulas',
   handover:'Notas de relevo', handover_ph:'Nota para el siguiente turno', handover_add:'Añadir nota', handover_none:'No hay notas de relevo para este día.',
+  ho_animal:'Animal', ho_kennel:'Jaula', ho_any:'Cualquiera', ho_pri:'Prioridad', ho_normal:'Normal', ho_important:'Importante', ho_urgent:'Urgente',
+  ho_actions:'Pendiente', ho_ack:'Confirmar lectura', ho_acked:'Leído', ho_need_other:'Otra persona del equipo tiene que confirmar esta nota.',
   photo:'Foto', photo_add:'Añadir foto', photo_change:'Cambiar foto', care_notes:'Instrucciones de cuidado',
   checked_in_ok:'Entrada registrada', checked_out_ok:'Salida registrada · hay que limpiar la jaula', times_saved:'Horas guardadas', note_saved:'Nota de relevo guardada',
   leg_fit:'Qué cabe en cada jaula', fit_h_rec2:'1 de cualquier tamaño, o 2 hasta grande', fit_h_large:'1 de cualquier tamaño', fit_h_upto2:'1 de cualquier tamaño, o 2 hasta grande',
@@ -946,7 +952,47 @@ function setBoardDay(day){
   if(day===boardDay)return;
   boardDay=day;render();window.scrollTo(0,0);
 }
-const CARE_KEYS=['feed_am','walk_am','meds','clean','walk_pm','feed_pm','secure'];
+let careOpen=false,handOpen=false;
+const CARE_KEYS=['feed_am','walk_am','meds','clean','walk_pm','feed_pm','secure','water','observe','groom'];
+const CARE_DUE={feed_am:11,walk_am:12,meds:12,water:12,clean:18,observe:18,groom:18,feed_pm:20,secure:21,walk_pm:18};
+function madridHour(){return Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'numeric',hour12:false}).format(new Date()))}
+function careRow(day,item,pet,cage){return careChecks.find(x=>x.day===day&&x.item===item&&(x.pet||'')===(pet||'')&&(x.cage||'')===(cage||''))}
+function careLate(day,item,row){
+  if(row)return false;
+  if(day<TODAY)return true;
+  if(day>TODAY)return false;
+  return madridHour()>=(CARE_DUE[item]||18);
+}
+function careStayPets(day){
+  const seen=new Set(),out=[];
+  bookings.forEach(b=>{
+    if(b.outAt||!(stayOnSite(b,day)||stayExpected(b,day)||b.start===day||b.end===day))return;
+    bPets(b).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);out.push({p,b})});
+  });
+  return out;
+}
+function careTasks(day){
+  const tasks=[];
+  careStayPets(day).forEach(({p,b})=>{
+    ['feed_am','walk_am','feed_pm','observe'].forEach(item=>tasks.push({item,pet:p.id,cage:'',label:`${p.name} · ${T.care[item]}`,note:item==='feed_am'||item==='feed_pm'?p.food:''}));
+    const med=medInfo(p,day);
+    if(p.meds&&med&&med.active)tasks.push({item:'meds',pet:p.id,cage:'',label:`${p.name} · ${T.care.meds}`,note:[p.meds,med.chip,med.label].filter(Boolean).join(' · ')});
+    if((b.groom||[]).includes(p.id))tasks.push({item:'groom',pet:p.id,cage:'',label:`${p.name} · ${T.care.groom}`,note:''});
+  });
+  const cages=new Set();
+  bookings.forEach(b=>{if(!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)||b.start===day))cages.add(b.cage)});
+  cages.forEach(cage=>{
+    tasks.push({item:'water',pet:'',cage,label:`${cname(cage)} · ${T.care.water}`,note:''});
+    tasks.push({item:'clean',pet:'',cage,label:`${cname(cage)} · ${T.care.clean}`,note:''});
+  });
+  tasks.push({item:'secure',pet:'',cage:'',label:T.care.secure,note:''});
+  return tasks;
+}
+function careLeft(day){return careTasks(day).filter(t=>!careRow(day,t.item,t.pet,t.cage)).length}
+function careBtn(day,t){
+  const row=careRow(day,t.item,t.pet,t.cage),late=careLate(day,t.item,row);
+  return `<button type="button" class="careitem${row?' on':''}${late?' late':''}" data-act="care" data-k="${t.item}" data-p="${t.pet||''}" data-c="${t.cage||''}" data-on="${row?'0':'1'}"><b>${esc(t.label)}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:late?T.care_late:T.pending}${t.note?`<br>${esc(t.note)}`:''}</span></button>`;
+}
 const RED_AL=new Set(['bites','escapes','nomix','strangers']);
 const AMBER_AL=new Set(['scratch','fearful','lead','cats','muzzle']);
 const photoOk=p=>!!(p&&typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo));
@@ -1071,7 +1117,7 @@ function viewToday(){
    <button class="stat${todayFocus==='free'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="free"><div class="n">${freeCount(day,sp)}</div><div class="t">${T.card_free}</div></button>
    <button class="stat${todayFocus==='in'?' on':''}" data-act="tfocus" data-to="sec-in" data-f="in"><div class="n">${cnt(ins)}</div><div class="t">${onToday?T.arriving:T.arriving_on}</div></button>
    <button class="stat${todayFocus==='out'?' on':''}" data-act="tfocus" data-to="sec-out" data-f="out"><div class="n">${cnt(outs)}</div><div class="t">${onToday?T.leaving:T.leaving_on}</div></button>
-   <button class="stat${todayFocus==='care'?' on':''}" data-act="tfocus" data-to="sec-care" data-f="care"><div class="n">${CARE_KEYS.filter(k=>!careChecks.some(x=>x.day===day&&x.item===k)).length}</div><div class="t">${T.card_care}</div></button>
+   <button class="stat${todayFocus==='care'?' on':''}" data-act="tfocus" data-to="sec-care" data-f="care"><div class="n">${careLeft(day)}</div><div class="t">${T.card_care}</div></button>
   </div>
   <div class="quickacts">
    <button type="button" class="btn sm blue" data-view="new">${T.qa_new}</button>
@@ -1104,14 +1150,26 @@ function viewToday(){
     h+=`<button type="button" class="kcell ${cls}${safety?' risk':''}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b><span>${icon} ${state}</span>${safety?'<i class="riskdot" aria-hidden="true"></i>':''}</button>`;
   });
   h+=`</div><details class="fold"><summary>${T.more_info}</summary><div class="klegend"><span><i class="sw free"></i>✓ ${T.k_available}</span><span><i class="sw busy"></i>● ${T.k_occupied}</span><span><i class="sw dirty"></i>! ${T.k_clean_need}</span><span><i class="riskdot"></i>⚠ ${T.pri_red}</span></div></details>`;
-  const done=new Set(careChecks.filter(x=>x.day===day).map(x=>x.item));
-  h+=`<details class="fold" id="sec-care"><summary>${T.care_today}</summary><div class="carelist">${CARE_KEYS.map(k=>{const row=careChecks.find(x=>x.day===day&&x.item===k);return `<button type="button" class="careitem${row?' on':''}" data-act="care" data-k="${k}" data-on="${row?'0':'1'}"><b>${T.care[k]}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:T.pending}</span></button>`}).join('')}</div>`;
-  const hist=careChecks.filter(x=>x.day!==day).slice(0,8);
-  if(hist.length)h+=`<p class="hint">${T.care_hist}: ${hist.map(x=>`${fmt(x.day)} ${T.care[x.item]||x.item}`).join(' · ')}</p>`;
+  const tasks=careTasks(day);
+  h+=`<details class="fold" id="sec-care"${careOpen?' open':''}><summary>${T.care_today}</summary><div class="carelist">${tasks.map(t=>careBtn(day,t)).join('')}</div>`;
+  const hist=careChecks.filter(x=>x.day!==day).slice(0,12);
+  if(hist.length)h+=`<p class="hint">${T.care_hist}: ${hist.map(x=>`${fmt(x.day)} ${esc((petById(x.pet)||{}).name||x.cage||'')} ${T.care[x.item]||x.item}${x.by?` · ${esc(x.by)}`:''}`).join(' · ')}</p>`;
   h+=`</details>`;
   const notes=handover.filter(n=>n.day===day);
-  h+=`<details class="fold" id="sec-hand"><summary>${T.handover}</summary><div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div><div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
-  h+=notes.length?`<div class="list">${notes.map(n=>`<div class="honote"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span><p>${esc(n.text)}</p></div>`).join('')}</div>`:`<div class="statusline">${T.handover_none}</div>`;
+  const animalOpts=careStayPets(day).map(({p})=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  const cageOpts=CAGES.filter(c=>c.sp===sp&&!c.off).map(c=>`<option value="${c.id}">${esc(cname(c))}</option>`).join('');
+  h+=`<details class="fold" id="sec-hand"${handOpen?' open':''}><summary>${T.handover}</summary>
+    <div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div>
+    <div class="grid2"><div class="field"><label for="ho-pet">${T.ho_animal}</label><select id="ho-pet"><option value="">${T.ho_any}</option>${animalOpts}</select></div>
+    <div class="field"><label for="ho-cage">${T.ho_kennel}</label><select id="ho-cage"><option value="">${T.ho_any}</option>${cageOpts}</select></div></div>
+    <div class="field"><label for="ho-pri">${T.ho_pri}</label><select id="ho-pri"><option value="normal">${T.ho_normal}</option><option value="important">${T.ho_important}</option><option value="urgent">${T.ho_urgent}</option></select></div>
+    <div class="field"><label for="ho-act">${T.ho_actions}</label><input id="ho-act" maxlength="400"></div>
+    <div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
+  h+=notes.length?`<div class="list">${notes.map(n=>{
+    const pet=n.pet&&petById(n.pet),rel=[pet&&pet.name,n.cage&&cname(n.cage)].filter(Boolean).join(' · ');
+    const pri=n.priority&&n.priority!=='normal'?`<span class="chip ${n.priority==='urgent'?'bad':'warn'}">${T['ho_'+n.priority]||n.priority}</span>`:'';
+    return `<div class="honote${n.priority==='urgent'?' urgent':''}"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span> ${pri}${rel?`<div class="hint">${esc(rel)}</div>`:''}<p>${esc(n.text)}</p>${n.actions?`<p class="hint">${T.ho_actions}: ${esc(n.actions)}</p>`:''}${n.ackBy?`<span class="hint">${T.ho_acked} · ${esc(n.ackBy)}${n.ackAt?` · ${fmtAt(n.ackAt)}`:''}</span>`:`<button type="button" class="btn sm" data-act="hoack" data-id="${n.id}">${T.ho_ack}</button>`}</div>`;
+  }).join('')}</div>`:`<div class="statusline">${T.handover_none}</div>`;
   h+=`</details>`;
   return h+`</div>`;
 }
@@ -1269,7 +1327,12 @@ function viewCal(){
 }
 /* the folded "what fits" list remembers if it was open */
 let fitOpen=false;
-document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='fitleg')fitOpen=e.target.open},true);
+document.addEventListener('toggle',e=>{
+  if(!e.target)return;
+  if(e.target.id==='fitleg')fitOpen=e.target.open;
+  if(e.target.id==='sec-care')careOpen=e.target.open;
+  if(e.target.id==='sec-hand')handOpen=e.target.open;
+},true);
 /* tapping a kennel name: what it takes, and who is in it on the nights shown in the calendar */
 function openKennel(id){
   const c=CAGE[id];if(!c)return;
@@ -1982,16 +2045,22 @@ document.addEventListener('click',e=>{
     case 'kclean':
       Api.ops({action:'clean',cage:D.k}).then(()=>Store.refresh()).then(()=>{toast(T.cleaned);closeSheet();render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break;
-    case 'care':
-      Api.ops({action:'check',id:uuid(),day:boardDay,item:D.k,on:D.on==='1'}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(T.db_err+': '+(e.message||e),true));
-      break;
+    case 'care':{
+      const pet=D.p||'',cage=D.c||'',on=D.on==='1';
+      if(on&&D.k==='meds'&&careRow(boardDay,'meds',pet,'')){toast(T.care_dose,true);break}
+      const task=careTasks(boardDay).find(x=>x.item===D.k&&(x.pet||'')===pet&&(x.cage||'')===cage);
+      Api.ops({action:'check',id:uuid(),day:boardDay,item:D.k,pet,cage,note:(task&&task.note)||'',on}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast((e.message||'').includes('already recorded')?T.care_dose:T.db_err+': '+(e.message||e),true));
+      break}
     case 'handover':{
       const text=(($('#ho-text')||{}).value||'').trim();
       if(!text){toast(T.obs_need,true);break}
-      Api.ops({action:'handover',id:uuid(),day:boardDay,text}).then(()=>Store.refresh()).then(()=>{toast(T.note_saved);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      Api.ops({action:'handover',id:uuid(),day:boardDay,text,pet:(($('#ho-pet')||{}).value||''),cage:(($('#ho-cage')||{}).value||''),priority:(($('#ho-pri')||{}).value||'normal'),actions:(($('#ho-act')||{}).value||'').trim()}).then(()=>Store.refresh()).then(()=>{toast(T.note_saved);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break}
+    case 'hoack':
+      Api.ops({action:'ack',id:D.id}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(e.message===T.ho_need_other||(e.message||'').includes('Another staff')?T.ho_need_other:T.db_err+': '+(e.message||e),true));
+      break;
     case 'big':document.body.classList.toggle('big');LS.set('ppt.big',document.body.classList.contains('big')?'1':'0');chrome();break;
-    case 'goto':{const el=document.getElementById(D.to);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}break}
+    case 'goto':{const el=document.getElementById(D.to);if(el){if(el.tagName==='DETAILS'){el.open=true;if(D.to==='sec-care')careOpen=true;if(D.to==='sec-hand')handOpen=true}el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}break}
     case 'kennel':openKennel(D.k);break;
     case 'monthpick':openMonthPick();break;
     case 'pickmonth':{
