@@ -805,7 +805,7 @@ function chrome(){
   $('#breeds').innerHTML=BREEDS.map(b=>`<option value="${esc(lang==='es'?b[1]:b[0])}">`).join('');
   let box=$('#staffbtns');
   if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
-  box.innerHTML=Store.user?`${Store.admin?`<button type="button" class="btn sm" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" class="btn sm" data-act="changeuser">${T.change_user}</button><button type="button" class="btn sm" data-act="signout">${T.sign_out}</button>`:'';
+  box.innerHTML=Store.user?`<button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
 }
 function passwordView(note){
   return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
@@ -864,6 +864,7 @@ function render(){
   $$('.tab').forEach(t=>t.removeAttribute('aria-current'));
   const tab=$(`.tab[data-view="${view}"]`);if(tab)tab.setAttribute('aria-current','page');
   document.body.classList.toggle('calview',view==='cal');
+  document.body.classList.toggle('todayview',view==='today');
   try{history.replaceState(null,'','#'+view)}catch(e){}
   if(view==='today')main.innerHTML=viewToday();
   if(view==='cal')main.innerHTML=viewCal();
@@ -876,6 +877,7 @@ function render(){
       else if(calRevealToday){calRevealToday=false;calScrollToDay(TODAY)}
       else{sc2.scrollLeft=calScrollLeft;sc2.scrollTop=calScrollTop}
       calScrollLeft=sc2.scrollLeft;calScrollTop=sc2.scrollTop;
+      cacheCalPitch();
       syncMonthPill();
     }
     calStamp=calDataStamp();
@@ -1021,13 +1023,18 @@ function calLabW(sc){
   const lab=sc.querySelector('.prow.avail .plab')||sc.querySelector('.plab');
   return lab?Math.round(lab.getBoundingClientRect().width):88;
 }
+let calPitch=100;
+function cacheCalPitch(){
+  const sc=$('#calScroll');if(!sc)return;
+  const days=sc.querySelectorAll('.pday');
+  if(days.length>1)calPitch=Math.max(1,days[1].offsetLeft-days[0].offsetLeft);
+}
 function calDayInView(){
   const sc=$('#calScroll');if(!sc)return TODAY;
   const days=sc.querySelectorAll('.pday');
   if(!days.length)return TODAY;
-  const edge=sc.getBoundingClientRect().left+calLabW(sc)+4;
-  for(const b of days){if(b.getBoundingClientRect().right>edge)return b.dataset.d}
-  return days[days.length-1].dataset.d;
+  const i=Math.max(0,Math.min(days.length-1,Math.round(sc.scrollLeft/calPitch)));
+  return days[i].dataset.d||TODAY;
 }
 function syncMonthPill(){
   const pill=$('#monthPill');if(!pill)return;
@@ -1096,7 +1103,7 @@ function viewCal(){
   CALIX=staysIndex();
   let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><button type="button" class="monthpill" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${monthPillLabel(TODAY)}</button></div>
   <div class="plan-scroll" id="calScroll"><div class="planner" style="--days:${span}">
-  <div class="phead"><div class="prow dates">${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
+  <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
   <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav">${freeCount(d,sp)}</div>`).join('')}</div></div>`;
   ZONES[sp].forEach(z=>{
     h+=`<div class="pzone"><span>${T.cage}</span><b>${T['z_'+z]}</b></div>`;
@@ -1676,7 +1683,8 @@ document.addEventListener('scroll',e=>{
   if(!sc)return;
   calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop;
   if(drag.timer){clearTimeout(drag.timer);drag.timer=null;if(drag.bar){drag.bar.classList.remove('press');drag.bar=null}}
-  syncMonthPill();
+  const pill=$('#monthPill');
+  if(pill)pill.textContent=monthPillLabel(calDayInView());
 },{passive:true,capture:true});
 
 
@@ -1798,7 +1806,8 @@ document.addEventListener('click',e=>{
     case 'signout':
       Api.logout().finally(()=>{Store.user='';Store.admin=false;location.reload()});
       break;
-    case 'staffadmin':openStaffAdmin().catch(e=>toast(e.message||T.db_err,true));break;
+    case 'usermenu':{const menu=$('#userMenu');if(menu){menu.hidden=!menu.hidden;t.setAttribute('aria-expanded',menu.hidden?'false':'true')}break}
+    case 'staffadmin':{const menu=$('#userMenu');if(menu)menu.hidden=true;openStaffAdmin().catch(e=>toast(e.message||T.db_err,true));break}
     case 'staffadd':
       Api.staff({action:'add',name:($('#st-name')||{}).value||'',email:($('#st-email')||{}).value||''}).then(()=>openStaffAdmin()).catch(e=>toast(e.message||T.db_err,true));
       break;

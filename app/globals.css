@@ -317,24 +317,24 @@ body.big .wrap,body.big .sheet,body.big nav.tabs{zoom:1.15}
 .plan-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0 0 8px}
 .plan-head h1{margin:0;flex:1 1 auto}
 button.monthpill,.monthpill{font:inherit;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;border:0;border-radius:999px;padding:6px 12px;white-space:nowrap;min-height:36px;cursor:pointer}
-.plan-scroll{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -2px;padding:2px;touch-action:pan-x pan-y;scroll-snap-type:none}
+.plan-scroll{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0;padding:0;touch-action:pan-x pan-y;scroll-snap-type:none;background:var(--bg)}
 .planner{--lab:86px;--cell:96px;--gap:4px;display:flex;flex-direction:column;gap:6px;width:max-content;min-width:100%;touch-action:pan-x pan-y}
 .prow,.prow.dates{display:grid;grid-template-columns:var(--lab) repeat(var(--days),var(--cell));gap:var(--gap);align-items:stretch}
 .phead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding-bottom:4px;touch-action:pan-x pan-y}
-.prow.dates::before{content:"";position:sticky;left:0;z-index:6;background:var(--bg)}
-.prow.avail .plab{z-index:6}
+.pcorner{position:sticky;left:0;z-index:7;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:800;font-size:12px}
+.prow.avail .plab,.phead .plab{z-index:7;background:var(--surface)}
 .pday{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;touch-action:pan-x pan-y}
 .mpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 4px}
 .mbtn{font:inherit;font-weight:800;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .mbtn.now{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .mbtn.on{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
 .pday.today,.pday.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.plab{display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:13px;line-height:1.15;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:left;position:sticky;left:0;z-index:3;touch-action:pan-x pan-y}
+.plab{display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:13px;line-height:1.15;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:left;position:sticky;left:0;z-index:4;touch-action:pan-x pan-y;box-shadow:6px 0 0 var(--bg)}
 button.plab{font:inherit;cursor:pointer}
 .plab small{font-weight:700;color:var(--muted);font-size:11px}
 .pav{display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--ok);min-height:36px}
 .pzone{display:grid;grid-template-columns:var(--lab,86px) 1fr;gap:4px;margin-top:6px}
-.pzone span{position:sticky;left:0;z-index:2}
+.pzone span{position:sticky;left:0;z-index:4;background:var(--accent-soft)}
 .pzone span,.pzone b{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:6px 8px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .pcell{font:inherit;border:0;border-radius:12px;min-height:58px;padding:6px 6px;display:flex;align-items:center;gap:4px;text-align:left;cursor:pointer;color:var(--ink);touch-action:pan-x pan-y}
 button.pcell,button.pday,button.plab,button.klab{touch-action:pan-x pan-y}
@@ -365,13 +365,24 @@ button.pcell,button.pday,button.plab,button.klab{touch-action:pan-x pan-y}
   .planner{--lab:110px;--cell:108px}
   .pzone{grid-template-columns:var(--lab) 1fr}
 }
-html,body{overscroll-behavior-y:none}
-body.calview{overflow:hidden;height:100dvh;overscroll-behavior:none}
-body.calview .wrap{position:fixed;left:0;right:0;top:calc(67px + env(safe-area-inset-top,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));overflow:hidden;display:flex;flex-direction:column;padding-top:10px;padding-bottom:8px}
-body.calview main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+html,body{overscroll-behavior:none}
+html:has(body.calview),html:has(body.todayview){overflow:hidden;height:100%;overscroll-behavior:none}
+body.calview,body.todayview{overflow:hidden;height:100%;height:100dvh;overscroll-behavior:none}
+body.calview .top,body.todayview .top{position:fixed;left:0;right:0;top:0;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+body.calview .wrap,body.todayview .wrap{position:fixed;left:0;right:0;top:calc(68px + env(safe-area-inset-top,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));padding-top:10px;padding-bottom:8px}
+body.calview .wrap{overflow:hidden;display:flex;flex-direction:column}
+body.todayview .wrap{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px}
+body.calview main,body.todayview main{width:100%}
+body.calview main{flex:1;min-height:0;display:flex;flex-direction:column}
 body.calview .spsw{flex:0 0 auto;margin-bottom:8px}
+body.calview .plan-head{flex:0 0 auto}
 body.calview .plan-scroll{flex:1;min-height:0}
 body.calview .plegend{flex:0 0 auto;margin-top:8px}
+.menubtn{font:inherit;font-weight:800;min-width:40px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.usermenu{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:calc(58px + env(safe-area-inset-top,0px));z-index:40;min-width:180px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.usermenu[hidden]{display:none!important}
+.usermenu b{padding:6px 8px;color:var(--accent)}
+.usermenu button{font:inherit;font-weight:700;text-align:left;border:0;background:transparent;color:var(--ink);border-radius:10px;padding:10px 8px;min-height:40px;cursor:pointer}
 body.authing nav.tabs{display:none}
 .spsw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
 .spsw button{font:inherit;font-weight:800;font-size:17px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;touch-action:manipulation}
