@@ -100,7 +100,8 @@ export function clientIp(request: Request): string {
 export async function tooManyAttempts(ip: string): Promise<boolean> {
   await sql("delete from login_attempts where at < now() - interval '15 minutes'");
   const rows = await sql<{ n: string }>("select count(*)::text as n from login_attempts where ip = $1 and at > now() - interval '15 minutes'", [ip]);
-  return Number(rows[0]?.n || 0) >= 8;
+  const all = await sql<{ n: string }>("select count(*)::text as n from login_attempts where at > now() - interval '15 minutes'");
+  return Number(rows[0]?.n || 0) >= 8 || Number(all[0]?.n || 0) >= 40;
 }
 
 export async function noteAttempt(ip: string): Promise<void> {

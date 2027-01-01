@@ -1,5 +1,7 @@
 import { sql } from "./db";
 import { loadOffice, notifyNewBooking } from "./office";
+import { stayLocked, writeAudit } from "./audit";
+import { canCorrect } from "./guard";
 import { dbError, json, type Gate } from "./guard";
 import {
   CAGES,
@@ -53,7 +55,7 @@ function sameIds(a: string[], b: string[]): boolean {
   return left.every((item, index) => item === right[index]);
 }
 
-export async function loadAll(realm: string, email = ""): Promise<Response> {
+export async function loadAll(realm: string, email = "", role = "staff"): Promise<Response> {
   try {
     const [families, pets, bookings, observations, kennelCare, careChecks, handover] = await Promise.all([
       sql("select id, name, phone, emergency_name, emergency_phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
@@ -189,6 +191,15 @@ export async function loadAll(realm: string, email = ""): Promise<Response> {
         ackAt: textTime(row.ack_at),
       })),
       ...(await loadOffice(realm, email)),
+      audit: canCorrect(role)
+        ? (await sql("select at, who, action, detail, reason from audit_log where realm = $1 order by at desc limit 40", [realm])).map((row) => ({
+            at: textTime(row.at),
+            who: str(row.who),
+            action: str(row.action),
+            detail: str(row.detail),
+            reason: str(row.reason),
+          }))
+        : [],
     });
   } catch (error) {
     return dbError(error, "load");
@@ -527,6 +538,23 @@ export async function createPet(gate: Ok, body: Record<string, unknown>): Promis
   }
 }
 
+export async function removePet(gate: Ok, body: Record<string, unknown>): Promise<Response> {
+  const id = uuid(body.id);
+  if (!id) return json({ error: "Bad request" }, 400);
+  try {
+    const used = await sql(
+      "select id from bookings where realm = $1 and $2 = any(pet_ids) and cancelled_at is null limit 1",
+      [gate.realm, id],
+    );
+    if (used.length) return json({ error: "That pet is on a stay" }, 409);
+    const rows = await sql("delete from pets where id = $1 and realm = $2 returning id", [id, gate.realm]);
+    if (rows.length) await writeAudit(gate, "pet-remove", id);
+    return rows.length ? new Response(null, { status: 204, headers: { "cache-control": "private, no-store" } }) : json({ error: "That pet was not found" }, 404);
+  } catch (error) {
+    return dbError(error, "save");
+  }
+}
+
 export async function updatePet(gate: Ok, body: Record<string, unknown>): Promise<Response> {
   const id = uuid(body.id);
   if (!id) return json({ error: "Bad request" }, 400);
@@ -648,7 +676,10 @@ export async function createBooking(gate: Ok, body: Record<string, unknown>): Pr
         gate.label,
       ],
     );
-    if (rows.length) await notifyNewBooking(gate.realm, `${start} to ${end}`);
+    if (rows.length) {
+      await notifyNewBooking(gate.realm, `${start} to ${end}`);
+      await writeAudit(gate, "booking-create", `${cage} ${start} to ${end}`);
+    }
     return rows.length ? json({ id }, 201) : json({ error: "Could not save" }, 500);
   } catch (error) {
     return dbError(error, "save");
@@ -683,6 +714,10 @@ export async function updateBooking(gate: Ok, body: Record<string, unknown>): Pr
       [id, gate.realm],
     );
     if (!existing.length) return json({ error: "That stay was not found" }, 404);
+    const locked = await stayLocked(gate.realm, id);
+    const reason = clip(body.reason, 200) || "";
+    if (locked && !canCorrect(gate.role)) return json({ error: "Completed stays are read-only" }, 403);
+    if (locked && !reason) return json({ error: "Write a reason for this correction" }, 400);
     const row = existing[0];
     const petIds = textList(row.pet_ids);
     const cats = catCage(cage);
@@ -715,6 +750,7 @@ export async function updateBooking(gate: Ok, body: Record<string, unknown>): Pr
         gate.label, id, gate.realm,
       ],
     );
+    if (rows.length) await writeAudit(gate, locked ? "booking-correct" : "booking-update", `${cage} ${start} to ${end}`, reason);
     return rows.length ? json({ id }) : json({ error: "That stay was not found" }, 404);
   } catch (error) {
     return dbError(error, "save");
@@ -726,10 +762,14 @@ export async function removeBooking(gate: Ok, body: Record<string, unknown>): Pr
   if (!id) return json({ error: "Bad request" }, 400);
   try {
     const reason = clip(body.reason, 200) || "";
+    const locked = await stayLocked(gate.realm, id);
+    if (locked && !canCorrect(gate.role)) return json({ error: "Completed stays are read-only" }, 403);
+    if (locked && !reason) return json({ error: "Write a reason for this correction" }, 400);
     const rows = await sql(
       "update bookings set cancelled_at = coalesce(cancelled_at, now()), cancelled_by = case when cancelled_at is null then $1 else cancelled_by end, cancel_reason = case when cancel_reason = '' then $2 else cancel_reason end, updated_by = $1, updated_at = now() where id = $3 and realm = $4 returning id",
       [gate.label, reason, id, gate.realm],
     );
+    if (rows.length) await writeAudit(gate, "booking-cancel", id, reason);
     return rows.length ? new Response(null, { status: 204, headers: { "cache-control": "private, no-store" } }) : json({ error: "That stay was not found" }, 404);
   } catch (error) {
     return dbError(error, "save");

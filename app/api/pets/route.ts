@@ -1,5 +1,5 @@
 import { gate } from "@/src/lib/guard";
-import { createPet, updatePet } from "@/src/lib/store";
+import { createPet, removePet, updatePet } from "@/src/lib/store";
 import { readBody } from "@/src/lib/validate";
 
 export const runtime = "nodejs";
@@ -23,4 +23,10 @@ export async function PATCH(request: Request) {
   const ready = await bodyOf(request);
   if (!ready.ok) return ready.response;
   return updatePet(ready.opened, ready.body);
+}
+
+export async function DELETE(request: Request) {
+  const ready = await bodyOf(request);
+  if (!ready.ok) return ready.response;
+  return removePet(ready.opened, ready.body);
 }

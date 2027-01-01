@@ -66,7 +66,7 @@ en:{
   saved_client:'Saved client', saved_ph:'Type the family name or a pet’s name', frequent:'Frequent clients', no_match:'No saved client with that name. Use “New client” below.',
   or_new:'or a new client', how_many:{dog:'How many dogs?',cat:'How many cats?'}, change:'Change',
   who_comes:{dog:'Tick the dogs that are coming',cat:'Tick the cats that are coming'}, no_saved:{dog:'This client has no dogs saved yet.',cat:'This client has no cats saved yet.'},
-  new_for_client:{dog:'New dogs for this client',cat:'New cats for this client'},
+  add_to_client:{dog:'Add a new dog to this client',cat:'Add a new cat to this client'}, name_ph:{dog:"Dog's name",cat:"Cat's name"}, breed_suggest:'Breed, for example Yorkshire', remove_new:'Remove', add_pet:'+',
   new_n:(k,i)=>`New ${k==='dog'?'dog':'cat'} ${i}`, breed_opt:'Breed (optional, sets the size)',
   pick_some:{dog:'Choose at least one dog.',cat:'Choose at least one cat.'}, too_many:n=>`Up to ${n} per booking.`,
   no_space:'No space.', no_space_av:(what,a,b)=>`No free kennels for ${what} from ${a} to ${b}. Try other dates.`,
@@ -115,7 +115,7 @@ en:{
   add_dog:'+ Add a dog', add_cat:'+ Add a cat', new_pet:{dog:'New dog',cat:'New cat'}, stay_for:'New stay for this client', recent_stays:'Recent stays', no_stays:'No stays yet.',
   st_local:'Saved on this device only.', st_shared:'Shared database', logout:'Sign out',
   login_title:'Staff password', login_sub:'Enter the staff password to open the boarding board.', email:'Email', password:'Password', login_btn:'Continue', login_bad:'That password is not correct.',
-  pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved',
+  pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved', role_admin:'Admin', role_manager:'Manager', role_staff:'Kennel staff', role_save:'Save role', stay_locked:'This completed stay is read-only.', correct_reason:'Reason for this correction', audit:'Change history',
   search_all:'Search', search_ph:'Client, pet, booking or kennel', search_clients:'Clients', search_pets:'Pets', search_bookings:'Bookings', search_kennels:'Kennels', more_info:'More',
   card_site:'On site now', card_night:'Staying tonight', card_free:'Available', card_care:'Care tasks left',
   qa_new:'New booking', qa_kennels:'Kennel management', qa_care:'Daily care', qa_hand:'Handover',
@@ -203,7 +203,7 @@ es:{
   saved_client:'Cliente guardado', saved_ph:'Escribe el apellido o el nombre de la mascota', frequent:'Clientes frecuentes', no_match:'No hay ningún cliente guardado con ese nombre. Usa «Cliente nuevo» abajo.',
   or_new:'o un cliente nuevo', how_many:{dog:'¿Cuántos perros?',cat:'¿Cuántos gatos?'}, change:'Cambiar',
   who_comes:{dog:'Marca los perros que vienen',cat:'Marca los gatos que vienen'}, no_saved:{dog:'Este cliente aún no tiene perros guardados.',cat:'Este cliente aún no tiene gatos guardados.'},
-  new_for_client:{dog:'Perros nuevos de este cliente',cat:'Gatos nuevos de este cliente'},
+  add_to_client:{dog:'Añadir un perro nuevo a este cliente',cat:'Añadir un gato nuevo a este cliente'}, name_ph:{dog:'Nombre del perro',cat:'Nombre del gato'}, breed_suggest:'Raza, por ejemplo Yorkshire', remove_new:'Quitar', add_pet:'+',
   new_n:(k,i)=>`${k==='dog'?'Perro':'Gato'} nuevo ${i}`, breed_opt:'Raza (opcional, pone el tamaño)',
   pick_some:{dog:'Elige al menos un perro.',cat:'Elige al menos un gato.'}, too_many:n=>`Máximo ${n} por reserva.`,
   no_space:'No cabe.', no_space_av:(what,a,b)=>`No hay jaulas libres para ${what} del ${a} al ${b}. Prueba otras fechas.`,
@@ -252,7 +252,7 @@ es:{
   add_dog:'+ Añadir perro', add_cat:'+ Añadir gato', new_pet:{dog:'Perro nuevo',cat:'Gato nuevo'}, stay_for:'Nueva estancia para este cliente', recent_stays:'Últimas estancias', no_stays:'Aún no tiene estancias.',
   st_local:'Guardado solo en este aparato.', st_shared:'Base de datos compartida', logout:'Cerrar sesión',
   login_title:'Contraseña del personal', login_sub:'Escribe la contraseña del personal para abrir el panel.', email:'Correo', password:'Contraseña', login_btn:'Continuar', login_bad:'Esa contraseña no es correcta.',
-  pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado',
+  pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado', role_admin:'Admin', role_manager:'Encargado', role_staff:'Personal de jaulas', role_save:'Guardar puesto', stay_locked:'Esta estancia terminada solo se puede leer.', correct_reason:'Motivo de esta corrección', audit:'Historial de cambios',
   search_all:'Buscar', search_ph:'Cliente, mascota, reserva o jaula', search_clients:'Clientes', search_pets:'Mascotas', search_bookings:'Reservas', search_kennels:'Jaulas', more_info:'Más',
   card_site:'En el hotel ahora', card_night:'Se quedan esta noche', card_free:'Libres', card_care:'Tareas pendientes',
   qa_new:'Nueva reserva', qa_kennels:'Jaulas', qa_care:'Cuidados del día', qa_hand:'Relevo',
@@ -361,7 +361,10 @@ const uuid=()=>(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUI
 
 let families=[],pets=[],bookings=[],observations=[];
 let kennelCare=[],careChecks=[],handover=[];
-let cancelled=[],waiting=[],incidents=[],notifyBookings=true,noticeReads=new Set();
+let cancelled=[],waiting=[],incidents=[],notifyBookings=true,noticeReads=new Set(),audit=[];
+const canCorrect=()=>Store.role==='admin'||Store.role==='manager';
+const stayDone=b=>!!(b&&(b.outAt||b.end<TODAY));
+const canEditStay=b=>!stayDone(b)||canCorrect();
 let todayQ='',todayFocus='';
 const famById=id=>families.find(f=>f.id===id);
 const petById=id=>pets.find(d=>d.id===id);
@@ -380,7 +383,7 @@ async function api(method,url,body){
 }
 const petBody=d=>({id:d.id,fam:d.fam,species:d.species,name:d.name,breed:d.breed||'',size:d.size,food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:d.alerts||[],alertsNote:d.alertsNote||'',age:d.age||'',weight:d.weight||'',vaccineInfo:d.vaccineInfo||'',vaccineExpiry:d.vaccineExpiry||'',vetName:d.vetName||'',vetPhone:d.vetPhone||''});
 const famBody=f=>({id:f.id,name:f.name,phone:f.phone||'',emergencyName:f.emergencyName||'',emergencyPhone:f.emergencyPhone||''});
-const bookBody=b=>({id:b.id,fam:b.fam,pets:b.pets||[],cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],sizeOk:!!b.sizeOk});
+const bookBody=b=>({id:b.id,fam:b.fam,pets:b.pets||[],cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],sizeOk:!!b.sizeOk,reason:b.reason||''});
 const obsBody=o=>({id:o.id,dog:o.dog,at:o.at,tags:o.tags||[],text:o.text||'',kind:o.kind||'note',issue:o.issue||null,status:o.status||''});
 const Api={
   async me(){return api('GET','/api/me');},
@@ -392,6 +395,7 @@ const Api={
   async updateFamily(f){await api('PATCH','/api/families',famBody(f));},
   async insertPet(d){await api('POST','/api/pets',petBody(d));},
   async updatePet(d){await api('PATCH','/api/pets',petBody(d));},
+  async deletePet(id){await api('DELETE','/api/pets',{id});},
   async insertBooking(b){await api('POST','/api/bookings',bookBody(b));},
   async updateBooking(b){await api('PATCH','/api/bookings',bookBody(b));},
   async deleteBooking(id){await api('DELETE','/api/bookings',{id});},
@@ -414,6 +418,7 @@ const Store={
     observations=(d.observations||[]).filter(o=>known.has(o.dog)).map(o=>Object.assign({kind:'note',issue:null,status:''},o));
     kennelCare=d.kennelCare||[];careChecks=d.careChecks||[];handover=d.handover||[];
     waiting=d.waiting||[];incidents=d.incidents||[];notifyBookings=d.notifyBookings!==false;noticeReads=new Set(d.noticeReads||[]);
+    audit=d.audit||[];
   },
   async load(){
     const d=await DB.load();
@@ -428,6 +433,7 @@ const Store={
   updateFamily(id,patch){const f=this._touch(famById(id));Object.assign(f,patch);this._run(()=>DB.updateFamily(f))},
   addPet(fam,species,d){const x={id:uuid(),fam,species,name:d.name,breed:d.breed||'',size:species==='cat'?'C':(d.size||breedSize(d.breed)),food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:(d.alerts||[]).filter(k=>!(species==='cat'&&k==='nomix')),alertsNote:d.alertsNote||'',age:d.age||'',weight:d.weight||'',vaccineInfo:d.vaccineInfo||'',vaccineExpiry:d.vaccineExpiry||'',vetName:d.vetName||'',vetPhone:d.vetPhone||''};Object.assign(x,this._new());pets.push(x);this._run(()=>DB.insertPet(x));return x.id},
   updatePet(id,patch){const d=this._touch(petById(id));Object.assign(d,patch);this._run(()=>DB.updatePet(d))},
+  deletePet(id){observations=observations.filter(o=>o.dog!==id);pets=pets.filter(p=>p.id!==id);this._run(()=>DB.deletePet(id))},
   /* mix = the other families this stay was approved to share its kennel with; fresh = a person has just approved a new one */
   _mix(b,mix,fresh){if(!mix)return;if((b.mix||[]).length||mix.length)b._mixSend=true;b.mix=mix.slice();
     if(!mix.length){b.mixBy='';b.mixAt=''}else if(fresh){b.mixBy=this.user;b.mixAt=new Date().toISOString()}},
@@ -770,7 +776,7 @@ let loginNote='';        /* red message shown on the sign-in screen (e.g. the e-
 let booted=false;
 let cq='';               /* search text in Clients */
 const blankPet=()=>({name:'',breed:'',size:'M',food:'',meds:'',notes:'',medStart:'',medEnd:'',alerts:[],alertsNote:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:'',svc:{groom:false,vet:false}});
-const freshNB=()=>({s:add(TODAY,1),e:add(TODAY,4),client:null,q:'',picked:[],nNew:1,news:Array.from({length:MAXD},blankPet),svcSaved:{groom:{},vet:{}},fname:'',phone:'',step:1,opt:null,opts:[],prefer:'',dupOk:false});
+const freshNB=()=>({s:add(TODAY,1),e:add(TODAY,4),client:null,q:'',picked:[],nNew:0,news:Array.from({length:MAXD},blankPet),added:[],addOpen:false,editId:'',draft:{name:'',breed:'',size:'M'},svcSaved:{groom:{},vet:{}},fname:'',phone:'',step:1,opt:null,opts:[],prefer:'',dupOk:false});
 let nb=freshNB();        /* the stay being booked in "New stay" */
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -891,10 +897,12 @@ function staffPickView(list){
 async function openStaffAdmin(){
   const me=await Api.me();
   sheet(T.staff_admin,head(T.staff_admin,'')+`
-    <div class="list">${(me.staff||[]).map(s=>`<div class="item"><span class="tx"><b>${esc(s.name)}</b><span>${esc(s.email)}</span></span>${s.email==='stuart@premierpettravel.com'?'':`<button type="button" class="btn sm danger" data-act="staffdel" data-email="${esc(s.email)}">${T.staff_remove}</button>`}</div>`).join('')}</div>
+    <div class="list">${(me.staff||[]).map(s=>`<div class="item"><span class="tx"><b>${esc(s.name)}</b><span>${esc(s.email)} · ${T['role_'+(s.role||'staff')]||s.role}</span></span>${s.email==='stuart@premierpettravel.com'?'':`<select data-role="${esc(s.email)}"><option value="staff"${s.role==='staff'?' selected':''}>${T.role_staff}</option><option value="manager"${s.role==='manager'?' selected':''}>${T.role_manager}</option><option value="admin"${s.role==='admin'?' selected':''}>${T.role_admin}</option></select><button type="button" class="btn sm" data-act="staffrole" data-email="${esc(s.email)}">${T.role_save}</button><button type="button" class="btn sm danger" data-act="staffdel" data-email="${esc(s.email)}">${T.staff_remove}</button>`}</div>`).join('')}</div>
     <div class="field"><label>${T.name}</label><input id="st-name" maxlength="80"></div>
     <div class="field"><label>${T.email}</label><input id="st-email" maxlength="80"></div>
+    <div class="field"><label>${T.role_staff}</label><select id="st-role"><option value="staff">${T.role_staff}</option><option value="manager">${T.role_manager}</option><option value="admin">${T.role_admin}</option></select></div>
     <div class="actions"><button type="button" class="btn blue" data-act="staffadd">${T.staff_add}</button></div>
+    ${canCorrect()?`<h2 class="sech">${T.audit}</h2><div class="list">${audit.slice(0,12).map(a=>`<div class="honote"><b>${esc(a.who||'')}</b> <span class="hint">${esc(a.action)}</span><p>${esc(a.detail||'')}${a.reason?` · ${esc(a.reason)}`:''}</p></div>`).join('')||`<div class="statusline">${T.notices_none}</div>`}</div>`:''}
     <h2 class="sech">${T.staff_pass}</h2>
     <div class="field"><label>${T.staff_current}</label><input id="st-cur" type="password"></div>
     <div class="field"><label>${T.staff_next}</label><input id="st-new" type="password"></div>
@@ -903,13 +911,13 @@ async function openStaffAdmin(){
 function setSp(k){
   if(k===sp)return;
   syncForms();sp=k;LS.set('ppt.sp',k);
-  if(nb.client){nb.picked=pets.filter(p=>p.fam===nb.client&&p.species===sp).map(p=>p.id);nb.nNew=nb.picked.length?0:1}
+  if(nb.client){nb.picked=pets.filter(p=>p.fam===nb.client&&p.species===sp).map(p=>p.id);nb.nNew=0;nb.added=[];nb.addOpen=false;nb.editId=''}
   nb.step=1;nb.opt=null;
   render();fadeMain();
 }
 /* copy what is typed in the open form into memory, so a re-draw does not lose it */
 function syncForms(){
-  if(view==='new'&&(nb.step===1||nb.step===5))syncWiz();
+  if(view==='new'&&(nb.step===1||nb.step===2||nb.step===5))syncWiz();
   const q=$('#cl-q');if(q)cq=q.value;
 }
 /* re-draw after fresh data arrives, but never under someone who is typing or has a sheet open */
@@ -983,7 +991,7 @@ function viewOffice(){
   const kennels=CAGES.filter(c=>!c.off).length||1;
   const revenue=bookings.reduce((n,b)=>n+(+b.price||0),0);
   const appts=bookings.filter(b=>(b.groom&&b.groom.length)||(b.vet&&b.vet.length)).slice(0,20);
-  return `<h1>${T.office}</h1>
+  return `<h1>${T.office}</h1>${canCorrect()?`<div class="card"><h2>${T.audit}</h2>${audit.slice(0,8).map(a=>`<p class="hint">${esc(a.who||'')} · ${esc(a.action)} · ${esc(a.detail||'')}${a.reason?` · ${esc(a.reason)}`:''}</p>`).join('')||`<div class="statusline">${T.notices_none}</div>`}</div>`:''}
   <div class="card"><h2>${T.report} · ${fmt(day)}</h2>
     <p>${T.arriving}: ${bookings.filter(b=>b.start===day).map(b=>esc(names(b))).join(', ')||'—'}</p>
     <p>${T.leaving}: ${bookings.filter(b=>b.end===day).map(b=>esc(names(b))).join(', ')||'—'}</p>
@@ -1494,21 +1502,69 @@ function viewWizClient(){
   }
   return `${wizHead(1,T.s_client)}${spSwitch()}<div class="card">${who}</div>${wizNav(false,true)}`;
 }
+function syncDraft(){
+  const name=document.getElementById('nb-draft-name'),breed=document.getElementById('nb-draft-breed');
+  if(!nb.draft)nb.draft={name:'',breed:'',size:'M'};
+  if(name)nb.draft.name=name.value.trim();
+  if(breed)nb.draft.breed=breedKey(breed.value);
+}
+function petPickRow(p){
+  const added=(nb.added||[]).includes(p.id);
+  const pick=`<button type="button" class="pick" data-act="nbpick" data-p="${p.id}" aria-pressed="${nb.picked.includes(p.id)}"><span class="box">✓</span><span class="tx"><b>${esc(p.name)}</b><span class="hint">${petLine(p)}</span></span></button>`;
+  if(!added)return pick;
+  return `<div class="pickrow">${pick}<div class="pickacts"><button type="button" class="btn sm" data-act="nbeditpet" data-p="${p.id}">${T.edit}</button><button type="button" class="btn sm" data-act="nbdroppet" data-p="${p.id}">${T.remove_new}</button></div></div>`;
+}
+function addPetForm(){
+  const d=nb.draft||{name:'',breed:'',size:'M'};
+  return `<div class="newpet">
+    <div class="field"><label for="nb-draft-name">${T.name}</label><input id="nb-draft-name" maxlength="80" value="${esc(d.name)}" placeholder="${T.name_ph[sp]}" autocomplete="off" autocapitalize="words"></div>
+    <div class="field"><label for="nb-draft-breed">${T.breed}</label><input id="nb-draft-breed" maxlength="80" ${sp==='dog'?'list="breeds"':''} value="${esc(breedLabel(d.breed))}" placeholder="${T.breed_suggest}" autocomplete="off" autocapitalize="words"></div>
+    ${sp==='dog'?`<div class="field"><span class="flab">${T.size}</span><div class="seg" role="group" aria-label="${T.size}">${ALL.map(z=>`<button type="button" data-act="nbdraftsize" data-z="${z}" aria-pressed="${d.size===z}"><span class="sz ${z}">${T.sl[z]}</span>${T.sizes[z]}</button>`).join('')}</div></div>`:''}
+    <div class="actions"><button type="button" class="btn" data-act="nbcanceladd">${T.cancel}</button><button type="button" class="btn blue" data-act="nbcommitpet">${nb.editId?T.save:T.add_pet}</button></div>
+  </div>`;
+}
 function viewWizPets(){
+  if(!nb.added)nb.added=[];
+  if(!nb.draft)nb.draft={name:'',breed:'',size:'M'};
   let who='';
   if(nb.client&&famById(nb.client)){
     const f=famById(nb.client),mine=pets.filter(p=>p.fam===f.id&&p.species===sp);
     nb.picked=nb.picked.filter(id=>mine.some(p=>p.id===id));
-    nb.nNew=Math.min(nb.nNew,MAXD-nb.picked.length);
-    who=`${mine.length?`<span class="flab">${T.who_comes[sp]}</span><div class="list">${mine.map(p=>`<button type="button" class="pick" data-act="nbpick" data-p="${p.id}" aria-pressed="${nb.picked.includes(p.id)}"><span class="box">✓</span><span class="tx"><b>${esc(p.name)}</b><span class="hint">${petLine(p)}</span></span></button>`).join('')}</div>`:`<p class="hint" style="margin:0">${T.no_saved[sp]}</p>`}
-     <div class="field"><span class="flab">${T.new_for_client[sp]}</span>${countSeg(0,MAXD-nb.picked.length,nb.nNew)}</div>`;
+    nb.added=nb.added.filter(id=>mine.some(p=>p.id===id));
+    const existing=mine.filter(p=>!nb.added.includes(p.id));
+    const fresh=nb.added.map(petById).filter(Boolean);
+    const list=existing.concat(fresh);
+    who=`${list.length?`<span class="flab">${T.who_comes[sp]}</span><div class="list">${list.map(petPickRow).join('')}</div>`:`<p class="hint" style="margin:0">${T.no_saved[sp]}</p>`}`;
   }else{
-    nb.picked=[];if(nb.nNew<1)nb.nNew=1;
-    who=`<div class="field"><span class="flab">${T.how_many[sp]}</span>${countSeg(1,MAXD,nb.nNew)}</div>`;
+    nb.picked=nb.picked.filter(id=>pets.some(p=>p.id===id));
+    who='';
   }
-  let rows='';
-  if(sp==='dog')for(let i=0;i<nb.nNew;i++)rows+=`<div class="newpet"><span class="flab">${T.new_n(sp,i+1)}</span><input id="nb-b${i}" maxlength="80" list="breeds" value="${esc(breedLabel(nb.news[i].breed))}" placeholder="${T.breed_opt}" autocomplete="off" autocapitalize="words">${sizeSeg(i,nb.news[i].size)}</div>`;
-  return `${wizHead(2,T.s_who[sp])}<div class="card">${who}${rows}</div>${wizNav(true,true)}`;
+  const canAdd=nb.picked.length<MAXD||nb.editId;
+  const add=nb.addOpen?addPetForm():(canAdd?`<button type="button" class="addrow" data-act="nbopenadd">${T.add_to_client[sp]}</button>`:'');
+  return `${wizHead(2,T.s_who[sp])}<div class="card">${who}${add}</div>${wizNav(true,true)}`;
+}
+function commitDraftPet(){
+  syncDraft();
+  const box=$('#nd-err');
+  const fail=msg=>{if(box)box.innerHTML=`<div class="err">${msg}</div>`};
+  if(!nb.draft.name){fail(T.e_pet(T.name.toLowerCase()));return}
+  if(!nb.client||!famById(nb.client)){
+    if(!nb.fname){fail(T.e_fam);return}
+    nb.client=Store.addFamily(nb.fname,nb.phone);
+  }
+  const size=sp==='cat'?'C':(nb.draft.size||'M');
+  if(nb.editId){
+    Store.updatePet(nb.editId,{name:nb.draft.name,breed:nb.draft.breed,size});
+  }else{
+    if(nb.picked.length>=MAXD){fail(T.too_many(MAXD));return}
+    const hit=similarPets(nb.client,nb.draft.name,sp);
+    if(hit.length&&!nb.dupOk){fail(`${T.dup_pet}<br><button class="btn sm" type="button" data-act="nbaddok">${T.save_anyway}</button>`);return}
+    const id=Store.addPet(nb.client,sp,{name:nb.draft.name,breed:nb.draft.breed,size});
+    nb.added.push(id);nb.picked.push(id);
+    nb.svcSaved.groom[id]=false;nb.svcSaved.vet[id]=false;
+  }
+  nb.draft={name:'',breed:'',size:'M'};nb.addOpen=false;nb.editId='';nb.dupOk=false;nb.nNew=0;
+  render();
 }
 function viewWizDates(){
   return `${wizHead(3,T.s_dates)}<div class="card">
@@ -1602,11 +1658,20 @@ function fixMed(d,dflt){
 }
 function viewWizCare(){
   if(!nb.opt){nb.step=4;return viewWizSpace()}
-  const saved=nbPicked();
+  const saved=nbPicked().filter(p=>!(nb.added||[]).includes(p.id));
   let h=`${wizHead(5,T.s_care)}`;
   saved.forEach(p=>{h+=`<div class="card"><p class="step">${badges([p.size])} ${esc(p.name)} <span class="hint" style="font-weight:400">${petLine(p)}</span></p>${alertBox(p)}
     <dl class="kv"><dt>${T.food}</dt><dd>${esc(p.food)||'—'}</dd><dt>${T.meds}</dt><dd>${esc(p.meds)||T.none}</dd><dt>${T.notes}</dt><dd>${esc(p.notes)||'—'}</dd></dl>
     ${svcFields('s:'+p.id,k=>nb.svcSaved[k][p.id])}</div>`});
+  nbPicked().filter(p=>(nb.added||[]).includes(p.id)).forEach(p=>{
+    h+=`<div class="card" id="care-${p.id}"><p class="step">${badges([p.size])} ${esc(p.name)} <span class="hint" style="font-weight:400">${petLine(p)}</span></p>
+     ${alertFields('nd-a-'+p.id,p,undefined,sp)}
+     <div class="field"><label for="nd-a-${p.id}-food">${T.food}</label><input id="nd-a-${p.id}-food" maxlength="200" value="${esc(p.food)}"></div>
+     <div class="field"><label for="nd-a-${p.id}-meds">${T.meds}</label><input id="nd-a-${p.id}-meds" maxlength="200" value="${esc(p.meds)}" placeholder="${T.none}"></div>
+     ${medDates('nd-a-'+p.id,p)}
+     <div class="field"><label for="nd-a-${p.id}-notes">${T.notes}</label><textarea id="nd-a-${p.id}-notes" maxlength="1000" rows="2">${esc(p.notes)}</textarea></div>
+     ${svcFields('s:'+p.id,k=>nb.svcSaved[k][p.id])}</div>`;
+  });
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i];
     h+=`<div class="card"><p class="step">${T.new_n(sp,i+1)}</p>
      <div class="field"><label for="nd-p${i}-name">${T.name}</label><input id="nd-p${i}-name" maxlength="80" value="${esc(d.name)}" autocomplete="off" autocapitalize="words"></div>
@@ -1644,7 +1709,12 @@ function syncWiz(){
   const v=id=>{const el=document.getElementById(id);return el?el.value:null};
   const set=(o,k,x)=>{if(x!==null)o[k]=x.trim()};
   set(nb,'fname',v('nd-fname'));set(nb,'phone',v('nd-phone'));
+  if(nb.step===2){syncDraft();return}
   if(nb.step!==5)return;
+  (nb.added||[]).forEach(id=>{const d=petById(id);if(!d)return;
+    set(d,'food',v(`nd-a-${id}-food`));set(d,'meds',v(`nd-a-${id}-meds`));set(d,'notes',v(`nd-a-${id}-notes`));
+    set(d,'medStart',v(`nd-a-${id}-ms`));set(d,'medEnd',v(`nd-a-${id}-me`));
+    set(d,'alertsNote',v(`nd-a-${id}-alnote`));if(document.getElementById(`nd-a-${id}-alnote`))d.alerts=pressedAlerts(`#care-${id} [data-act="altag"]`);});
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i];
     set(d,'name',v(`nd-p${i}-name`));const br=v(`nd-p${i}-breed`);if(br!==null)d.breed=breedKey(br);
     const sz=v(`nd-p${i}-size`);if(sz)d.size=sz;
@@ -1663,12 +1733,14 @@ function nbNext(){
       const hit=similarClients(nb.fname,nb.phone);
       if(hit.length&&!nb.dupOk){fail(`${T.dup_client}<br>${hit.map(f=>esc(f.name)).join(', ')}<br><button class="btn sm" type="button" data-act="nbdupok">${T.save_anyway}</button>`);return}
     }
-    if(nb.client){nb.picked=nb.picked.filter(id=>pets.some(p=>p.id===id&&p.fam===nb.client&&p.species===sp));if(!nb.picked.length)nb.nNew=Math.max(1,nb.nNew)}
-    else{nb.picked=[];if(nb.nNew<1)nb.nNew=1}
+    if(nb.client){nb.picked=nb.picked.filter(id=>pets.some(p=>p.id===id&&p.fam===nb.client&&p.species===sp))}
+    else{nb.picked=(nb.added||[]).filter(id=>pets.some(p=>p.id===id))}
   }
   if(nb.step===2){
-    if(!nbSizes().length){fail(T.pick_some[sp]);return}
-    if(nbSizes().length>MAXD){fail(T.too_many(MAXD));return}
+    syncDraft();
+    if(nb.addOpen&&nb.draft&&nb.draft.name){fail(T.add_to_client[sp]);return}
+    if(!nb.picked.length){fail(T.pick_some[sp]);return}
+    if(nb.picked.length>MAXD){fail(T.too_many(MAXD));return}
   }
   if(nb.step===3){
     const s=$('#nb-s'),e=$('#nb-e');if(s)nb.s=s.value;if(e)nb.e=e.value;
@@ -1678,6 +1750,7 @@ function nbNext(){
     const errs=[];
     for(let i=0;i<nb.nNew;i++)if(!nb.news[i].name)errs.push(T.e_pet(T.new_n(sp,i+1).toLowerCase()));
     for(let i=0;i<nb.nNew;i++){const d=nb.news[i],r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)||T.new_n(sp,i+1)}: ${r}`)}
+    (nb.added||[]).forEach(id=>{const d=petById(id);if(!d||!nb.picked.includes(id))return;const r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)}: ${r}`)});
     if(nb.client)for(let i=0;i<nb.nNew;i++){const hit=similarPets(nb.client,nb.news[i].name,sp);if(hit.length&&!nb.dupOk)errs.push(T.dup_pet)}
     if(errs.length){fail(errs.join('<br>')+(errs.includes(T.dup_pet)?`<br><button class="btn sm" type="button" data-act="nbdupok">${T.save_anyway}</button>`:''));return}
   }
@@ -1692,6 +1765,7 @@ async function nbSave(){
   if(!nb.client&&!nb.fname)errs.push(T.e_fam);
   for(let i=0;i<nb.nNew;i++)if(!nb.news[i].name)errs.push(T.e_pet(T.new_n(sp,i+1).toLowerCase()));
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i],r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)||T.new_n(sp,i+1)}: ${r}`)}
+  (nb.added||[]).forEach(id=>{const d=petById(id);if(!d||!nb.picked.includes(id))return;const r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)}: ${r}`)});
   if(dupBookings().length)errs.push(T.dup_stay);
   if(errs.length){if(box){box.innerHTML=`<div class="err">${errs.join('<br>')}</div>`;box.scrollIntoView({block:'center'})}return}
   saving=true;
@@ -1709,6 +1783,7 @@ async function nbSave(){
     const fam=nb.client||Store.addFamily(nb.fname,nb.phone);
     const ids=nb.picked.slice(),mySvc=svcFor(sp),want={};
     mySvc.forEach(s=>{want[s.k]=new Set(nb.picked.filter(id=>nb.svcSaved[s.k][id]))});
+    (nb.added||[]).forEach(id=>{const d=petById(id);if(d)Store.updatePet(id,{food:d.food,meds:d.meds,notes:d.notes,medStart:d.medStart,medEnd:d.medEnd,alerts:d.alerts,alertsNote:d.alertsNote})});
     for(let i=0;i<nb.nNew;i++){const d=nb.news[i],id=Store.addPet(fam,sp,d);ids.push(id);mySvc.forEach(s=>{if(d.svc[s.k])want[s.k].add(id)})}
     nb.opt.parts.forEach(p=>{const mine=p.idx.map(i=>ids[i]),svc={};mySvc.forEach(s=>{svc[s.k]=mine.filter(id=>want[s.k].has(id))});Store.addBooking(fam,mine,p.cage,nb.s,nb.e,svc,nb.opt.manual?(nb.opt.mix||[]):[],!!(nb.opt.manual&&nb.opt.size))});
     toast(T.saved_in(nb.opt.parts.map(p=>cname(p.cage)).join(' + ')));
@@ -1803,6 +1878,7 @@ const sibsOf=b=>bookings.filter(x=>x.id!==b.id&&x.fam===b.fam&&x.start===b.start
 function openStay(id,edit){
   const b=bookings.find(x=>x.id===id);if(!b){closeSheet();return}
   const f=famById(b.fam)||{name:'',phone:''},c=CAGE[b.cage],n=diff(b.start,b.end),st=stayState(b),ps=bPets(b),back='b:'+b.id;
+  if(edit&&!canEditStay(b)){toast(T.stay_locked,true);edit=false}
   if(edit){
     const sibs=sibsOf(b);
     sheet(T.edit_stay,head(T.edit_stay,`${esc(names(b))} · ${esc(f.name)} · ${cname(c)}`,back)+`
@@ -1810,6 +1886,7 @@ function openStay(id,edit){
       <div class="grid2 dates"><div class="field"><label for="es-s">${T.checkin}</label><input type="date" id="es-s" value="${b.start}"></div><div class="field"><label for="es-e">${T.checkout}</label><input type="date" id="es-e" value="${b.end}"></div></div>
       ${sibs.length?`<label class="chk"><input type="checkbox" id="es-sibs" checked><span>${T.also_change(sibs.map(x=>`${esc(names(x))} (${cname(x.cage)})`).join(', '))}</span></label>`:''}
       <div id="es-err"></div>
+      ${stayDone(b)?`<div class="field"><label for="es-why">${T.correct_reason}</label><input id="es-why" maxlength="200"></div>`:''}
       <div class="actions" style="margin-top:0"><button class="btn primary" type="button" data-act="savestay" data-b2="${b.id}">${T.save}</button><button class="btn" type="button" data-act="back" data-to="${back}">${T.cancel}</button></div>
      </div>
      <h2 class="sech">${T.edit_pets}</h2>
@@ -1830,25 +1907,26 @@ function openStay(id,edit){
    ${ps.map(d=>{const o=obsOf(d.id).filter(x=>x.kind==='note'||x.kind==='problem'),op=openIssues(d.id);return `<div class="petcard"><div class="hd">${badges([d.size])}<b>${esc(d.name)}</b><span class="hint">${petLine(d)}</span><button class="linkbtn go" type="button" data-act="pet" data-p="${d.id}" data-back="${back}">${T.profile}</button></div>
      <dl><dt>${T.food}</dt><dd>${esc(d.food)||'—'}</dd><dt>${T.meds}</dt><dd>${d.meds?`<b class="warnt">${esc(d.meds)}</b>${medInfo(d).chip||medInfo(d).label?`<br>${medChip(medInfo(d))}`:''}`:T.none}</dd><dt>${T.notes}</dt><dd>${esc(d.notes)||'—'}</dd>
      <dt>${T.obs}</dt><dd>${op.length?op.map(i=>`<b class="${issueRed(i)?'badt':'warnt'}">${obsLine(i)||T.obs_tags.other} · ${T.day_n(issueDay(i))}</b>`).join('<br>'):o.length?`${obsLine(o[0])} <span class="hint">· ${fmtAt(o[0].at)}${o.length>1?` · +${o.length-1}`:''}</span>`:'—'}</dd></dl>
-     ${svcFor(c.sp).map(s=>{const on=b[s.k].includes(d.id);return `<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg">${[0,1].map(v=>`<button type="button" data-act="svc" data-s="${s.k}" data-b2="${b.id}" data-p="${d.id}" data-v="${v}" aria-pressed="${on===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`}).join('')}</div>`}).join('')}
-   <div class="moverow"><label class="flab" for="mv">${T.move_to}</label>${others.length?`<select id="mv">${others.map(x=>`<option value="${x.id}">${cname(x)}${x.res?` · ${x.res}`:''}${x.tier===4?` · ${T.t4}`:''}${ps.length>x.normal?` · ${T.t5}`:''}${x._mx.offer?` · ⚠ ${[x._mx.size&&T.sz_tag,x._mx.fam&&T.mix_tag].filter(Boolean).join(' · ')}`:''}</option>`).join('')}</select><button class="btn blue sm" type="button" data-act="domove" data-b2="${b.id}">${T.move}</button>`:`<span class="hint">${T.no_other}</span>`}</div>
+     ${canEditStay(b)?svcFor(c.sp).map(s=>{const on=b[s.k].includes(d.id);return `<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg">${[0,1].map(v=>`<button type="button" data-act="svc" data-s="${s.k}" data-b2="${b.id}" data-p="${d.id}" data-v="${v}" aria-pressed="${on===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`}).join(''):''}</div>`}).join('')}
+   ${canEditStay(b)?`<div class="moverow"><label class="flab" for="mv">${T.move_to}</label>${others.length?`<select id="mv">${others.map(x=>`<option value="${x.id}">${cname(x)}${x.res?` · ${x.res}`:''}${x.tier===4?` · ${T.t4}`:''}${ps.length>x.normal?` · ${T.t5}`:''}${x._mx.offer?` · ⚠ ${[x._mx.size&&T.sz_tag,x._mx.fam&&T.mix_tag].filter(Boolean).join(' · ')}`:''}</option>`).join('')}</select><button class="btn blue sm" type="button" data-act="domove" data-b2="${b.id}">${T.move}</button>`:`<span class="hint">${T.no_other}</span>`}</div>`:`<p class="hint">${T.stay_locked}</p>`}
    <div id="mvx"></div>
-   <div class="card"><div class="grid2"><div class="field"><label>${T.price}</label><input id="mn-price" type="number" min="0" step="0.01" value="${b.price||0}"></div><div class="field"><label>${T.deposit}</label><input id="mn-dep" type="number" min="0" step="0.01" value="${b.deposit||0}"></div></div>
+   <div class="card">${canEditStay(b)?`<div class="grid2"><div class="field"><label>${T.price}</label><input id="mn-price" type="number" min="0" step="0.01" value="${b.price||0}"></div><div class="field"><label>${T.deposit}</label><input id="mn-dep" type="number" min="0" step="0.01" value="${b.deposit||0}"></div></div>
    <div class="field"><label>${T.balance}</label><input id="mn-bal" type="number" min="0" step="0.01" value="${b.balance||0}"></div>
-   <button type="button" class="btn sm" data-act="savemoney" data-b2="${b.id}">${T.save_money}</button></div>
+   <button type="button" class="btn sm" data-act="savemoney" data-b2="${b.id}">${T.save_money}</button>`:`<p class="hint">${T.price}: ${b.price||0} · ${T.deposit}: ${b.deposit||0} · ${T.balance}: ${b.balance||0}</p>`}</div>
    ${messageBar(b)}
-   <div class="actions" id="cx"><button class="btn blue" type="button" data-act="editstay" data-b2="${b.id}">${T.edit_stay}</button><button class="btn danger" type="button" data-act="askcancel" data-b2="${b.id}">${T.cancel_stay}</button></div>`,'b:'+b.id);
+   <div class="actions" id="cx">${canEditStay(b)?`<button class="btn blue" type="button" data-act="editstay" data-b2="${b.id}">${T.edit_stay}</button><button class="btn danger" type="button" data-act="askcancel" data-b2="${b.id}">${T.cancel_stay}</button>`:`<span class="hint">${T.stay_locked}</span>`}</div>`,'b:'+b.id);
 }
 function saveStay(id){
   const b=bookings.find(x=>x.id===id);if(!b)return;
   const s=$('#es-s').value,e=$('#es-e').value,box=$('#es-err');
   if(!s||!e||e<=s){box.innerHTML=`<div class="err">${T.err_dates}</div>`;return}
+  if(stayDone(b)){const why=(($('#es-why')||{}).value||'').trim();if(!canCorrect()){box.innerHTML=`<div class="err">${T.stay_locked}</div>`;return}if(!why){box.innerHTML=`<div class="err">${T.correct_reason}</div>`;return}b.reason=why}
   const cb=$('#es-sibs');
   const targets=[b].concat(cb&&cb.checked?sibsOf(b):[]);
   const chk=targets.map(t=>({t,x:placeCheck(CAGE[t.cage],bSizes(t),t.fam,s,e,t.id,bLone(t),t.mix||[],!!t.sizeOk)}));
   const bad=chk.filter(c=>c.x.r&&!c.x.offer);
   if(bad.length){box.innerHTML=`<div class="err">${bad.map(c=>`<b>${esc(names(c.t))}</b> (${cname(c.t.cage)}): ${T[c.x.r]}.`).join('<br>')}<br>${T.fix_hint}</div>`;return}
-  const commit=()=>{chk.forEach(c=>{const fr=c.x.offer?c.x.fams:[];Store.setDates(c.t.id,s,e,keepMix(c.t,c.t.cage,s,e,fr),fr.length>0,!!(c.x.offer&&c.x.size))});toast(T.stay_saved);openStay(id);render()};
+  const commit=()=>{chk.forEach(c=>{c.t.reason=b.reason||'';const fr=c.x.offer?c.x.fams:[];Store.setDates(c.t.id,s,e,keepMix(c.t,c.t.cage,s,e,fr),fr.length>0,!!(c.x.offer&&c.x.size))});toast(T.stay_saved);openStay(id);render()};
   const offers=chk.filter(c=>c.x.offer);
   if(offers.length){
     /* size and family problems together → one yellow box and one confirmation */
@@ -2008,7 +2086,7 @@ function saveClient(t){
 }
 function stayFor(id){
   closeSheet();nb=freshNB();nb.client=id;
-  nb.picked=pets.filter(p=>p.fam===id&&p.species===sp).map(p=>p.id);nb.nNew=nb.picked.length?0:1;
+  nb.picked=pets.filter(p=>p.fam===id&&p.species===sp).map(p=>p.id);nb.nNew=0;nb.added=[];nb.addOpen=false;
   nb.step=2;view='new';render();window.scrollTo(0,0);
 }
 
@@ -2185,10 +2263,22 @@ document.addEventListener('click',e=>{
       break}
     /* new stay */
     case 'nbn':nb.nNew=Number(D.n);render();break;
+    case 'nbopenadd':syncDraft();nb.addOpen=true;nb.editId='';nb.draft={name:'',breed:'',size:'M'};render();{const n=$('#nb-draft-name');if(n)n.focus()}break;
+    case 'nbcanceladd':nb.addOpen=false;nb.editId='';nb.draft={name:'',breed:'',size:'M'};nb.dupOk=false;render();break;
+    case 'nbcommitpet':commitDraftPet();break;
+    case 'nbaddok':nb.dupOk=true;commitDraftPet();break;
+    case 'nbdraftsize':syncDraft();nb.draft.size=D.z;$$('[data-act="nbdraftsize"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===D.z));break;
+    case 'nbeditpet':{const p=petById(D.p);if(!p||!(nb.added||[]).includes(p.id))break;nb.editId=p.id;nb.addOpen=true;nb.draft={name:p.name,breed:p.breed,size:p.size};render();break}
+    case 'nbdroppet':{
+      if(!(nb.added||[]).includes(D.p))break;
+      Store.deletePet(D.p);
+      nb.added=nb.added.filter(id=>id!==D.p);nb.picked=nb.picked.filter(id=>id!==D.p);
+      if(nb.editId===D.p){nb.editId='';nb.addOpen=false}
+      render();break}
     case 'nbsize':nb.news[Number(D.i)].size=D.z;$$(`[data-act="nbsize"][data-i="${D.i}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===D.z));nbResults();break;
-    case 'nbpick':nb.picked=nb.picked.includes(D.p)?nb.picked.filter(x=>x!==D.p):nb.picked.concat(D.p);render();break;
-    case 'nbclient':nb.client=D.f;nb.q='';nb.picked=[];nb.nNew=0;render();break;
-    case 'nbclear':nb.client=null;nb.picked=[];nb.nNew=1;render();break;
+    case 'nbpick':syncDraft();nb.picked=nb.picked.includes(D.p)?nb.picked.filter(x=>x!==D.p):nb.picked.concat(D.p);render();break;
+    case 'nbclient':nb.client=D.f;nb.q='';nb.picked=[];nb.added=[];nb.nNew=0;nb.addOpen=false;render();break;
+    case 'nbclear':nb.client=null;nb.picked=[];nb.added=[];nb.nNew=0;nb.addOpen=false;render();break;
     case 'nbman':nb.manOpen=true;nbResults();{const s2=$('#nb-mc');if(s2)s2.focus()}break;
     case 'nbmanual':nbManual();break;
     case 'mixgo':askMix();break;
@@ -2223,9 +2313,9 @@ document.addEventListener('click',e=>{
     case 'savestay':saveStay(D.b2);break;
     case 'domove':{const sel=$('#mv');if(sel&&doMove(D.b2,sel.value))openStay(D.b2);break}
     case 'svc':{const on=D.v==='1',d=petById(D.p);Store.setSvc(D.b2,D.s,D.p,on);toast((on?T.svc_on:T.svc_off)(T[D.s],d?d.name:''));openStay(D.b2);render();break}
-    case 'askcancel':$('#cx').innerHTML=`<span>${T.cancel_q}</span><input id="cx-why" maxlength="200" placeholder="${T.cancel_reason}"><button class="btn danger fill sm" type="button" data-act="docancel" data-b2="${D.b2}">${T.yes_cancel}</button><button class="btn sm" type="button" data-act="nocancel" data-b2="${D.b2}">${T.no}</button>`;break;
+    case 'askcancel':{const stay=bookings.find(x=>x.id===D.b2);$('#cx').innerHTML=`<span>${T.cancel_q}</span><input id="cx-why" maxlength="200" placeholder="${stay&&stayDone(stay)?T.correct_reason:T.cancel_reason}"><button class="btn danger fill sm" type="button" data-act="docancel" data-b2="${D.b2}">${T.yes_cancel}</button><button class="btn sm" type="button" data-act="nocancel" data-b2="${D.b2}">${T.no}</button>`;break}
     case 'nocancel':openStay(D.b2);break;
-    case 'docancel':Store.deleteBooking(D.b2,(($('#cx-why')||{}).value||'').trim());closeSheet();render();toast(T.cancelled);break;
+    case 'docancel':{const stay=bookings.find(x=>x.id===D.b2),why=(($('#cx-why')||{}).value||'').trim();if(stay&&stayDone(stay)&&(!canCorrect()||!why)){toast(canCorrect()?T.correct_reason:T.stay_locked,true);break}Store.deleteBooking(D.b2,why);closeSheet();render();toast(T.cancelled);break}
     /* observations */
     case 'altag':
     case 'obstag':t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));break;
@@ -2263,7 +2353,9 @@ document.addEventListener('click',e=>{
     case 'savemoney':{
       const b=bookings.find(x=>x.id===D.b2);if(!b)break;
       const price=Number(($('#mn-price')||{}).value),deposit=Number(($('#mn-dep')||{}).value),balance=Number(($('#mn-bal')||{}).value);
-      Api.ops({action:'money',id:b.id,price,deposit,balance}).then(()=>{b.price=price;b.deposit=deposit;b.balance=balance;toast(T.staff_saved);openStay(b.id)}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      const reason=stayDone(b)?(prompt(T.correct_reason)||'').trim():'';
+      if(stayDone(b)&&(!canCorrect()||!reason)){toast(canCorrect()?T.correct_reason:T.stay_locked,true);break}
+      Api.ops({action:'money',id:b.id,price,deposit,balance,reason}).then(()=>{b.price=price;b.deposit=deposit;b.balance=balance;toast(T.staff_saved);openStay(b.id)}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break}
     case 'msgcopy':{
       const b=bookings.find(x=>x.id===D.b2);if(!b)break;
@@ -2283,8 +2375,12 @@ document.addEventListener('click',e=>{
     case 'usermenu':{const menu=$('#userMenu');if(menu){menu.hidden=!menu.hidden;t.setAttribute('aria-expanded',menu.hidden?'false':'true')}break}
     case 'staffadmin':{const menu=$('#userMenu');if(menu)menu.hidden=true;openStaffAdmin().catch(e=>toast(e.message||T.db_err,true));break}
     case 'staffadd':
-      Api.staff({action:'add',name:($('#st-name')||{}).value||'',email:($('#st-email')||{}).value||''}).then(()=>openStaffAdmin()).catch(e=>toast(e.message||T.db_err,true));
+      Api.staff({action:'add',name:($('#st-name')||{}).value||'',email:($('#st-email')||{}).value||'',role:($('#st-role')||{}).value||'staff'}).then(()=>openStaffAdmin()).catch(e=>toast(e.message||T.db_err,true));
       break;
+    case 'staffrole':{
+      const sel=document.querySelector(`select[data-role="${D.email}"]`);
+      Api.staff({action:'role',email:D.email,role:sel?sel.value:'staff'}).then(()=>openStaffAdmin()).catch(e=>toast(e.message||T.db_err,true));
+      break}
     case 'staffdel':
       Api.staff({action:'remove',email:D.email}).then(()=>openStaffAdmin()).catch(e=>toast(e.message||T.db_err,true));
       break;
@@ -2301,9 +2397,13 @@ document.addEventListener('input',e=>{
   if(id==='uq'){const box=$('#uq-hits');if(box)box.innerHTML=searchHits(e.target.value)}
   if(id==='nb-s'||id==='es-s')fixOut(id);
   if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;if(nb.step===4)nbResults()}
-  const m=id.match(/^nb-b(\d)$/);
-  if(m){const d=nb.news[Number(m[1])];d.breed=breedKey(e.target.value);const x=breedFind(e.target.value);
-    if(x&&x[2]!==d.size){d.size=x[2];$$(`[data-act="nbsize"][data-i="${m[1]}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===d.size));nbResults()}}
+  if(id==='nb-draft-name'){if(!nb.draft)nb.draft={name:'',breed:'',size:'M'};nb.draft.name=e.target.value}
+  if(id==='nb-draft-breed'){
+    if(!nb.draft)nb.draft={name:'',breed:'',size:'M'};
+    nb.draft.breed=breedKey(e.target.value);
+    const x=breedFind(e.target.value);
+    if(sp==='dog'&&x&&x[2]!==nb.draft.size){nb.draft.size=x[2];$$('[data-act="nbdraftsize"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===nb.draft.size))}
+  }
   if(id==='pf-breed'){const x=breedFind(e.target.value),s=$('#pf-size');if(x&&s)s.value=x[2]}
 });
 /* a check-in on or after the check-out moves the check-out to the day after the check-in */
@@ -2379,6 +2479,7 @@ async function boot(){
   authing=false;
   Store.user=me.label||'';
   Store.admin=!!me.admin;
+  Store.role=me.role|| (me.admin?'admin':'staff');
   chrome();
   try{
     await Store.load();

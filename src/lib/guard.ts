@@ -4,7 +4,7 @@ import { readSession } from "./session";
 export type Realm = "production" | "preview";
 
 export type Gate =
-  | { ok: true; label: string; email: string; realm: Realm; admin: boolean }
+  | { ok: true; label: string; email: string; realm: Realm; admin: boolean; role: "admin" | "manager" | "staff" }
   | { ok: false; response: Response };
 
 const PRIVATE = { "cache-control": "private, no-store" };
@@ -43,11 +43,17 @@ export async function gate(request: Request, needStaff = true): Promise<Gate> {
   const email = session.staff;
   let label = "";
   if (email) {
-    const rows = await sql<{ name: string }>("select name from staff where email = $1 and active = true", [email]);
+    const rows = await sql<{ name: string; role: string }>("select name, role from staff where email = $1 and active = true", [email]);
     if (!rows.length) return { ok: false, response: json({ error: "Choose who you are" }, 403) };
     label = rows[0].name;
+    const role = email === "stuart@premierpettravel.com" ? "admin" : rows[0].role === "manager" ? "manager" : rows[0].role === "admin" ? "admin" : "staff";
+    return { ok: true, label, email, realm: "production", admin: role === "admin", role };
   }
-  return { ok: true, label, email, realm: "production", admin: email === "stuart@premierpettravel.com" };
+  return { ok: true, label, email, realm: "production", admin: false, role: "staff" };
+}
+
+export function canCorrect(role: string): boolean {
+  return role === "admin" || role === "manager";
 }
 
 export function dbError(error: unknown, action: "load" | "save"): Response {

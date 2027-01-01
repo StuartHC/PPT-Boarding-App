@@ -2,6 +2,8 @@ import * as webpush from "web-push";
 import { sql } from "./db";
 import { dbError, json, type Gate } from "./guard";
 import { CAGES, clip, day, uuid } from "./validate";
+import { stayLocked, writeAudit } from "./audit";
+import { canCorrect } from "./guard";
 
 type Ok = Extract<Gate, { ok: true }>;
 
@@ -55,10 +57,15 @@ export async function setStayMoney(gate: Ok, body: Record<string, unknown>): Pro
   const balance = money(body.balance);
   if (!id || price == null || deposit == null || balance == null) return json({ error: "Check the amounts" }, 400);
   try {
+    const locked = await stayLocked(gate.realm, id);
+    const reason = clip(body.reason, 200) || "";
+    if (locked && !canCorrect(gate.role)) return json({ error: "Completed stays are read-only" }, 403);
+    if (locked && !reason) return json({ error: "Write a reason for this correction" }, 400);
     const rows = await sql(
       "update bookings set price = $1, deposit = $2, balance = $3, updated_by = $4, updated_at = now() where id = $5 and realm = $6 returning id",
       [price, deposit, balance, gate.label, id, gate.realm],
     );
+    if (rows.length) await writeAudit(gate, "booking-money", id, reason);
     return rows.length ? json({ id }) : json({ error: "That stay was not found" }, 404);
   } catch (error) {
     return dbError(error, "save");
