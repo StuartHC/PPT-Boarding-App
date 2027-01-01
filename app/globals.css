@@ -455,7 +455,11 @@ h2[id]{scroll-margin-top:84px}
 .step i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:inline-grid;place-items:center;font-size:16px;flex:0 0 auto}
 .orline{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:700}
 .orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
-.newpet{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.newpet{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.newpet-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.addrow{display:flex;align-items:center;width:100%;margin-top:10px;text-align:left;font:inherit;font-weight:800;border:2px dashed var(--line);background:var(--surface);color:var(--accent);border-radius:12px;padding:12px;min-height:56px;cursor:pointer}
+.pickrow{display:flex;flex-direction:column;gap:6px}
+.pickacts{display:flex;gap:8px;justify-content:flex-end}
 .chosen{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);border-radius:12px;padding:10px 12px}
 .chosen b{font-size:17px}
 .pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:56px;cursor:pointer;touch-action:manipulation}

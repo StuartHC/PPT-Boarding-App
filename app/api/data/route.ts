@@ -7,5 +7,5 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const opened = await gate(request);
   if (!opened.ok) return opened.response;
-  return loadAll(opened.realm, opened.email);
+  return loadAll(opened.realm, opened.email, opened.role);
 }
