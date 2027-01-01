@@ -15,12 +15,14 @@
   --cw:46px; --lw:96px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#101925; --surface:#182435; --ink:#E6EEF8; --muted:#95A8C2; --line:#2A3B52;
-  --accent:#7FB0E8; --accent-soft:#1E3550; --on-accent:#0B1626;
-  --bar:#4F84C9; --bar-ink:#FFFFFF; --res:#1F2D40;
+  --bg:#1F3453; --surface:#284165; --surface-raised:#31507A; --ink:#DEEEFD; --muted:#C8D5E5; --line:#4B678E;
+  --accent:#3E6FB0; --accent-soft:#31507A; --on-accent:#FFFFFF;
+  --bar:#2F588C; --bar-ink:#DEEEFD; --res:#284165;
   --warn:#F0A05F; --warn-soft:#3E2A18; --danger:#F08A82; --danger-soft:#3C1F1D;
   --ok:#6FD0A4; --ok-soft:#1C3A2D;
   --sP:#F0A05F; --sM:#7FB0E8; --sG:#B39CE8; --sXG:#E77FA2;
+  --heading:#8DB1E0; --free-bg:#1D4549; --free-text:#B4DFD2; --booked-border:#6B91C4;
+  --badge:#EF8E3F; --on-badge:#0F1B2D;
   --scrim:rgba(0,0,0,.6); color-scheme:dark;}}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -535,6 +537,19 @@ h2[id]{scroll-margin-top:84px}
 /* ---- behaviour alerts (always red, always first) ---- */
 :root{--al-fill:#B3261E}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--al-fill:#C62828}}   /* white text needs a deep red, also in dark mode */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  h1,.brand,.daynav h1{color:var(--heading)}
+  .btn,.seg button,.spsw button,.darrow,.aplus,.menubtn,.lang button,.pday,.pcorner,.plab,.monthpill{background:var(--surface-raised)}
+  .monthpill{background:var(--surface);color:var(--heading)}
+  .seg button[aria-pressed="true"],.spsw button[aria-pressed="true"],.lang button[aria-pressed="true"],.aplus[aria-pressed="true"],.btn.blue,.pday.today,.pday.on{background:var(--accent);color:var(--on-accent);border-color:var(--heading)}
+  .tab[aria-current="page"]{color:var(--on-accent);background:var(--accent);box-shadow:inset 0 0 0 1px var(--heading)}
+  .pcell.free,.kcell.free,.pav{background:var(--free-bg);color:var(--free-text)}
+  .pbar,.pcell.book,.kcell.busy{background:var(--bar);color:var(--ink);border:1px solid var(--booked-border)}
+  .pzone span{background:var(--surface);color:var(--heading)}
+  .bell i,.sz.cnt{background:var(--badge);color:var(--on-badge)}
+  details.fold{background:var(--surface-raised)}
+  .loading{background:var(--bg)}
+}}
 .alseg button[aria-pressed="true"]{background:var(--al-fill);border-color:var(--al-fill);color:#fff}
 .alerts{background:var(--danger-soft);border:2px solid var(--danger);border-radius:12px;padding:10px 12px;margin:12px 0 0;color:var(--danger)}
 .alerts>b{font-size:17px;font-weight:800}
