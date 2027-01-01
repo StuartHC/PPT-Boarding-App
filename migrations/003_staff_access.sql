@@ -22,8 +22,6 @@ create table if not exists app_secrets (
 );
 
 insert into app_secrets (key, value) values
-  ('password_salt', '510a9b0c6b67b7f5daa730f65889bff6'),
-  ('password_hash', '020e64f21bfd0a4b8f41d2c0d682dde9c6b02a40fb1a4934a3467d548bfd2c46'),
   ('session_epoch', '1')
 on conflict (key) do nothing;
 

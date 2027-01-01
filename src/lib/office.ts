@@ -173,11 +173,28 @@ export async function pushPublicKey(): Promise<Response> {
   }
 }
 
+function pushEndpointOk(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443")) return false;
+  const host = url.hostname.toLowerCase();
+  return host === "fcm.googleapis.com"
+    || host === "android.googleapis.com"
+    || host === "updates.push.services.mozilla.com"
+    || host === "web.push.apple.com"
+    || host.endsWith(".push.apple.com")
+    || host.endsWith(".notify.windows.com");
+}
+
 export async function savePushSub(gate: Ok, body: Record<string, unknown>): Promise<Response> {
   const endpoint = clip(body.endpoint, 500);
   const p256dh = clip(body.p256dh, 200);
   const auth = clip(body.auth, 200);
-  if (!endpoint || !p256dh || !auth || !gate.email) return json({ error: "Bad request" }, 400);
+  if (!endpoint || !p256dh || !auth || !gate.email || !pushEndpointOk(endpoint)) return json({ error: "Bad request" }, 400);
   try {
     await sql(
       `insert into push_subs (realm, email, endpoint, p256dh, auth) values ($1,$2,$3,$4,$5)
@@ -200,7 +217,7 @@ export async function notifyNewBooking(realm: string, text: string): Promise<voi
        where s.realm = $1 and coalesce(p.notify_bookings, true) = true`,
       [realm],
     );
-    await Promise.all(subs.map((sub) =>
+    await Promise.all(subs.filter((sub) => pushEndpointOk(sub.endpoint)).map((sub) =>
       webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         JSON.stringify({ title: "New booking", body: text }),
