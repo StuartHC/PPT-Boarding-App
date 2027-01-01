@@ -16,6 +16,8 @@ en:{
   monl:['January','February','March','April','May','June','July','August','September','October','November','December'],
   cal_tap:'Tap a stay to open it. To change its kennel, open it and use “Move”, or hold and drag it.',
   planner:'Booking planner', days_n:n=>`${n} days`, month:'Month', month_pick:'Choose a month', available:'Available', due_out:'Due out', pet_out:n=>`${n} out`,
+  view_day:'Day', view_3:'3 days', view_week:'Week', view_month:'Month', pick_date:'Go to date', filt_free:'Available', filt_busy:'Occupied', zone_hide:'Hide', zone_show:'Show',
+  book_here:'Book this kennel', oos_cell:'Out of service', tap_book:'Tap a free date to start a booking.',
   lg_booked:'Booked', lg_free:'Free', lg_due:'Due out', lg_alert_s:'Alert', cal_prev:'Previous days', cal_next:'Next days',
   prev:'Earlier', next:'Later', today:'Today', day_prev:'Previous day', day_next:'Next day',
   day_sub:{dog:d=>`Dog kennels on ${d}.`,cat:d=>`Cat kennels on ${d}.`},
@@ -28,8 +30,11 @@ en:{
   arrive_at:'Arrival time', collect_at:'Collection time', save_times:'Save times',
   kennels:'Kennels', k_available:'Available', k_occupied:'Occupied', k_clean_need:'Needs cleaning', mark_clean:'Mark clean', cleaned:'Kennel marked clean',
   care_today:'Daily care', care_hist:'Recent checklist',
-  care:{feed_am:'Morning feeding',walk_am:'Morning exercise',meds:'Medication checks',clean:'Kennel cleaning',walk_pm:'Afternoon exercise',feed_pm:'Evening feeding',secure:'Final security check'},
+  care:{feed_am:'Morning feeding',walk_am:'Exercise and toilet',meds:'Medication',clean:'Kennel cleaning',walk_pm:'Afternoon exercise',feed_pm:'Evening feeding',secure:'Final security check',water:'Fresh water',observe:'Health and behaviour',groom:'Grooming'},
+  care_late:'Overdue', care_dose:'Dose already recorded', care_animals:'Animals', care_kennels:'Kennels',
   handover:'Handover notes', handover_ph:'Note for the next shift', handover_add:'Add note', handover_none:'No handover notes for this day.',
+  ho_animal:'Animal', ho_kennel:'Kennel', ho_any:'Any', ho_pri:'Priority', ho_normal:'Normal', ho_important:'Important', ho_urgent:'Urgent',
+  ho_actions:'Outstanding actions', ho_ack:'Acknowledge', ho_acked:'Acknowledged', ho_need_other:'Another staff member needs to acknowledge this note.',
   photo:'Photo', photo_add:'Add photo', photo_change:'Change photo', care_notes:'Care instructions',
   checked_in_ok:'Checked in', checked_out_ok:'Checked out · kennel needs cleaning', times_saved:'Times saved', note_saved:'Handover note saved',
   leg_fit:'What fits in each kennel', fit_h_rec2:'1 of any size, or 2 up to large', fit_h_large:'1 of any size', fit_h_upto2:'1 of any size, or 2 up to large',
@@ -46,8 +51,9 @@ en:{
   emg_over:(n,c,k)=>`${n}: one cat more than usual in ${c} (it normally takes ${k}).`,
   groom:'Grooming', vet:'Vet visit', yes:'Yes', no:'No', svc_due:(s,n,c,d)=>`${n} (${c}): ${s.toLowerCase()} booked · leaves ${d}`, svc_on:(s,n)=>`${s} added for ${n}`, svc_off:(s,n)=>`${s} removed for ${n}`,
   extras:'Extra services',
-  new_title:'New stay', new_sub:'Three steps: dates, who is coming, and the app shows if there is space.',
-  s_dates:'Dates', s_who:{dog:'Which dogs are coming?',cat:'Which cats are coming?'}, s_space:'Is there space?',
+  new_title:'New stay', new_sub:'Six steps: client, pets, dates, kennel, care, then review.',
+  s_client:'Client', s_pets:{dog:'Pets',cat:'Pets'}, s_dates:'Dates', s_who:{dog:'Which dogs are coming?',cat:'Which cats are coming?'}, s_space:'Kennel', s_care:'Care', s_review:'Review',
+  wiz_next:'Next', wiz_back:'Back', alt_opts:'Other kennels', dup_stay:'These pets already have a stay on these dates.', dup_client:'A client with this name or phone is already saved. Check before saving. Nothing will be merged.', dup_pet:'This client already has a pet with this name. Check before saving. Nothing will be merged.', save_anyway:'Save anyway', prefer_k:c=>`Started from ${c}.`,
   checkin:'Check-in', checkout:'Check-out', err_dates:'Check-out has to be after check-in.',
   n_nights:k=>`${k} night${k===1?'':'s'}`,
   saved_client:'Saved client', saved_ph:'Type the family name or a pet’s name', frequent:'Frequent clients', no_match:'No saved client with that name. Use “New client” below.',
@@ -62,7 +68,10 @@ en:{
   n_share:{dog:'Dogs sharing a kennel are from the same family.',cat:'Cats sharing a kennel are from the same family.'}, n_each:'Who goes where: ', n_rec1:r=>`${r} has to be paired with another of Lucy's dogs those nights.`,
   n_large:'Lucy prefers not to use the large kennels.', n_over:(c,k)=>`${c} normally takes ${k}.`, n_cages:n=>`${n} kennel${n===1?'':'s'}`, book_this:'Book this',
   step_of:(a,b)=>`Step ${a} of ${b}`, finish:'Finish the booking', sum_dates:'Dates', sum_kennel:'Kennel', client:'Client',
-  fam_name:'Family name', phone:'Phone', phone_ph:'Optional', no_phone:'No phone saved', call:'Call',
+  fam_name:'Family name', phone:'Phone', phone_ph:'Optional', no_phone:'No phone saved', call:'Call', whatsapp:'WhatsApp',
+  emerg:'Emergency contact', emerg_name:'Emergency name', emerg_phone:'Emergency phone', pay_hist:'Payment history', pay_none:'Payments are not recorded in this app.',
+  upcoming:'Upcoming stays', past_stays:'Previous stays', age:'Age', weight:'Weight', vaccines:'Vaccinations', vacc_exp:'Vaccination expiry', vet_name:'Vet', vet_phone:'Vet phone',
+  vacc_due:'Vaccination expired or due',
   name:'Name', breed:'Breed', size:'Size', size_hint:'Set automatically for common breeds. Choose it yourself for any other breed, or if the dog is bigger or smaller than usual.', breed_ph:'Type the breed',
   food:'Food', meds:'Medication', none:'None', notes:'Notes', save_stay:'Save stay', back:'‹ Back',
   e_fam:'Enter the family name.', e_pet:n=>`Enter the name of ${n}.`, nb_changed:'That kennel is no longer free for these dates or sizes. Go back and check the space again.',
@@ -137,6 +146,8 @@ es:{
   monl:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
   cal_tap:'Toca una estancia para abrirla. Para cambiarla de jaula, ábrela y usa «Mover», o mantenla pulsada y arrástrala.',
   planner:'Planificador', days_n:n=>`${n} días`, month:'Mes', month_pick:'Elegir mes', available:'Libres', due_out:'Sale', pet_out:n=>`${n} sale`,
+  view_day:'Día', view_3:'3 días', view_week:'Semana', view_month:'Mes', pick_date:'Ir a una fecha', filt_free:'Libres', filt_busy:'Ocupadas', zone_hide:'Ocultar', zone_show:'Mostrar',
+  book_here:'Reservar esta jaula', oos_cell:'Fuera de servicio', tap_book:'Toca una fecha libre para empezar una reserva.',
   lg_booked:'Reservado', lg_free:'Libre', lg_due:'Sale', lg_alert_s:'Alerta', cal_prev:'Días anteriores', cal_next:'Días siguientes',
   prev:'Antes', next:'Después', today:'Hoy', day_prev:'Día anterior', day_next:'Día siguiente',
   day_sub:{dog:d=>`Jaulas de perros el ${d}.`,cat:d=>`Jaulas de gatos el ${d}.`},
@@ -149,8 +160,11 @@ es:{
   arrive_at:'Hora de llegada', collect_at:'Hora de recogida', save_times:'Guardar horas',
   kennels:'Jaulas', k_available:'Libre', k_occupied:'Ocupada', k_clean_need:'Hay que limpiar', mark_clean:'Marcar limpia', cleaned:'Jaula marcada como limpia',
   care_today:'Cuidados del día', care_hist:'Lista reciente',
-  care:{feed_am:'Comida de mañana',walk_am:'Paseo de mañana',meds:'Revisión de medicación',clean:'Limpieza de jaulas',walk_pm:'Paseo de tarde',feed_pm:'Comida de noche',secure:'Cierre y seguridad'},
+  care:{feed_am:'Comida de mañana',walk_am:'Paseo y pipí',meds:'Medicación',clean:'Limpieza de jaulas',walk_pm:'Paseo de tarde',feed_pm:'Comida de noche',secure:'Cierre y seguridad',water:'Agua fresca',observe:'Salud y comportamiento',groom:'Peluquería'},
+  care_late:'Atrasado', care_dose:'Esta dosis ya está apuntada', care_animals:'Animales', care_kennels:'Jaulas',
   handover:'Notas de relevo', handover_ph:'Nota para el siguiente turno', handover_add:'Añadir nota', handover_none:'No hay notas de relevo para este día.',
+  ho_animal:'Animal', ho_kennel:'Jaula', ho_any:'Cualquiera', ho_pri:'Prioridad', ho_normal:'Normal', ho_important:'Importante', ho_urgent:'Urgente',
+  ho_actions:'Pendiente', ho_ack:'Confirmar lectura', ho_acked:'Leído', ho_need_other:'Otra persona del equipo tiene que confirmar esta nota.',
   photo:'Foto', photo_add:'Añadir foto', photo_change:'Cambiar foto', care_notes:'Instrucciones de cuidado',
   checked_in_ok:'Entrada registrada', checked_out_ok:'Salida registrada · hay que limpiar la jaula', times_saved:'Horas guardadas', note_saved:'Nota de relevo guardada',
   leg_fit:'Qué cabe en cada jaula', fit_h_rec2:'1 de cualquier tamaño, o 2 hasta grande', fit_h_large:'1 de cualquier tamaño', fit_h_upto2:'1 de cualquier tamaño, o 2 hasta grande',
@@ -167,8 +181,9 @@ es:{
   emg_over:(n,c,k)=>`${n}: un gato más de lo habitual en ${c} (normalmente caben ${k}).`,
   groom:'Peluquería', vet:'Veterinario', yes:'Sí', no:'No', svc_due:(s,n,c,d)=>`${n} (${c}): tiene ${s.toLowerCase()} · sale ${d}`, svc_on:(s,n)=>`${s} · ${n}: sí`, svc_off:(s,n)=>`${s} · ${n}: no`,
   extras:'Servicios extra',
-  new_title:'Nueva estancia', new_sub:'Tres pasos: fechas, quién viene, y la app dice si hay sitio.',
-  s_dates:'Fechas', s_who:{dog:'¿Qué perros vienen?',cat:'¿Qué gatos vienen?'}, s_space:'¿Hay sitio?',
+  new_title:'Nueva estancia', new_sub:'Seis pasos: cliente, mascotas, fechas, jaula, cuidados y revisión.',
+  s_client:'Cliente', s_pets:{dog:'Mascotas',cat:'Mascotas'}, s_dates:'Fechas', s_who:{dog:'¿Qué perros vienen?',cat:'¿Qué gatos vienen?'}, s_space:'Jaula', s_care:'Cuidados', s_review:'Revisión',
+  wiz_next:'Siguiente', wiz_back:'Atrás', alt_opts:'Otras jaulas', dup_stay:'Estas mascotas ya tienen una estancia en estas fechas.', dup_client:'Ya hay un cliente con este nombre o teléfono. Compruébalo antes de guardar. No se juntará nada.', dup_pet:'Este cliente ya tiene una mascota con este nombre. Compruébalo antes de guardar. No se juntará nada.', save_anyway:'Guardar igualmente', prefer_k:c=>`Empezado desde ${c}.`,
   checkin:'Entrada', checkout:'Salida', err_dates:'La salida tiene que ser después de la entrada.',
   n_nights:k=>`${k} ${k===1?'noche':'noches'}`,
   saved_client:'Cliente guardado', saved_ph:'Escribe el apellido o el nombre de la mascota', frequent:'Clientes frecuentes', no_match:'No hay ningún cliente guardado con ese nombre. Usa «Cliente nuevo» abajo.',
@@ -183,7 +198,10 @@ es:{
   n_share:{dog:'Los perros que comparten jaula son de la misma familia.',cat:'Los gatos que comparten jaula son de la misma familia.'}, n_each:'Reparto: ', n_rec1:r=>`Hay que juntar a ${r} con otro perro de Lucy esos días.`,
   n_large:'Lucy prefiere no usar las jaulas grandes.', n_over:(c,k)=>`En ${c} normalmente caben ${k}.`, n_cages:n=>`${n} jaula${n===1?'':'s'}`, book_this:'Reservar esta',
   step_of:(a,b)=>`Paso ${a} de ${b}`, finish:'Terminar la reserva', sum_dates:'Fechas', sum_kennel:'Jaula', client:'Cliente',
-  fam_name:'Apellido / familia', phone:'Teléfono', phone_ph:'Opcional', no_phone:'Sin teléfono guardado', call:'Llamar',
+  fam_name:'Apellido / familia', phone:'Teléfono', phone_ph:'Opcional', no_phone:'Sin teléfono guardado', call:'Llamar', whatsapp:'WhatsApp',
+  emerg:'Contacto de emergencia', emerg_name:'Nombre de emergencia', emerg_phone:'Teléfono de emergencia', pay_hist:'Historial de pagos', pay_none:'Esta app no guarda los pagos.',
+  upcoming:'Próximas estancias', past_stays:'Estancias anteriores', age:'Edad', weight:'Peso', vaccines:'Vacunas', vacc_exp:'Caducidad de vacunas', vet_name:'Veterinario', vet_phone:'Teléfono del veterinario',
+  vacc_due:'Vacuna caducada o pendiente',
   name:'Nombre', breed:'Raza', size:'Tamaño', size_hint:'Se pone solo con las razas comunes. Elígelo tú con cualquier otra raza, o si el perro es más grande o más pequeño de lo normal.', breed_ph:'Escribe la raza',
   food:'Comida', meds:'Medicación', none:'Ninguna', notes:'Notas', save_stay:'Guardar estancia', back:'‹ Volver',
   e_fam:'Escribe el apellido de la familia.', e_pet:n=>`Escribe el nombre de: ${n}.`, nb_changed:'Esa jaula ya no está libre para estas fechas o tamaños. Vuelve atrás y comprueba el sitio otra vez.',
@@ -345,7 +363,8 @@ async function api(method,url,body){
   if(r.status===204)return null;
   return r.json();
 }
-const petBody=d=>({id:d.id,fam:d.fam,species:d.species,name:d.name,breed:d.breed||'',size:d.size,food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:d.alerts||[],alertsNote:d.alertsNote||''});
+const petBody=d=>({id:d.id,fam:d.fam,species:d.species,name:d.name,breed:d.breed||'',size:d.size,food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:d.alerts||[],alertsNote:d.alertsNote||'',age:d.age||'',weight:d.weight||'',vaccineInfo:d.vaccineInfo||'',vaccineExpiry:d.vaccineExpiry||'',vetName:d.vetName||'',vetPhone:d.vetPhone||''});
+const famBody=f=>({id:f.id,name:f.name,phone:f.phone||'',emergencyName:f.emergencyName||'',emergencyPhone:f.emergencyPhone||''});
 const bookBody=b=>({id:b.id,fam:b.fam,pets:b.pets||[],cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],sizeOk:!!b.sizeOk});
 const obsBody=o=>({id:o.id,dog:o.dog,at:o.at,tags:o.tags||[],text:o.text||'',kind:o.kind||'note',issue:o.issue||null,status:o.status||''});
 const Api={
@@ -354,8 +373,8 @@ const Api={
   async logout(){return api('POST','/api/logout',{});},
   async staff(body){return api('POST','/api/staff',body);},
   async load(){return api('GET','/api/data');},
-  async insertFamily(f){await api('POST','/api/families',{id:f.id,name:f.name,phone:f.phone||''});},
-  async updateFamily(f){await api('PATCH','/api/families',{id:f.id,name:f.name,phone:f.phone||''});},
+  async insertFamily(f){await api('POST','/api/families',famBody(f));},
+  async updateFamily(f){await api('PATCH','/api/families',famBody(f));},
   async insertPet(d){await api('POST','/api/pets',petBody(d));},
   async updatePet(d){await api('PATCH','/api/pets',petBody(d));},
   async insertBooking(b){await api('POST','/api/bookings',bookBody(b));},
@@ -371,8 +390,8 @@ let DB=Api;
 const Store={
   user:'', pending:0, chain:Promise.resolve(),
   _apply(d){
-    families=(d.families||[]).map(f=>Object.assign({phone:''},f));
-    pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:'',photo:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
+    families=(d.families||[]).map(f=>Object.assign({phone:'',emergencyName:'',emergencyPhone:''},f));
+    pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:'',photo:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
     const known=new Set(pets.map(p=>p.id));
     bookings=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',inAt:b.inAt||'',inBy:b.inBy||'',outAt:b.outAt||'',outBy:b.outBy||'',arriveTime:b.arriveTime||'',collectTime:b.collectTime||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
     observations=(d.observations||[]).filter(o=>known.has(o.dog)).map(o=>Object.assign({kind:'note',issue:null,status:''},o));
@@ -387,9 +406,9 @@ const Store={
   _run(fn){this.pending++;const done=Busy.start('save');this.chain=this.chain.then(fn).catch(e=>{console.error(e);toast(T.db_err+': '+(e.message||e),true);setTimeout(()=>this.refresh().then(softRender),50)}).finally(()=>{this.pending--;done()});return this.chain},
   _new(){return {by:this.user,cAt:new Date().toISOString(),ub:'',uAt:''}},
   _touch(x){x.ub=this.user;x.uAt=new Date().toISOString();return x},
-  addFamily(name,phone){const f=Object.assign({id:uuid(),name,phone:phone||''},this._new());families.push(f);this._run(()=>DB.insertFamily(f));return f.id},
+  addFamily(name,phone,extra){const f=Object.assign({id:uuid(),name,phone:phone||'',emergencyName:(extra&&extra.emergencyName)||'',emergencyPhone:(extra&&extra.emergencyPhone)||''},this._new());families.push(f);this._run(()=>DB.insertFamily(f));return f.id},
   updateFamily(id,patch){const f=this._touch(famById(id));Object.assign(f,patch);this._run(()=>DB.updateFamily(f))},
-  addPet(fam,species,d){const x={id:uuid(),fam,species,name:d.name,breed:d.breed||'',size:species==='cat'?'C':(d.size||breedSize(d.breed)),food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:(d.alerts||[]).filter(k=>!(species==='cat'&&k==='nomix')),alertsNote:d.alertsNote||''};Object.assign(x,this._new());pets.push(x);this._run(()=>DB.insertPet(x));return x.id},
+  addPet(fam,species,d){const x={id:uuid(),fam,species,name:d.name,breed:d.breed||'',size:species==='cat'?'C':(d.size||breedSize(d.breed)),food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:(d.alerts||[]).filter(k=>!(species==='cat'&&k==='nomix')),alertsNote:d.alertsNote||'',age:d.age||'',weight:d.weight||'',vaccineInfo:d.vaccineInfo||'',vaccineExpiry:d.vaccineExpiry||'',vetName:d.vetName||'',vetPhone:d.vetPhone||''};Object.assign(x,this._new());pets.push(x);this._run(()=>DB.insertPet(x));return x.id},
   updatePet(id,patch){const d=this._touch(petById(id));Object.assign(d,patch);this._run(()=>DB.updatePet(d))},
   /* mix = the other families this stay was approved to share its kennel with; fresh = a person has just approved a new one */
   _mix(b,mix,fresh){if(!mix)return;if((b.mix||[]).length||mix.length)b._mixSend=true;b.mix=mix.slice();
@@ -716,6 +735,11 @@ let calDays=diff(calStart,calEnd)+1;
 let calRevealToday=true;
 let calJump=null;
 let calFocus=TODAY;
+let calKeepFocus=false;
+let calView=LS.get('ppt.calview')||'3';
+if(!['day','3','week','month'].includes(calView))calView='3';
+let planFilt='';
+let collapsedZones=(()=>{try{return new Set(JSON.parse(LS.get('ppt.zones')||'[]'))}catch(e){return new Set()}})();
 let calScrollLeft=0;
 let calScrollTop=0;
 let calStamp='';
@@ -727,8 +751,8 @@ let recovering=false;    /* true while the "new password" screen is showing (cam
 let loginNote='';        /* red message shown on the sign-in screen (e.g. the e-mail link has expired) */
 let booted=false;
 let cq='';               /* search text in Clients */
-const blankPet=()=>({name:'',breed:'',size:'M',food:'',meds:'',notes:'',medStart:'',medEnd:'',alerts:[],alertsNote:'',svc:{groom:false,vet:false}});
-const freshNB=()=>({s:add(TODAY,1),e:add(TODAY,4),client:null,q:'',picked:[],nNew:1,news:Array.from({length:MAXD},blankPet),svcSaved:{groom:{},vet:{}},fname:'',phone:'',step:1,opt:null,opts:[]});
+const blankPet=()=>({name:'',breed:'',size:'M',food:'',meds:'',notes:'',medStart:'',medEnd:'',alerts:[],alertsNote:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:'',svc:{groom:false,vet:false}});
+const freshNB=()=>({s:add(TODAY,1),e:add(TODAY,4),client:null,q:'',picked:[],nNew:1,news:Array.from({length:MAXD},blankPet),svcSaved:{groom:{},vet:{}},fname:'',phone:'',step:1,opt:null,opts:[],prefer:'',dupOk:false});
 let nb=freshNB();        /* the stay being booked in "New stay" */
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -812,7 +836,17 @@ function toast(msg,bad){
 /* quick fade of the main area — only when the person chose a new screen, never on automatic redraws or after saving */
 function fadeMain(){main.classList.remove('fade');void main.offsetWidth;main.classList.add('fade')}
 const telDigits=p=>String(p||'').replace(/[^\d+]/g,'');
-const telHTML=p=>p?`<span class="tel">${esc(p)}</span><span class="telbtns"><a class="btn sm" href="tel:${telDigits(p)}">${T.call}</a><a class="btn sm" href="https://wa.me/${telDigits(p).replace('+','')}" target="_blank" rel="noopener">WhatsApp</a></span>`:`<span class="hint">${T.no_phone}</span>`;
+const waDigits=p=>String(p||'').replace(/\D/g,'');
+const telHTML=p=>{
+  const tel=telDigits(p),wa=waDigits(p);
+  if(!tel||!wa)return `<span class="hint">${T.no_phone}</span>`;
+  return `<span class="tel">${esc(p)}</span><span class="telbtns"><a class="btn sm" href="tel:${tel}">${T.call}</a><a class="btn sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">${T.whatsapp}</a></span>`;
+};
+const similarClients=(name,phone,except)=>{
+  const n=String(name||'').trim().toLowerCase(),d=String(phone||'').replace(/\D/g,'');
+  return families.filter(f=>f.id!==except&&((n&&f.name.trim().toLowerCase()===n)||(d.length>=6&&String(f.phone||'').replace(/\D/g,'')===d)));
+};
+const similarPets=(fam,name,species,except)=>pets.filter(p=>p.fam===fam&&p.id!==except&&p.species===species&&p.name.trim().toLowerCase()===String(name||'').trim().toLowerCase());
 const spSwitch=()=>`<div class="spsw" role="group" aria-label="${T.sp_pick}">${['dog','cat'].map(k=>`<button type="button" data-act="sp" data-sp="${k}" aria-pressed="${sp===k}">${T.Sp[k]}</button>`).join('')}</div>`;
 /* only a discreet way out, and only at the bottom of Clients */
 const signOutFoot=()=>'';
@@ -856,7 +890,7 @@ function setSp(k){
 }
 /* copy what is typed in the open form into memory, so a re-draw does not lose it */
 function syncForms(){
-  if(view==='new'&&nb.step===2)syncDetails();
+  if(view==='new'&&(nb.step===1||nb.step===5))syncWiz();
   const q=$('#cl-q');if(q)cq=q.value;
 }
 /* re-draw after fresh data arrives, but never under someone who is typing or has a sheet open */
@@ -888,7 +922,7 @@ function render(){
   try{history.replaceState(null,'','#'+view)}catch(e){}
   if(view==='today')main.innerHTML=viewToday();
   if(view==='cal')main.innerHTML=viewCal();
-  if(view==='new'){main.innerHTML=nb.step===2?viewNewDetails():viewNew();if(nb.step===1){nbClientList();nbResults()}}
+  if(view==='new'){main.innerHTML=viewNew();if(nb.step===1)nbClientList();if(nb.step===4)nbResults()}
   if(view==='clients'){main.innerHTML=viewClients();clientList()}
   if(view==='kennels')main.innerHTML=viewKennels();
   if(view==='cal'){
@@ -896,10 +930,12 @@ function render(){
     if(sc2){
       if(calJump){const day=calJump;calJump=null;calRevealToday=false;calScrollToDay(day)}
       else if(calRevealToday){calRevealToday=false;calScrollToDay(TODAY)}
+      else if(calKeepFocus){calKeepFocus=false;calScrollToDay(calFocus)}
       else{sc2.scrollLeft=calScrollLeft;sc2.scrollTop=calScrollTop}
       calScrollLeft=sc2.scrollLeft;calScrollTop=sc2.scrollTop;
       cacheCalPitch();
       syncMonthPill();
+      pinBarNames();
     }
     calStamp=calDataStamp();
     window.scrollTo(0,0);
@@ -916,7 +952,47 @@ function setBoardDay(day){
   if(day===boardDay)return;
   boardDay=day;render();window.scrollTo(0,0);
 }
-const CARE_KEYS=['feed_am','walk_am','meds','clean','walk_pm','feed_pm','secure'];
+let careOpen=false,handOpen=false;
+const CARE_KEYS=['feed_am','walk_am','meds','clean','walk_pm','feed_pm','secure','water','observe','groom'];
+const CARE_DUE={feed_am:11,walk_am:12,meds:12,water:12,clean:18,observe:18,groom:18,feed_pm:20,secure:21,walk_pm:18};
+function madridHour(){return Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'numeric',hour12:false}).format(new Date()))}
+function careRow(day,item,pet,cage){return careChecks.find(x=>x.day===day&&x.item===item&&(x.pet||'')===(pet||'')&&(x.cage||'')===(cage||''))}
+function careLate(day,item,row){
+  if(row)return false;
+  if(day<TODAY)return true;
+  if(day>TODAY)return false;
+  return madridHour()>=(CARE_DUE[item]||18);
+}
+function careStayPets(day){
+  const seen=new Set(),out=[];
+  bookings.forEach(b=>{
+    if(b.outAt||!(stayOnSite(b,day)||stayExpected(b,day)||b.start===day||b.end===day))return;
+    bPets(b).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);out.push({p,b})});
+  });
+  return out;
+}
+function careTasks(day){
+  const tasks=[];
+  careStayPets(day).forEach(({p,b})=>{
+    ['feed_am','walk_am','feed_pm','observe'].forEach(item=>tasks.push({item,pet:p.id,cage:'',label:`${p.name} · ${T.care[item]}`,note:item==='feed_am'||item==='feed_pm'?p.food:''}));
+    const med=medInfo(p,day);
+    if(p.meds&&med&&med.active)tasks.push({item:'meds',pet:p.id,cage:'',label:`${p.name} · ${T.care.meds}`,note:[p.meds,med.chip,med.label].filter(Boolean).join(' · ')});
+    if((b.groom||[]).includes(p.id))tasks.push({item:'groom',pet:p.id,cage:'',label:`${p.name} · ${T.care.groom}`,note:''});
+  });
+  const cages=new Set();
+  bookings.forEach(b=>{if(!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)||b.start===day))cages.add(b.cage)});
+  cages.forEach(cage=>{
+    tasks.push({item:'water',pet:'',cage,label:`${cname(cage)} · ${T.care.water}`,note:''});
+    tasks.push({item:'clean',pet:'',cage,label:`${cname(cage)} · ${T.care.clean}`,note:''});
+  });
+  tasks.push({item:'secure',pet:'',cage:'',label:T.care.secure,note:''});
+  return tasks;
+}
+function careLeft(day){return careTasks(day).filter(t=>!careRow(day,t.item,t.pet,t.cage)).length}
+function careBtn(day,t){
+  const row=careRow(day,t.item,t.pet,t.cage),late=careLate(day,t.item,row);
+  return `<button type="button" class="careitem${row?' on':''}${late?' late':''}" data-act="care" data-k="${t.item}" data-p="${t.pet||''}" data-c="${t.cage||''}" data-on="${row?'0':'1'}"><b>${esc(t.label)}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:late?T.care_late:T.pending}${t.note?`<br>${esc(t.note)}`:''}</span></button>`;
+}
 const RED_AL=new Set(['bites','escapes','nomix','strangers']);
 const AMBER_AL=new Set(['scratch','fearful','lead','cats','muzzle']);
 const photoOk=p=>!!(p&&typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo));
@@ -1041,7 +1117,7 @@ function viewToday(){
    <button class="stat${todayFocus==='free'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="free"><div class="n">${freeCount(day,sp)}</div><div class="t">${T.card_free}</div></button>
    <button class="stat${todayFocus==='in'?' on':''}" data-act="tfocus" data-to="sec-in" data-f="in"><div class="n">${cnt(ins)}</div><div class="t">${onToday?T.arriving:T.arriving_on}</div></button>
    <button class="stat${todayFocus==='out'?' on':''}" data-act="tfocus" data-to="sec-out" data-f="out"><div class="n">${cnt(outs)}</div><div class="t">${onToday?T.leaving:T.leaving_on}</div></button>
-   <button class="stat${todayFocus==='care'?' on':''}" data-act="tfocus" data-to="sec-care" data-f="care"><div class="n">${CARE_KEYS.filter(k=>!careChecks.some(x=>x.day===day&&x.item===k)).length}</div><div class="t">${T.card_care}</div></button>
+   <button class="stat${todayFocus==='care'?' on':''}" data-act="tfocus" data-to="sec-care" data-f="care"><div class="n">${careLeft(day)}</div><div class="t">${T.card_care}</div></button>
   </div>
   <div class="quickacts">
    <button type="button" class="btn sm blue" data-view="new">${T.qa_new}</button>
@@ -1074,14 +1150,26 @@ function viewToday(){
     h+=`<button type="button" class="kcell ${cls}${safety?' risk':''}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b><span>${icon} ${state}</span>${safety?'<i class="riskdot" aria-hidden="true"></i>':''}</button>`;
   });
   h+=`</div><details class="fold"><summary>${T.more_info}</summary><div class="klegend"><span><i class="sw free"></i>✓ ${T.k_available}</span><span><i class="sw busy"></i>● ${T.k_occupied}</span><span><i class="sw dirty"></i>! ${T.k_clean_need}</span><span><i class="riskdot"></i>⚠ ${T.pri_red}</span></div></details>`;
-  const done=new Set(careChecks.filter(x=>x.day===day).map(x=>x.item));
-  h+=`<details class="fold" id="sec-care"><summary>${T.care_today}</summary><div class="carelist">${CARE_KEYS.map(k=>{const row=careChecks.find(x=>x.day===day&&x.item===k);return `<button type="button" class="careitem${row?' on':''}" data-act="care" data-k="${k}" data-on="${row?'0':'1'}"><b>${T.care[k]}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:T.pending}</span></button>`}).join('')}</div>`;
-  const hist=careChecks.filter(x=>x.day!==day).slice(0,8);
-  if(hist.length)h+=`<p class="hint">${T.care_hist}: ${hist.map(x=>`${fmt(x.day)} ${T.care[x.item]||x.item}`).join(' · ')}</p>`;
+  const tasks=careTasks(day);
+  h+=`<details class="fold" id="sec-care"${careOpen?' open':''}><summary>${T.care_today}</summary><div class="carelist">${tasks.map(t=>careBtn(day,t)).join('')}</div>`;
+  const hist=careChecks.filter(x=>x.day!==day).slice(0,12);
+  if(hist.length)h+=`<p class="hint">${T.care_hist}: ${hist.map(x=>`${fmt(x.day)} ${esc((petById(x.pet)||{}).name||x.cage||'')} ${T.care[x.item]||x.item}${x.by?` · ${esc(x.by)}`:''}`).join(' · ')}</p>`;
   h+=`</details>`;
   const notes=handover.filter(n=>n.day===day);
-  h+=`<details class="fold" id="sec-hand"><summary>${T.handover}</summary><div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div><div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
-  h+=notes.length?`<div class="list">${notes.map(n=>`<div class="honote"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span><p>${esc(n.text)}</p></div>`).join('')}</div>`:`<div class="statusline">${T.handover_none}</div>`;
+  const animalOpts=careStayPets(day).map(({p})=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  const cageOpts=CAGES.filter(c=>c.sp===sp&&!c.off).map(c=>`<option value="${c.id}">${esc(cname(c))}</option>`).join('');
+  h+=`<details class="fold" id="sec-hand"${handOpen?' open':''}><summary>${T.handover}</summary>
+    <div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div>
+    <div class="grid2"><div class="field"><label for="ho-pet">${T.ho_animal}</label><select id="ho-pet"><option value="">${T.ho_any}</option>${animalOpts}</select></div>
+    <div class="field"><label for="ho-cage">${T.ho_kennel}</label><select id="ho-cage"><option value="">${T.ho_any}</option>${cageOpts}</select></div></div>
+    <div class="field"><label for="ho-pri">${T.ho_pri}</label><select id="ho-pri"><option value="normal">${T.ho_normal}</option><option value="important">${T.ho_important}</option><option value="urgent">${T.ho_urgent}</option></select></div>
+    <div class="field"><label for="ho-act">${T.ho_actions}</label><input id="ho-act" maxlength="400"></div>
+    <div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
+  h+=notes.length?`<div class="list">${notes.map(n=>{
+    const pet=n.pet&&petById(n.pet),rel=[pet&&pet.name,n.cage&&cname(n.cage)].filter(Boolean).join(' · ');
+    const pri=n.priority&&n.priority!=='normal'?`<span class="chip ${n.priority==='urgent'?'bad':'warn'}">${T['ho_'+n.priority]||n.priority}</span>`:'';
+    return `<div class="honote${n.priority==='urgent'?' urgent':''}"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span> ${pri}${rel?`<div class="hint">${esc(rel)}</div>`:''}<p>${esc(n.text)}</p>${n.actions?`<p class="hint">${T.ho_actions}: ${esc(n.actions)}</p>`:''}${n.ackBy?`<span class="hint">${T.ho_acked} · ${esc(n.ackBy)}${n.ackAt?` · ${fmtAt(n.ackAt)}`:''}</span>`:`<button type="button" class="btn sm" data-act="hoack" data-id="${n.id}">${T.ho_ack}</button>`}</div>`;
+  }).join('')}</div>`:`<div class="statusline">${T.handover_none}</div>`;
   h+=`</details>`;
   return h+`</div>`;
 }
@@ -1114,8 +1202,21 @@ function calDayInView(){
   return days[i].dataset.d||TODAY;
 }
 function syncMonthPill(){
-  const pill=$('#monthPill');if(!pill)return;
-  pill.textContent=monthPillLabel(calDayInView());
+  const day=calDayInView();
+  const pill=$('#monthPill');if(pill)pill.textContent=monthPillLabel(day);
+  const jump=$('#cal-date');if(jump&&jump.value!==day)jump.value=day;
+}
+function pinBarNames(){
+  const sc=$('#calScroll');if(!sc)return;
+  const hold=sc.scrollLeft+calLabW(sc)+8;
+  sc.querySelectorAll('.pbar').forEach(bar=>{
+    const pn=bar.querySelector('.pn');if(!pn)return;
+    pn.style.transform='';
+    const barLeft=bar.getBoundingClientRect().left-sc.getBoundingClientRect().left+sc.scrollLeft;
+    const max=Math.max(0,bar.offsetWidth-pn.offsetWidth-12);
+    const shift=Math.max(0,Math.min(max,hold-barLeft));
+    pn.style.transform=shift?`translateX(${shift}px)`:'';
+  });
 }
 function calScrollToDay(day){
   const sc=$('#calScroll');if(!sc)return;
@@ -1156,45 +1257,82 @@ function petOpenIssue(id){return observations.some(o=>o.dog===id&&o.kind==='prob
 function petAlert(p){return !!(p&&(hasAlert(p)||p.meds||petOpenIssue(p.id)))}
 function staysOn(cage,day){return CALIX?(CALIX.here[cage+'|'+day]||[]):bookings.filter(b=>b.cage===cage&&covers(b,day))}
 function staysOut(cage,day){return CALIX?(CALIX.out[cage+'|'+day]||[]):bookings.filter(b=>b.cage===cage&&b.end===day)}
+function kennelBusy(c,day){
+  if(c.off||oosCage(c.id)||c.res)return true;
+  return staysOn(c.id,day).length>0||staysOut(c.id,day).length>0;
+}
+function plannerVisible(c){
+  if(c.sp!==sp)return false;
+  if(!planFilt)return true;
+  const busy=kennelBusy(c,calFocus);
+  return planFilt==='busy'?busy:!busy&&!c.off&&!oosCage(c.id);
+}
 function plannerCell(c,day){
   if(c.off)return `<div class="pcell off" aria-hidden="true"></div>`;
+  if(oosCage(c.id))return `<div class="pcell oos">${T.oos_cell}</div>`;
   const here=staysOn(c.id,day),out=staysOut(c.id,day);
-  const pets=here.flatMap(bPets);
-  const leaving=out.flatMap(bPets).filter(p=>!pets.some(x=>x.id===p.id));
-  const shown=pets.length?pets:leaving;
-  if(!shown.length)return `<button type="button" class="pcell free" data-act="kennel" data-k="${c.id}">${T.lg_free}</button>`;
-  const due=!pets.length;
-  const names=shown.slice(0,2).map(p=>esc(p.name)).join(' + ');
-  const extra=shown.length>2?shown.length-2:(shown.some(p=>p.notes)?1:0);
-  const alert=shown.some(petAlert);
-  const size=`<span class="badges">${badges(shown.map(p=>p.size))}</span>`;
-  const outLine=leaving.length&&pets.length?`<small>${leaving.length===1?T.pet_out(esc(leaving[0].name)):T.due_out}</small>`:due?`<small>${T.due_out}</small>`:'';
-  const one=here.length===1&&!leaving.length?here[0]:(here.length===0&&out.length===1?out[0]:null);
-  const drag=one?` class="pcell bar ${due?'due':'book'}${one.id===justMoved?' arrive':''}" data-b="${one.id}"`:` class="pcell ${due?'due':'book'}" data-act="kennel" data-k="${c.id}"`;
-  const label=`${shown.map(p=>p.name).join(' + ')}${due?', '+T.due_out:''}, ${dayLabel(day)}`;
-  return `<button type="button"${drag} aria-label="${esc(label)}">${alert?'<span class="alertx" aria-hidden="true">✚</span>':''}${size}<span class="pn"><b>${names}</b>${outLine}</span>${extra?`<span class="plus">+${extra}</span>`:''}</button>`;
+  if(here.length||out.length)return `<div class="pcell under" aria-hidden="true"></div>`;
+  if(c.res)return `<div class="pcell resv">${esc(c.res)}</div>`;
+  return `<button type="button" class="pcell free" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
+}
+function stayBars(c,days){
+  if(c.off||oosCage(c.id)||!days.length)return '';
+  const first=days[0],last=days[days.length-1],rEnd=add(last,1);
+  const bs=bookings.filter(b=>b.cage===c.id&&b.start<=last&&b.end>=first).sort((a,b)=>a.start<b.start?-1:1);
+  const lanes=[];
+  bs.forEach(b=>{let l=lanes.findIndex(e=>e<=b.start);if(l<0){l=lanes.length;lanes.push(b.end)}else lanes[l]=b.end;b._lane=l});
+  return bs.map(b=>{
+    const start=b.start<first?first:b.start;
+    const end=b.end>rEnd?rEnd:b.end;
+    const i0=Math.max(0,diff(first,start));
+    const i1=Math.min(days.length,diff(first,end)+ (b.end<=last?1:0));
+    const span=Math.max(1,i1-i0);
+    const pets=bPets(b),alert=pets.some(petAlert),due=b.end===TODAY||b.end===calFocus;
+    const names=pets.slice(0,2).map(p=>esc(p.name)).join(' + ');
+    const lane=lanes.length>1?` lane l${Math.min(b._lane,2)}`:'';
+    return `<button type="button" class="pbar bar${due?' due':''}${b.id===justMoved?' arrive':''}${lane}" data-b="${b.id}" style="left:calc(${i0} * (var(--cell) + var(--gap)));width:calc(${span} * var(--cell) + ${Math.max(0,span-1)} * var(--gap))" aria-label="${esc(pets.map(p=>p.name).join(' + '))}, ${fmt(b.start)} – ${fmt(b.end)}">${alert?'<span class="alertx" aria-hidden="true">✚</span>':''}<span class="badges">${badges(pets.map(p=>p.size))}</span><span class="pn"><b>${names}</b>${due?`<small>${T.due_out}</small>`:''}</span></button>`;
+  }).join('');
 }
 function viewCal(){
   const span=calSpan();
   const days=[];for(let i=0;i<span;i++)days.push(add(calStart,i));
   CALIX=staysIndex();
-  let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><button type="button" class="monthpill" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${monthPillLabel(TODAY)}</button></div>
-  <div class="plan-scroll" id="calScroll"><div class="planner" style="--days:${span}">
+  const views=[['day',T.view_day],['3',T.view_3],['week',T.view_week],['month',T.view_month]];
+  let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><button type="button" class="monthpill" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${monthPillLabel(calFocus)}</button></div>
+  <div class="plan-tools">
+    <div class="seg views" role="group" aria-label="${T.planner}">${views.map(([k,lab])=>`<button type="button" data-act="calview" data-v="${k}" aria-pressed="${calView===k}">${lab}</button>`).join('')}</div>
+    <button type="button" class="btn sm" data-act="caltoday">${T.today}</button>
+    <label class="datejump"><span>${T.pick_date}</span><input id="cal-date" type="date" value="${calFocus}" min="${calStart}" max="${calEnd}"></label>
+    <div class="seg filt" role="group">
+      <button type="button" data-act="planfilt" data-f="" aria-pressed="${!planFilt}">${T.Sp[sp]}</button>
+      <button type="button" data-act="planfilt" data-f="free" aria-pressed="${planFilt==='free'}">${T.filt_free}</button>
+      <button type="button" data-act="planfilt" data-f="busy" aria-pressed="${planFilt==='busy'}">${T.filt_busy}</button>
+    </div>
+  </div>
+  <div class="plan-scroll" id="calScroll"><div class="planner view-${calView}" style="--days:${span}">
   <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
-  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav">${freeCount(d,sp)}</div>`).join('')}</div></div>`;
+  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav${d===TODAY?' today':''}">${freeCount(d,sp)}</div>`).join('')}</div></div>`;
   ZONES[sp].forEach(z=>{
-    h+=`<div class="pzone"><span>${T.cage}</span><b>${T['z_'+z]}</b></div>`;
-    CAGES.filter(c=>c.zone===z).forEach(c=>{
-      h+=`<div class="prow crow${c.res?' res':''}${c.off?' off':''}" data-cage="${c.id}"><button class="plab klab" type="button" data-act="kennel" data-k="${c.id}"><b>${clabel(c)}</b>${chint(c)?`<small>${chint(c)}</small>`:''}</button>${days.map(d=>plannerCell(c,d)).join('')}</div>`;
+    const shut=collapsedZones.has(z);
+    h+=`<button type="button" class="pzone" data-act="zonefold" data-z="${z}" aria-expanded="${shut?'false':'true'}"><span>${shut?'▸':'▾'} ${T['z_'+z]}</span></button>`;
+    if(shut)return;
+    CAGES.filter(c=>c.zone===z&&plannerVisible(c)).forEach(c=>{
+      const oos=oosCage(c.id);
+      h+=`<div class="prow crow${c.res?' res':''}${c.off?' off':''}${oos?' oos':''}" data-cage="${c.id}"><button class="plab klab" type="button" data-act="kennel" data-k="${c.id}"><b>${clabel(c)}</b>${oos?`<small>${T.k_oos}</small>`:chint(c)?`<small>${chint(c)}</small>`:''}</button><div class="ptrack"><div class="pcells">${days.map(d=>plannerCell(c,d)).join('')}</div>${stayBars(c,days)}</div></div>`;
     });
   });
   CALIX=null;
   return h+`</div></div>
-  <details class="fold"><summary>${T.more_info}</summary><div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div></details>`;
+  <details class="fold"><summary>${T.more_info}</summary><p class="hint">${T.tap_book}</p><div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div></details>`;
 }
 /* the folded "what fits" list remembers if it was open */
 let fitOpen=false;
-document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='fitleg')fitOpen=e.target.open},true);
+document.addEventListener('toggle',e=>{
+  if(!e.target)return;
+  if(e.target.id==='fitleg')fitOpen=e.target.open;
+  if(e.target.id==='sec-care')careOpen=e.target.open;
+  if(e.target.id==='sec-hand')handOpen=e.target.open;
+},true);
 /* tapping a kennel name: what it takes, and who is in it on the nights shown in the calendar */
 function openKennel(id){
   const c=CAGE[id];if(!c)return;
@@ -1232,29 +1370,60 @@ const nbLones=()=>nbPicked().map(isLone).concat(Array.from({length:nb.nNew},(_,i
 const nbLabels=()=>nbPicked().map(p=>esc(p.name)).concat(Array.from({length:nb.nNew},(_,i)=>esc(nb.news[i].name)||T.new_n(sp,i+1)));
 function sizeSeg(i,cur){return `<div class="seg" role="group" aria-label="${T.size}">${ALL.map(z=>`<button type="button" data-act="nbsize" data-i="${i}" data-z="${z}" aria-pressed="${cur===z}"><span class="sz ${z}">${T.sl[z]}</span>${T.sizes[z]}</button>`).join('')}</div>`}
 function countSeg(from,to,cur){let h='';for(let k=from;k<=to;k++)h+=`<button type="button" data-act="nbn" data-n="${k}" aria-pressed="${cur===k}" class="num">${k}</button>`;return `<div class="seg">${h}</div>`}
+function wizHead(n,title){
+  return `<h1>${T.new_title}</h1><p class="sub">${T.step_of(n,6)} · ${title}</p>
+  <ol class="wiz">${[T.s_client,T.s_pets[sp],T.s_dates,T.s_space,T.s_care,T.s_review].map((lab,i)=>`<li class="${i+1===n?'on':i+1<n?'done':''}" title="${lab}" aria-label="${lab}">${i+1}</li>`).join('')}</ol>
+  ${nb.prefer&&CAGE[nb.prefer]?`<p class="hint">${T.prefer_k(cname(nb.prefer))} ${fmt(nb.s)} → ${fmt(nb.e)}</p>`:''}`;
+}
+function wizNav(back,next){
+  return `<div class="actions">${back?`<button class="btn" type="button" data-act="nbback">${T.wiz_back}</button>`:''}${next?`<button class="btn primary" type="button" data-act="nbnext">${T.wiz_next}</button>`:''}</div><div id="nd-err"></div>`;
+}
 function viewNew(){
+  if(nb.step<1||nb.step>6)nb.step=1;
+  if(nb.step===1)return viewWizClient();
+  if(nb.step===2)return viewWizPets();
+  if(nb.step===3)return viewWizDates();
+  if(nb.step===4)return viewWizSpace();
+  if(nb.step===5)return viewWizCare();
+  return viewWizReview();
+}
+function viewWizClient(){
   let who;
+  if(nb.client&&famById(nb.client)){
+    const f=famById(nb.client);
+    who=`<div class="chosen"><div><b>${esc(f.name)}</b>${f.phone?`<br><span class="hint">${esc(f.phone)}</span>`:''}</div><button class="btn sm" type="button" data-act="nbclear">${T.change}</button></div>`;
+  }else{
+    nb.client=null;
+    who=`<div class="field"><label for="nb-q">${T.saved_client}</label><input id="nb-q" type="search" value="${esc(nb.q)}" placeholder="${T.saved_ph}" autocomplete="off"></div><div id="nb-clients"></div>
+     <div class="orline"><span>${T.or_new}</span></div>
+     <div class="field"><label for="nd-fname">${T.fam_name}</label><input id="nd-fname" maxlength="80" value="${esc(nb.fname)}" autocomplete="off" autocapitalize="words"></div>
+     <div class="field"><label for="nd-phone">${T.phone}</label><input id="nd-phone" maxlength="40" type="tel" value="${esc(nb.phone)}" placeholder="${T.phone_ph}" autocomplete="off"></div>`;
+  }
+  return `${wizHead(1,T.s_client)}${spSwitch()}<div class="card">${who}</div>${wizNav(false,true)}`;
+}
+function viewWizPets(){
+  let who='';
   if(nb.client&&famById(nb.client)){
     const f=famById(nb.client),mine=pets.filter(p=>p.fam===f.id&&p.species===sp);
     nb.picked=nb.picked.filter(id=>mine.some(p=>p.id===id));
     nb.nNew=Math.min(nb.nNew,MAXD-nb.picked.length);
-    who=`<div class="chosen"><div><b>${esc(f.name)}</b>${f.phone?`<br><span class="hint">${esc(f.phone)}</span>`:''}</div><button class="btn sm" type="button" data-act="nbclear">${T.change}</button></div>
-     ${mine.length?`<span class="flab">${T.who_comes[sp]}</span><div class="list">${mine.map(p=>`<button type="button" class="pick" data-act="nbpick" data-p="${p.id}" aria-pressed="${nb.picked.includes(p.id)}"><span class="box">✓</span><span class="tx"><b>${esc(p.name)}</b><span class="hint">${petLine(p)}</span></span></button>`).join('')}</div>`:`<p class="hint" style="margin:0">${T.no_saved[sp]}</p>`}
+    who=`${mine.length?`<span class="flab">${T.who_comes[sp]}</span><div class="list">${mine.map(p=>`<button type="button" class="pick" data-act="nbpick" data-p="${p.id}" aria-pressed="${nb.picked.includes(p.id)}"><span class="box">✓</span><span class="tx"><b>${esc(p.name)}</b><span class="hint">${petLine(p)}</span></span></button>`).join('')}</div>`:`<p class="hint" style="margin:0">${T.no_saved[sp]}</p>`}
      <div class="field"><span class="flab">${T.new_for_client[sp]}</span>${countSeg(0,MAXD-nb.picked.length,nb.nNew)}</div>`;
   }else{
-    nb.client=null;nb.picked=[];if(nb.nNew<1)nb.nNew=1;
-    who=`<div class="field"><label for="nb-q">${T.saved_client}</label><input id="nb-q" type="search" value="${esc(nb.q)}" placeholder="${T.saved_ph}" autocomplete="off"></div><div id="nb-clients"></div>
-     <div class="orline"><span>${T.or_new}</span></div>
-     <div class="field"><span class="flab">${T.how_many[sp]}</span>${countSeg(1,MAXD,nb.nNew)}</div>`;
+    nb.picked=[];if(nb.nNew<1)nb.nNew=1;
+    who=`<div class="field"><span class="flab">${T.how_many[sp]}</span>${countSeg(1,MAXD,nb.nNew)}</div>`;
   }
   let rows='';
   if(sp==='dog')for(let i=0;i<nb.nNew;i++)rows+=`<div class="newpet"><span class="flab">${T.new_n(sp,i+1)}</span><input id="nb-b${i}" maxlength="80" list="breeds" value="${esc(breedLabel(nb.news[i].breed))}" placeholder="${T.breed_opt}" autocomplete="off" autocapitalize="words">${sizeSeg(i,nb.news[i].size)}</div>`;
-  return `<h1>${T.new_title}</h1><p class="sub">${T.new_sub}</p>${spSwitch()}
-  <div class="card"><p class="step"><i>1</i>${T.s_dates}</p>
+  return `${wizHead(2,T.s_who[sp])}<div class="card">${who}${rows}</div>${wizNav(true,true)}`;
+}
+function viewWizDates(){
+  return `${wizHead(3,T.s_dates)}<div class="card">
    <div class="grid2 dates"><div class="field"><label for="nb-s">${T.checkin}</label><input type="date" id="nb-s" value="${nb.s}"></div><div class="field"><label for="nb-e">${T.checkout}</label><input type="date" id="nb-e" value="${nb.e}"></div></div>
-   <span class="hint" id="nb-nights"></span></div>
-  <div class="card"><p class="step"><i>2</i>${T.s_who[sp]}</p>${who}${rows}</div>
-  <div class="card"><p class="step"><i>3</i>${T.s_space}</p><div id="nb-res"></div></div>`;
+   <span class="hint" id="nb-nights">${nb.s&&nb.e&&nb.e>nb.s?`${T.n_nights(diff(nb.s,nb.e))} · ${fmt(nb.s)} → ${fmt(nb.e)}`:''}</span></div>${wizNav(true,true)}`;
+}
+function viewWizSpace(){
+  return `${wizHead(4,T.s_space)}<div class="card"><div id="nb-res"></div></div>${wizNav(true,false)}`;
 }
 function famMatch(f,q){
   q=q.trim().toLowerCase();if(!q)return true;
@@ -1281,7 +1450,8 @@ function optHTML(o,i,labels){
   if(o.shared)notes.push(T.n_share[sp]);
   o.parts.forEach(p=>{const c=CAGE[p.cage];if(c.res)notes.push(T.n_rec1(c.res));if(p.idx.length>c.normal)notes.push(T.n_over(cname(c),nP(c.normal,c.sp)))});
   if(o.tier===4)notes.push(T.n_large);
-  return `<div class="opt${tc?' w':''}"><div class="r1"><span class="cg">${cg}</span><span class="chip${tc?' warn':''}">${i===0?T.best+' · ':''}${T[tk]}</span></div>${notes.length?`<p>${notes.join(' ')}</p>`:''}<div class="r2"><span class="hint">${T.n_cages(o.parts.length)}</span><button class="btn primary" type="button" data-act="nbbook" data-o="${i}">${T.book_this}</button></div></div>`;
+  const best=i===0;
+  return `<div class="opt${tc?' w':''}${best?' best':' alt'}"><div class="r1"><span class="cg">${cg}</span><span class="chip${tc?' warn':''}">${best?T.best+' · ':''}${T[tk]}</span></div>${notes.length?`<p>${notes.join(' ')}</p>`:''}<div class="r2"><span class="hint">${T.n_cages(o.parts.length)}</span><button class="btn ${best?'primary':'sm'}" type="button" data-act="nbbook" data-o="${i}">${T.book_this}</button></div></div>`;
 }
 function nbResults(){
   const box=$('#nb-res');if(!box)return;
@@ -1295,7 +1465,10 @@ function nbResults(){
   const o=suggest(sizes,nb.client||'__new',nb.s,nb.e,sp,nbLones());nb.opts=o;
   if(!o.length){box.innerHTML=`<div class="no"><b>${T.no_space}</b> ${T.no_space_av(what,fmt(nb.s),fmt(nb.e))}</div>`+manualHTML();return}
   const labels=nbLabels();
-  box.innerHTML=`<div class="okbox">${T.yes_space(what,k,fmt(nb.s),fmt(nb.e))}</div><div class="opts">${o.map((x,i)=>optHTML(x,i,labels)).join('')}</div>`+manualHTML();
+  const pref=nb.prefer&&o.findIndex(x=>x.parts.some(p=>p.cage===nb.prefer));
+  if(pref>0){const hit=o.splice(pref,1)[0];o.unshift(hit);nb.opts=o}
+  const best=o[0],rest=o.slice(1);
+  box.innerHTML=`<div class="okbox">${T.yes_space(what,k,fmt(nb.s),fmt(nb.e))}</div><div class="opts">${optHTML(best,0,labels)}</div>${rest.length?`<details class="fold altfold"><summary>${T.alt_opts}</summary><div class="opts">${rest.map((x,i)=>optHTML(x,i+1,labels)).join('')}</div></details>`:''}`+manualHTML();
 }
 /* second-level choice under the suggestions: all the animals of this stay in one kennel chosen by hand */
 function manualHTML(){
@@ -1310,7 +1483,7 @@ function nbManual(){
   const c=CAGE[sel.value];nb.mc=c.id;
   const sizes=nbSizes();if(!sizes.length||!nb.s||!nb.e||nb.e<=nb.s)return;
   const lone=nbLones().some(Boolean),famKey=nb.client||'__new',idx=sizes.map((_,i)=>i);
-  const go=(fams,sz)=>{const parts=[{cage:c.id,idx}];nb.opt={parts,tier:partTier(parts),shared:idx.length>1,manual:true,mix:fams,size:!!sz};nb.step=2;render();window.scrollTo(0,0)};
+  const go=(fams,sz)=>{const parts=[{cage:c.id,idx}];nb.opt={parts,tier:partTier(parts),shared:idx.length>1,manual:true,mix:fams,size:!!sz};nb.step=5;render();window.scrollTo(0,0)};
   const res=placeCheck(c,sizes,famKey,nb.s,nb.e,null,lone,[]);
   if(!res.r){go([]);return}
   if(res.offer){
@@ -1334,17 +1507,13 @@ function fixMed(d,dflt){
   if(!d.medStart)d.medStart=dflt;
   return d.medEnd<d.medStart?T.med_err:null;
 }
-function viewNewDetails(){
-  const o=nb.opt,labels=nbLabels(),k=diff(nb.s,nb.e),f=nb.client&&famById(nb.client);
+function viewWizCare(){
+  if(!nb.opt){nb.step=4;return viewWizSpace()}
   const saved=nbPicked();
-  let h=`<button class="btn sm" type="button" data-act="nbback">${T.back}</button>
-  <h1 style="margin-top:10px">${T.finish}</h1><p class="sub">${T.step_of(2,2)}</p>
-  <div class="card"><dl class="kv" style="margin:0"><dt>${T.sum_dates}</dt><dd>${fmt(nb.s)} → ${fmt(nb.e)} · ${T.n_nights(k)}</dd>
-   <dt>${T.sum_kennel}</dt><dd>${o.parts.map(p=>`<b>${cname(p.cage)}</b>: ${p.idx.map(i=>labels[i]).join(' + ')}`).join('<br>')}${o.manual&&o.size?`<br><span class="hint">📏 ${T.sz_tag}</span>`:''}</dd></dl></div>
-  <div class="card"><p class="step">${T.client}</p>${f?`<div><b>${esc(f.name)}</b>${f.phone?` · <span class="hint">${esc(f.phone)}</span>`:''}</div>`
-    :`<div class="field"><label for="nd-fname">${T.fam_name}</label><input id="nd-fname" maxlength="80" value="${esc(nb.fname)}" autocomplete="off" autocapitalize="words"></div>
-      <div class="field"><label for="nd-phone">${T.phone}</label><input id="nd-phone" maxlength="40" type="tel" value="${esc(nb.phone)}" placeholder="${T.phone_ph}" autocomplete="off"></div>`}</div>`;
-  saved.forEach(p=>{h+=`<div class="card"><p class="step">${badges([p.size])} ${esc(p.name)} <span class="hint" style="font-weight:400">${petLine(p)}</span></p>${alertBox(p)}${svcFields('s:'+p.id,k=>nb.svcSaved[k][p.id])}</div>`});
+  let h=`${wizHead(5,T.s_care)}`;
+  saved.forEach(p=>{h+=`<div class="card"><p class="step">${badges([p.size])} ${esc(p.name)} <span class="hint" style="font-weight:400">${petLine(p)}</span></p>${alertBox(p)}
+    <dl class="kv"><dt>${T.food}</dt><dd>${esc(p.food)||'—'}</dd><dt>${T.meds}</dt><dd>${esc(p.meds)||T.none}</dd><dt>${T.notes}</dt><dd>${esc(p.notes)||'—'}</dd></dl>
+    ${svcFields('s:'+p.id,k=>nb.svcSaved[k][p.id])}</div>`});
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i];
     h+=`<div class="card"><p class="step">${T.new_n(sp,i+1)}</p>
      <div class="field"><label for="nd-p${i}-name">${T.name}</label><input id="nd-p${i}-name" maxlength="80" value="${esc(d.name)}" autocomplete="off" autocapitalize="words"></div>
@@ -1357,12 +1526,32 @@ function viewNewDetails(){
      <div class="field"><label for="nd-p${i}-notes">${T.notes}</label><textarea id="nd-p${i}-notes" maxlength="1000" rows="2">${esc(d.notes)}</textarea></div>
      ${svcFields('n:'+i,k=>d.svc[k])}</div>`;
   }
-  return h+`<div id="nd-err"></div><div class="actions"><button class="btn primary big" type="button" data-act="nbsave">${T.save_stay}</button><button class="btn" type="button" data-act="nbback">${T.back}</button></div>`;
+  return h+wizNav(true,true);
 }
-function syncDetails(){
+function viewWizReview(){
+  if(!nb.opt){nb.step=4;return viewWizSpace()}
+  const o=nb.opt,labels=nbLabels(),k=diff(nb.s,nb.e),f=nb.client&&famById(nb.client);
+  const dups=dupBookings();
+  return `${wizHead(6,T.s_review)}
+  <div class="card"><dl class="kv" style="margin:0">
+   <dt>${T.client}</dt><dd>${f?esc(f.name):esc(nb.fname)}${(f?f.phone:nb.phone)?` · ${esc(f?f.phone:nb.phone)}`:''}</dd>
+   <dt>${T.s_pets[sp]}</dt><dd>${labels.join(', ')}</dd>
+   <dt>${T.sum_dates}</dt><dd>${fmt(nb.s)} → ${fmt(nb.e)} · ${T.n_nights(k)}</dd>
+   <dt>${T.sum_kennel}</dt><dd>${o.parts.map(p=>`<b>${cname(p.cage)}</b>: ${p.idx.map(i=>labels[i]).join(' + ')}`).join('<br>')}${o.manual&&o.size?`<br><span class="hint">📏 ${T.sz_tag}</span>`:''}</dd>
+  </dl></div>
+  ${dups.length?`<div class="err">${T.dup_stay}<br>${dups.map(b=>`${esc(names(b))} · ${cname(b.cage)} · ${fmt(b.start)} → ${fmt(b.end)}`).join('<br>')}</div>`:''}
+  <div id="nd-err"></div>
+  <div class="actions"><button class="btn" type="button" data-act="nbback">${T.wiz_back}</button><button class="btn primary big" type="button" data-act="nbsave"${dups.length||saving?' disabled':''}>${T.save_stay}</button></div>`;
+}
+function dupBookings(){
+  const ids=nb.picked.slice();
+  return bookings.filter(b=>b.start<nb.e&&b.end>nb.s&&b.pets.some(id=>ids.includes(id)));
+}
+function syncWiz(){
   const v=id=>{const el=document.getElementById(id);return el?el.value:null};
   const set=(o,k,x)=>{if(x!==null)o[k]=x.trim()};
   set(nb,'fname',v('nd-fname'));set(nb,'phone',v('nd-phone'));
+  if(nb.step!==5)return;
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i];
     set(d,'name',v(`nd-p${i}-name`));const br=v(`nd-p${i}-breed`);if(br!==null)d.breed=breedKey(br);
     const sz=v(`nd-p${i}-size`);if(sz)d.size=sz;
@@ -1370,23 +1559,58 @@ function syncDetails(){
     set(d,'medStart',v(`nd-p${i}-ms`));set(d,'medEnd',v(`nd-p${i}-me`));
     set(d,'alertsNote',v(`nd-p${i}-alnote`));if(document.getElementById(`nd-p${i}-alnote`))d.alerts=pressedAlerts(`[data-act="altag"][data-i="${i}"]`);}
 }
+function syncDetails(){syncWiz()}
+function nbNext(){
+  syncWiz();
+  const box=$('#nd-err');
+  const fail=msg=>{if(box)box.innerHTML=`<div class="err">${msg}</div>`};
+  if(nb.step===1){
+    if(!nb.client&&!nb.fname){fail(T.e_fam);return}
+    if(!nb.client){
+      const hit=similarClients(nb.fname,nb.phone);
+      if(hit.length&&!nb.dupOk){fail(`${T.dup_client}<br>${hit.map(f=>esc(f.name)).join(', ')}<br><button class="btn sm" type="button" data-act="nbdupok">${T.save_anyway}</button>`);return}
+    }
+    if(nb.client){nb.picked=nb.picked.filter(id=>pets.some(p=>p.id===id&&p.fam===nb.client&&p.species===sp));if(!nb.picked.length)nb.nNew=Math.max(1,nb.nNew)}
+    else{nb.picked=[];if(nb.nNew<1)nb.nNew=1}
+  }
+  if(nb.step===2){
+    if(!nbSizes().length){fail(T.pick_some[sp]);return}
+    if(nbSizes().length>MAXD){fail(T.too_many(MAXD));return}
+  }
+  if(nb.step===3){
+    const s=$('#nb-s'),e=$('#nb-e');if(s)nb.s=s.value;if(e)nb.e=e.value;
+    if(!nb.s||!nb.e||nb.e<=nb.s){fail(T.err_dates);return}
+  }
+  if(nb.step===5){
+    const errs=[];
+    for(let i=0;i<nb.nNew;i++)if(!nb.news[i].name)errs.push(T.e_pet(T.new_n(sp,i+1).toLowerCase()));
+    for(let i=0;i<nb.nNew;i++){const d=nb.news[i],r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)||T.new_n(sp,i+1)}: ${r}`)}
+    if(nb.client)for(let i=0;i<nb.nNew;i++){const hit=similarPets(nb.client,nb.news[i].name,sp);if(hit.length&&!nb.dupOk)errs.push(T.dup_pet)}
+    if(errs.length){fail(errs.join('<br>')+(errs.includes(T.dup_pet)?`<br><button class="btn sm" type="button" data-act="nbdupok">${T.save_anyway}</button>`:''));return}
+  }
+  if(nb.step<6){nb.step++;nb.dupOk=false;render();window.scrollTo(0,0)}
+}
 let saving=false;
 async function nbSave(){
   if(saving)return;
-  syncDetails();
+  syncWiz();
   const box=$('#nd-err'),errs=[];
+  if(!nb.opt){nb.step=4;render();return}
   if(!nb.client&&!nb.fname)errs.push(T.e_fam);
   for(let i=0;i<nb.nNew;i++)if(!nb.news[i].name)errs.push(T.e_pet(T.new_n(sp,i+1).toLowerCase()));
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i],r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)||T.new_n(sp,i+1)}: ${r}`)}
-  if(errs.length){box.innerHTML=`<div class="err">${errs.join('<br>')}</div>`;box.scrollIntoView({block:'center'});return}
+  if(dupBookings().length)errs.push(T.dup_stay);
+  if(errs.length){if(box){box.innerHTML=`<div class="err">${errs.join('<br>')}</div>`;box.scrollIntoView({block:'center'})}return}
   saving=true;
+  const btn=document.querySelector('[data-act="nbsave"]');if(btn)btn.disabled=true;
   try{
     await Store.refresh();                                          /* someone else may have booked meanwhile */
+    if(dupBookings().length){if(box)box.innerHTML=`<div class="err">${T.dup_stay}</div>`;return}
     const famKey=nb.client||'__new',sizes=nbSizes(),lones=nbLones(),pend=[];
     for(const p of nb.opt.parts){
       const zs=p.idx.map(i=>sizes[i]),lone=p.idx.some(i=>lones[i]);
       const r=why(CAGE[p.cage],zs,famKey,nb.s,nb.e,pend,null,lone,nb.opt.manual?(nb.opt.mix||[]):'strict',!!(nb.opt.manual&&nb.opt.size));
-      if(r){box.innerHTML=`<div class="err">${r==='m_alone'?`<b>${T.m_alone}.</b> ${T.al_back}`:r==='m_size'||r==='m_pair'?`${T[r]}. ${T.al_back}`:T.nb_changed}</div>`;box.scrollIntoView({block:'center'});return}
+      if(r){if(box){box.innerHTML=`<div class="err">${r==='m_alone'?`<b>${T.m_alone}.</b> ${T.al_back}`:r==='m_size'||r==='m_pair'?`${T[r]}. ${T.al_back}`:T.nb_changed}</div>`;box.scrollIntoView({block:'center'})}return}
       pend.push({cage:p.cage,fam:famKey,start:nb.s,end:nb.e,sizes:zs,lone});
     }
     const fam=nb.client||Store.addFamily(nb.fname,nb.phone);
@@ -1570,9 +1794,15 @@ function petForm(d,fam,species,back){
    ${alertFields('pf',x,undefined,species)}
    <div class="field"><label for="pf-breed">${T.breed}</label><input id="pf-breed" maxlength="80" ${dog?'list="breeds"':''} value="${esc(breedLabel(x.breed))}" placeholder="${T.breed_ph}" autocomplete="off" autocapitalize="words"></div>
    ${dog?`<div class="field"><label for="pf-size">${T.size}</label><select id="pf-size">${ALL.map(z=>`<option value="${z}"${z===x.size?' selected':''}>${T.sizes[z]}</option>`).join('')}</select><span class="hint">${T.size_hint}</span></div>`:''}
+   <div class="grid2"><div class="field"><label for="pf-age">${T.age}</label><input id="pf-age" maxlength="40" value="${esc(x.age||'')}"></div>
+   <div class="field"><label for="pf-weight">${T.weight}</label><input id="pf-weight" maxlength="40" value="${esc(x.weight||'')}"></div></div>
    <div class="field"><label for="pf-food">${T.food}</label><input id="pf-food" maxlength="200" value="${esc(x.food)}"></div>
    <div class="field"><label for="pf-meds">${T.meds}</label><input id="pf-meds" maxlength="200" value="${esc(x.meds)}" placeholder="${T.none}"></div>
    ${medDates('pf',x)}
+   <div class="field"><label for="pf-vacc">${T.vaccines}</label><input id="pf-vacc" maxlength="300" value="${esc(x.vaccineInfo||'')}"></div>
+   <div class="field"><label for="pf-vexp">${T.vacc_exp}</label><input id="pf-vexp" type="date" value="${esc(x.vaccineExpiry||'')}"></div>
+   <div class="field"><label for="pf-vet">${T.vet_name}</label><input id="pf-vet" maxlength="80" value="${esc(x.vetName||'')}"></div>
+   <div class="field"><label for="pf-vphone">${T.vet_phone}</label><input id="pf-vphone" maxlength="40" type="tel" value="${esc(x.vetPhone||'')}"></div>
    <div class="field"><label for="pf-notes">${T.notes}</label><textarea id="pf-notes" maxlength="1000" rows="3">${esc(x.notes)}</textarea></div>
    <div id="pf-err"></div>
    <div class="actions" style="margin-top:4px"><button class="btn primary" type="button" data-act="savepet" data-p="${d?d.id:''}" data-f="${fam}" data-sp="${species}" data-back="${back||''}">${T.save}</button>
@@ -1584,14 +1814,19 @@ function openPet(id,back,edit){
   const title=`${badges([d.size])} ${esc(d.name)}`;
   if(edit){sheet(esc(d.name),head(title,esc(f.name),back)+petForm(d,d.fam,d.species,back),'p:'+d.id+':e');$('#pf-name').focus();return}
   const stays=bookings.filter(b=>b.pets.includes(id)).sort((a,b)=>a.start<b.start?1:-1);
-  sheet(esc(d.name),head(title,T.sp1[d.species],back)+priBadge(d,boardDay)+alertBox(d)+`
+  const vaccLate=d.vaccineExpiry&&d.vaccineExpiry<TODAY;
+  sheet(esc(d.name),head(title,T.sp1[d.species],back)+(alertBox(d)||priBadge(d,boardDay))+`
    <div class="photorow">${petPic(d,'pphoto')||`<div class="pphoto emptyph">${T.photo}</div>`}<label class="btn sm">${d.photo?T.photo_change:T.photo_add}<input id="pet-photo" data-p="${d.id}" type="file" accept="image/*" hidden></label></div>
    <dl class="kv"><dt>${T.breed}</dt><dd>${esc(breedLabel(d.breed))||'—'}</dd>
     ${d.species==='dog'?`<dt>${T.size}</dt><dd>${T.sizes[d.size]}</dd>`:''}
+    <dt>${T.age}</dt><dd>${esc(d.age)||'—'}</dd>
+    <dt>${T.weight}</dt><dd>${esc(d.weight)||'—'}</dd>
     <dt>${T.owner}</dt><dd><button class="linkbtn" type="button" data-act="client" data-f="${f.id}">${esc(f.name)}</button></dd>
     <dt>${T.phone}</dt><dd class="telrow">${telHTML(f.phone)}</dd>
     <dt>${T.meds}</dt><dd>${d.meds?`<b class="warnt">💊 ${esc(d.meds)}</b>${medInfo(d).chip||medInfo(d).label?`<br>${medChip(medInfo(d))}`:''}`:T.none}</dd>
     <dt>${T.food}</dt><dd>${esc(d.food)||'—'}</dd>
+    <dt>${T.vaccines}</dt><dd>${esc(d.vaccineInfo)||'—'}${d.vaccineExpiry?`<br><span class="${vaccLate?'badt':'hint'}">${T.vacc_exp}: ${fmt(d.vaccineExpiry)}${vaccLate?` · ${T.vacc_due}`:''}</span>`:''}</dd>
+    <dt>${T.vet_name}</dt><dd>${esc(d.vetName)||'—'}${d.vetPhone?`<div class="telrow">${telHTML(d.vetPhone)}</div>`:''}</dd>
     <dt>${T.notes}</dt><dd>${esc(d.notes)||'—'}</dd></dl>
    <div class="actions" style="margin-top:0"><button class="btn blue sm" type="button" data-act="pet" data-p="${d.id}" data-back="${back||''}" data-mode="edit">${T.edit}</button></div>
    ${obsSection(d,back)}
@@ -1616,10 +1851,13 @@ function savePet(t){
   const name=v('pf-name').trim();
   if(!name){$('#pf-err').innerHTML=`<div class="err">${T.e_pet(T.spn[species][0])}</div>`;$('#pf-name').focus();return}
   const data={name,breed:breedKey(v('pf-breed')),food:v('pf-food').trim(),meds:v('pf-meds').trim(),notes:v('pf-notes').trim(),medStart:v('pf-ms'),medEnd:v('pf-me'),
-    alerts:pressedAlerts('#pf [data-act="altag"]'),alertsNote:v('pf-alnote').trim()};
+    alerts:pressedAlerts('#pf [data-act="altag"]'),alertsNote:v('pf-alnote').trim(),
+    age:v('pf-age').trim(),weight:v('pf-weight').trim(),vaccineInfo:v('pf-vacc').trim(),vaccineExpiry:v('pf-vexp'),vetName:v('pf-vet').trim(),vetPhone:v('pf-vphone').trim()};
   const me=fixMed(data,TODAY);
   if(me){$('#pf-err').innerHTML=`<div class="err">${me}</div>`;$('#pf-me').focus();return}
   if(species==='dog')data.size=v('pf-size');
+  const dup=similarPets(fam,name,species,id||'');
+  if(dup.length&&t.dataset.ok!=='1'){$('#pf-err').innerHTML=`<div class="err">${T.dup_pet}<div class="actions"><button class="btn sm" type="button" data-act="savepet" data-p="${id||''}" data-f="${fam}" data-sp="${species}" data-back="${back||''}" data-ok="1">${T.save_anyway}</button></div></div>`;return}
   if(!id){Store.addPet(fam,species,data);toast(T.pet_saved);openClient(fam);render();return}
   Store.updatePet(id,data);
   const tr=b=>why(CAGE[b.cage],bSizes(b),b.fam,b.start,b.end,[],b.id,bLone(b),b.mix||[],!!b.sizeOk);
@@ -1637,34 +1875,44 @@ function openClient(id,edit){
      <div class="card" style="margin-top:12px" data-enter='[data-act="saveclient"]'>
       <div class="field"><label for="cf-name">${T.fam_name}</label><input id="cf-name" maxlength="80" value="${esc(f?f.name:'')}" autocomplete="off" autocapitalize="words"></div>
       <div class="field"><label for="cf-phone">${T.phone}</label><input id="cf-phone" maxlength="40" type="tel" value="${esc(f?f.phone:'')}" placeholder="${T.phone_ph}" autocomplete="off"></div>
+      <div class="field"><label for="cf-en">${T.emerg_name}</label><input id="cf-en" maxlength="80" value="${esc(f?f.emergencyName||'':'')}" autocomplete="off" autocapitalize="words"></div>
+      <div class="field"><label for="cf-ep">${T.emerg_phone}</label><input id="cf-ep" maxlength="40" type="tel" value="${esc(f?f.emergencyPhone||'':'')}" autocomplete="off"></div>
       <div id="cf-err"></div>
       <div class="actions" style="margin-top:0"><button class="btn primary" type="button" data-act="saveclient" data-f="${f?f.id:''}">${T.save}</button>
        <button class="btn" type="button" data-act="${f?'client':'close'}" data-f="${f?f.id:''}">${T.cancel}</button></div></div>`,'c:'+(f?f.id:'new')+':e');
     $('#cf-name').focus();return;
   }
   const mine=pets.filter(p=>p.fam===f.id),back='c:'+f.id;
-  const stays=bookings.filter(b=>b.fam===f.id).sort((a,b)=>a.start<b.start?1:-1).slice(0,6);
+  const all=bookings.filter(b=>b.fam===f.id).sort((a,b)=>a.start<b.start?1:-1);
+  const upcoming=all.filter(b=>b.end>TODAY).sort((a,b)=>a.start<b.start?-1:1);
+  const past=all.filter(b=>b.end<=TODAY);
   const here=p=>bookings.some(b=>b.pets.includes(p.id)&&covers(b,TODAY));
   sheet(esc(f.name),head(esc(f.name),T.client)+`
-   <dl class="kv"><dt>${T.phone}</dt><dd class="telrow">${telHTML(f.phone)}</dd></dl>
+   <dl class="kv"><dt>${T.phone}</dt><dd class="telrow">${telHTML(f.phone)}</dd>
+    <dt>${T.emerg}</dt><dd>${f.emergencyName||f.emergencyPhone?`${esc(f.emergencyName||'—')}<div class="telrow">${telHTML(f.emergencyPhone)}</div>`:'—'}</dd>
+    <dt>${T.pay_hist}</dt><dd><span class="hint">${T.pay_none}</span></dd></dl>
    <div class="actions" style="margin-top:0"><button class="btn primary" type="button" data-act="stayfor" data-f="${f.id}">${T.stay_for}</button><button class="btn" type="button" data-act="client" data-f="${f.id}" data-mode="edit">${T.edit_client}</button></div>
    <h2 class="sech">${T.pets}</h2>
    <div class="list">${mine.map(p=>`<button class="item" data-act="pet" data-p="${p.id}" data-back="${back}"><span class="badges">${badges([p.size])}</span><span class="tx"><b>${esc(p.name)}</b><span>${petLine(p)}</span></span>${here(p)?`<span class="rt"><span class="chip ok">${T.st_in}</span></span>`:''}</button>`).join('')||`<div class="empty">${T.no_pets}</div>`}</div>
    <div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-act="newpet" data-f="${f.id}" data-sp="dog">${T.add_dog}</button><button class="btn sm" type="button" data-act="newpet" data-f="${f.id}" data-sp="cat">${T.add_cat}</button></div>
-   <h2 class="sech">${T.recent_stays}</h2><div class="list">${stays.map(stayItem).join('')||`<div class="empty">${T.no_stays}</div>`}</div>
+   <h2 class="sech">${T.upcoming}</h2><div class="list">${upcoming.map(stayItem).join('')||`<div class="empty">${T.no_stays}</div>`}</div>
+   <h2 class="sech">${T.past_stays}</h2><div class="list">${past.map(stayItem).join('')||`<div class="empty">${T.no_stays}</div>`}</div>
    <div class="actions" id="dx" style="margin-top:22px"><button class="btn danger" type="button" data-act="askdelfam" data-f="${f.id}">${T.del_client}</button></div>`,'c:'+f.id);
 }
 function saveClient(t){
   const name=$('#cf-name').value.trim(),phone=$('#cf-phone').value.trim();
+  const emergencyName=(($('#cf-en')||{}).value||'').trim(),emergencyPhone=(($('#cf-ep')||{}).value||'').trim();
   if(!name){$('#cf-err').innerHTML=`<div class="err">${T.e_fam}</div>`;$('#cf-name').focus();return}
   let id=t.dataset.f;
-  if(id)Store.updateFamily(id,{name,phone});else id=Store.addFamily(name,phone);
+  const dup=similarClients(name,phone,id||'');
+  if(dup.length&&t.dataset.ok!=='1'){$('#cf-err').innerHTML=`<div class="err">${T.dup_client}<br>${dup.map(f=>esc(f.name)).join(', ')}<div class="actions"><button class="btn sm" type="button" data-act="saveclient" data-f="${id||''}" data-ok="1">${T.save_anyway}</button></div></div>`;return}
+  if(id)Store.updateFamily(id,{name,phone,emergencyName,emergencyPhone});else id=Store.addFamily(name,phone,{emergencyName,emergencyPhone});
   toast(T.client_saved);openClient(id);render();
 }
 function stayFor(id){
   closeSheet();nb=freshNB();nb.client=id;
   nb.picked=pets.filter(p=>p.fam===id&&p.species===sp).map(p=>p.id);nb.nNew=nb.picked.length?0:1;
-  view='new';render();window.scrollTo(0,0);
+  nb.step=2;view='new';render();window.scrollTo(0,0);
 }
 
 /* ============================================================
@@ -1760,8 +2008,8 @@ document.addEventListener('scroll',e=>{
   if(!sc)return;
   calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop;
   if(drag.timer){clearTimeout(drag.timer);drag.timer=null;if(drag.bar){drag.bar.classList.remove('press');drag.bar=null}}
-  const pill=$('#monthPill');
-  if(pill)pill.textContent=monthPillLabel(calDayInView());
+  syncMonthPill();
+  pinBarNames();
 },{passive:true,capture:true});
 
 
@@ -1773,7 +2021,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-view],[data-act],[data-b],[data-lang]');if(!t)return;
   const D=t.dataset,a=D.act;
   if(D.lang){setLang(D.lang);return}
-  if(D.view&&!a){syncForms();const changed=D.view!==view;if(D.view==='today'&&changed)boardDay=TODAY;view=D.view;closeSheet();render();if(changed)fadeMain();window.scrollTo(0,0);return}
+  if(D.view&&!a){syncForms();const changed=D.view!==view;if(changed&&view==='new'&&D.view!=='new')nb=freshNB();if(D.view==='today'&&changed)boardDay=TODAY;view=D.view;closeSheet();render();if(changed)fadeMain();window.scrollTo(0,0);return}
   if(D.b&&!a){openStay(D.b);return}
   switch(a){
     case 'sp':setSp(D.sp);break;
@@ -1797,39 +2045,62 @@ document.addEventListener('click',e=>{
     case 'kclean':
       Api.ops({action:'clean',cage:D.k}).then(()=>Store.refresh()).then(()=>{toast(T.cleaned);closeSheet();render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break;
-    case 'care':
-      Api.ops({action:'check',id:uuid(),day:boardDay,item:D.k,on:D.on==='1'}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(T.db_err+': '+(e.message||e),true));
-      break;
+    case 'care':{
+      const pet=D.p||'',cage=D.c||'',on=D.on==='1';
+      if(on&&D.k==='meds'&&careRow(boardDay,'meds',pet,'')){toast(T.care_dose,true);break}
+      const task=careTasks(boardDay).find(x=>x.item===D.k&&(x.pet||'')===pet&&(x.cage||'')===cage);
+      Api.ops({action:'check',id:uuid(),day:boardDay,item:D.k,pet,cage,note:(task&&task.note)||'',on}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast((e.message||'').includes('already recorded')?T.care_dose:T.db_err+': '+(e.message||e),true));
+      break}
     case 'handover':{
       const text=(($('#ho-text')||{}).value||'').trim();
       if(!text){toast(T.obs_need,true);break}
-      Api.ops({action:'handover',id:uuid(),day:boardDay,text}).then(()=>Store.refresh()).then(()=>{toast(T.note_saved);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      Api.ops({action:'handover',id:uuid(),day:boardDay,text,pet:(($('#ho-pet')||{}).value||''),cage:(($('#ho-cage')||{}).value||''),priority:(($('#ho-pri')||{}).value||'normal'),actions:(($('#ho-act')||{}).value||'').trim()}).then(()=>Store.refresh()).then(()=>{toast(T.note_saved);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break}
+    case 'hoack':
+      Api.ops({action:'ack',id:D.id}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(e.message===T.ho_need_other||(e.message||'').includes('Another staff')?T.ho_need_other:T.db_err+': '+(e.message||e),true));
+      break;
     case 'big':document.body.classList.toggle('big');LS.set('ppt.big',document.body.classList.contains('big')?'1':'0');chrome();break;
-    case 'goto':{const el=document.getElementById(D.to);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}break}
+    case 'goto':{const el=document.getElementById(D.to);if(el){if(el.tagName==='DETAILS'){el.open=true;if(D.to==='sec-care')careOpen=true;if(D.to==='sec-hand')handOpen=true}el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}break}
     case 'kennel':openKennel(D.k);break;
     case 'monthpick':openMonthPick();break;
     case 'pickmonth':{
       closeSheet();
       let day=D.d;if(day<calStart)day=calStart;
-      calFocus=day;calScrollToDay(day);break}
+      calFocus=day;calScrollToDay(day);{const jump=$('#cal-date');if(jump)jump.value=day}break}
+    case 'caltoday':calFocus=TODAY;calScrollToDay(TODAY);{const jump=$('#cal-date');if(jump)jump.value=TODAY}break;
+    case 'calview':
+      if(['day','3','week','month'].includes(D.v)){calView=D.v;LS.set('ppt.calview',calView);calKeepFocus=true;render()}
+      break;
+    case 'planfilt':planFilt=D.f||'';render();break;
+    case 'zonefold':{
+      if(collapsedZones.has(D.z))collapsedZones.delete(D.z);else collapsedZones.add(D.z);
+      LS.set('ppt.zones',JSON.stringify([...collapsedZones]));render();break}
+    case 'bookcell':{
+      const c=CAGE[D.k];if(!c||c.off||oosCage(c.id)){toast(T.m_off,true);break}
+      if(staysOn(c.id,D.d).length)break;
+      nb=freshNB();nb.s=D.d;nb.e=add(D.d,3);if(nb.e>calEnd)nb.e=add(D.d,1);
+      nb.prefer=c.id;if(c.sp!==sp){sp=c.sp;LS.set('ppt.sp',sp)}
+      nb.step=1;view='new';closeSheet();render();window.scrollTo(0,0);break}
     case 'calday':{
       calFocus=D.d;
+      if(planFilt){render();break}
       $$('.pday').forEach(b=>b.classList.toggle('on',b.dataset.d===calFocus));
       break}
     /* new stay */
     case 'nbn':nb.nNew=Number(D.n);render();break;
     case 'nbsize':nb.news[Number(D.i)].size=D.z;$$(`[data-act="nbsize"][data-i="${D.i}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===D.z));nbResults();break;
     case 'nbpick':nb.picked=nb.picked.includes(D.p)?nb.picked.filter(x=>x!==D.p):nb.picked.concat(D.p);render();break;
-    case 'nbclient':nb.client=D.f;nb.q='';nb.picked=pets.filter(p=>p.fam===D.f&&p.species===sp).map(p=>p.id);nb.nNew=nb.picked.length?0:1;render();break;
+    case 'nbclient':nb.client=D.f;nb.q='';nb.picked=[];nb.nNew=0;render();break;
     case 'nbclear':nb.client=null;nb.picked=[];nb.nNew=1;render();break;
     case 'nbman':nb.manOpen=true;nbResults();{const s2=$('#nb-mc');if(s2)s2.focus()}break;
     case 'nbmanual':nbManual();break;
     case 'mixgo':askMix();break;
     case 'cfmno':closeCfm();break;
     case 'cfmyes':{const p=mixPending;closeCfm();mixPending=null;if(p)p.run();break}
-    case 'nbbook':nb.opt=nb.opts[Number(D.o)];if(nb.opt){nb.step=2;render();window.scrollTo(0,0)}break;
-    case 'nbback':syncDetails();nb.step=1;nb.opt=null;render();window.scrollTo(0,0);break;
+    case 'nbbook':nb.opt=nb.opts[Number(D.o)];if(nb.opt){nb.step=5;render();window.scrollTo(0,0)}break;
+    case 'nbnext':nbNext();break;
+    case 'nbdupok':nb.dupOk=true;nbNext();break;
+    case 'nbback':syncWiz();if(nb.step>1)nb.step--;if(nb.step<4)nb.opt=null;render();window.scrollTo(0,0);break;
     case 'nbsvc':{const on=D.v==='1',k=D.k;if(k[0]==='s')nb.svcSaved[D.s][k.slice(2)]=on;else nb.news[Number(k.slice(2))].svc[D.s]=on;
       [...t.parentElement.children].forEach(b=>b.setAttribute('aria-pressed',b===t));break}
     case 'nbsave':nbSave();break;
@@ -1907,7 +2178,7 @@ document.addEventListener('input',e=>{
   if(id==='tq'){todayQ=e.target.value;const box=$('#tq-hits');if(box)box.innerHTML=searchHits(todayQ)}
   if(id==='uq'){const box=$('#uq-hits');if(box)box.innerHTML=searchHits(e.target.value)}
   if(id==='nb-s'||id==='es-s')fixOut(id);
-  if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;nbResults()}
+  if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;if(nb.step===4)nbResults()}
   const m=id.match(/^nb-b(\d)$/);
   if(m){const d=nb.news[Number(m[1])];d.breed=breedKey(e.target.value);const x=breedFind(e.target.value);
     if(x&&x[2]!==d.size){d.size=x[2];$$(`[data-act="nbsize"][data-i="${m[1]}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===d.size));nbResults()}}
@@ -1922,7 +2193,11 @@ document.addEventListener('change',e=>{
   const id=e.target.id||'';
   if(id==='mv'||id==='nb-mc'){const x=document.getElementById(id==='mv'?'mvx':'nb-mx');if(x)x.innerHTML='';mixPending=null}
   if(id==='nb-s'||id==='es-s')fixOut(id);
-  if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;nbResults()}
+  if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;if(nb.step===4)nbResults()}
+  if(id==='cal-date'&&e.target.value){
+    let day=e.target.value;if(day<calStart)day=calStart;if(day>calEnd)day=calEnd;
+    calFocus=day;calScrollToDay(day);if(planFilt)render();
+  }
   if(e.target.matches&&e.target.matches('[data-time]')){
     const b=bookings.find(x=>x.id===e.target.dataset.b2);if(!b)return;
     if(e.target.dataset.time==='in')b.arriveTime=e.target.value;else b.collectTime=e.target.value;

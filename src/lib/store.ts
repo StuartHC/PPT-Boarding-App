@@ -55,8 +55,8 @@ function sameIds(a: string[], b: string[]): boolean {
 export async function loadAll(realm: string): Promise<Response> {
   try {
     const [families, pets, bookings, observations, kennelCare, careChecks, handover] = await Promise.all([
-      sql("select id, name, phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
-      sql("select id, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, photo, created_by, created_at, updated_by, updated_at from pets where realm = $1", [realm]),
+      sql("select id, name, phone, emergency_name, emergency_phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
+      sql("select id, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, photo, age, weight, vaccine_info, vaccine_expiry, vet_name, vet_phone, created_by, created_at, updated_by, updated_at from pets where realm = $1", [realm]),
       sql(
         "select id, family_id, pet_ids, cage, start_date, end_date, grooming_ids, vet_ids, mix_fams, mix_by, mix_at, size_ok, size_ok_by, size_ok_at, checked_in_at, checked_in_by, checked_out_at, checked_out_by, arrive_time, collect_time, created_by, created_at, updated_by, updated_at from bookings where realm = $1 and end_date >= ((timezone('Europe/Madrid', now()))::date - 400)",
         [realm],
@@ -66,14 +66,16 @@ export async function loadAll(realm: string): Promise<Response> {
         [realm],
       ),
       sql("select cage, dirty, dirty_at, dirty_by, cleaned_at, cleaned_by, out_of_service, oos_at, oos_by from kennel_care where realm = $1", [realm]),
-      sql("select id, day, item, done_at, done_by from care_checks where realm = $1 and day >= ((timezone('Europe/Madrid', now()))::date - 60) order by day desc, done_at", [realm]),
-      sql("select id, day, at, text, created_by from handover_notes where realm = $1 and day >= ((timezone('Europe/Madrid', now()))::date - 60) order by at desc", [realm]),
+      sql("select id, day, item, pet_key, cage, note, done_at, done_by from care_checks where realm = $1 and day >= ((timezone('Europe/Madrid', now()))::date - 60) order by day desc, done_at", [realm]),
+      sql("select id, day, at, text, created_by, pet_id, cage, priority, actions, ack_by, ack_at from handover_notes where realm = $1 and day >= ((timezone('Europe/Madrid', now()))::date - 60) order by at desc", [realm]),
     ]);
     return json({
       families: families.map((row) => ({
         id: str(row.id),
         name: str(row.name),
         phone: str(row.phone),
+        emergencyName: str(row.emergency_name),
+        emergencyPhone: str(row.emergency_phone),
         by: str(row.created_by),
         cAt: textTime(row.created_at),
         ub: str(row.updated_by),
@@ -94,6 +96,12 @@ export async function loadAll(realm: string): Promise<Response> {
         alerts: textList(row.alerts),
         alertsNote: str(row.alerts_note),
         photo: str(row.photo),
+        age: str(row.age),
+        weight: str(row.weight),
+        vaccineInfo: str(row.vaccine_info),
+        vaccineExpiry: textDay(row.vaccine_expiry),
+        vetName: str(row.vet_name),
+        vetPhone: str(row.vet_phone),
         by: str(row.created_by),
         cAt: textTime(row.created_at),
         ub: str(row.updated_by),
@@ -154,6 +162,9 @@ export async function loadAll(realm: string): Promise<Response> {
         id: str(row.id),
         day: textDay(row.day),
         item: str(row.item),
+        pet: str(row.pet_key),
+        cage: str(row.cage),
+        note: str(row.note),
         at: textTime(row.done_at),
         by: str(row.done_by),
       })),
@@ -163,6 +174,12 @@ export async function loadAll(realm: string): Promise<Response> {
         at: textTime(row.at),
         text: str(row.text),
         by: str(row.created_by),
+        pet: row.pet_id ? str(row.pet_id) : "",
+        cage: str(row.cage),
+        priority: str(row.priority) || "normal",
+        actions: str(row.actions),
+        ackBy: str(row.ack_by),
+        ackAt: textTime(row.ack_at),
       })),
     });
   } catch (error) {
@@ -170,7 +187,10 @@ export async function loadAll(realm: string): Promise<Response> {
   }
 }
 
-const CARE_ITEMS = new Set(["feed_am", "walk_am", "meds", "clean", "walk_pm", "feed_pm", "secure"]);
+const CARE_ITEMS = new Set(["feed_am", "walk_am", "meds", "clean", "walk_pm", "feed_pm", "secure", "water", "observe", "groom"]);
+const CARE_PET = new Set(["feed_am", "walk_am", "meds", "feed_pm", "observe", "groom"]);
+const CARE_CAGE = new Set(["clean", "water"]);
+const HANDOVER_PRI = new Set(["normal", "important", "urgent"]);
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function clock(value: unknown): string | null {
@@ -270,18 +290,40 @@ export async function setCareCheck(gate: Ok, body: Record<string, unknown>): Pro
   const id = uuid(body.id);
   const dayValue = day(body.day);
   const item = typeof body.item === "string" && CARE_ITEMS.has(body.item) ? body.item : null;
-  if (!dayValue || !item || typeof body.on !== "boolean") return json({ error: "Bad request" }, 400);
+  const petKey = body.pet == null || body.pet === "" ? "" : uuid(body.pet);
+  const cage = body.cage == null || body.cage === "" ? "" : typeof body.cage === "string" && CAGES.has(body.cage) ? body.cage : null;
+  const note = clip(body.note, 200);
+  if (!dayValue || !item || typeof body.on !== "boolean" || petKey == null || cage == null || note == null) {
+    return json({ error: "Bad request" }, 400);
+  }
+  if (CARE_PET.has(item) && !petKey) return json({ error: "Choose the animal" }, 400);
+  if (CARE_CAGE.has(item) && !cage) return json({ error: "Choose the kennel" }, 400);
+  if (item === "secure" && (petKey || cage)) return json({ error: "Bad request" }, 400);
   try {
+    if (petKey) {
+      const pets = await sql("select id from pets where id = $1 and realm = $2", [petKey, gate.realm]);
+      if (!pets.length) return json({ error: "That pet was not found" }, 404);
+    }
     if (body.on) {
+      if (item === "meds") {
+        const already = await sql(
+          "select id from care_checks where realm = $1 and day = $2 and item = 'meds' and pet_key = $3",
+          [gate.realm, dayValue, petKey],
+        );
+        if (already.length) return json({ error: "This dose is already recorded for today" }, 409);
+      }
       const rowId = id || crypto.randomUUID();
       await sql(
-        `insert into care_checks (id, realm, day, item, done_at, done_by)
-         values ($1, $2, $3, $4, now(), $5)
-         on conflict (realm, day, item) do update set done_at = care_checks.done_at, done_by = care_checks.done_by`,
-        [rowId, gate.realm, dayValue, item, gate.label],
+        `insert into care_checks (id, realm, day, item, pet_key, cage, note, done_at, done_by)
+         values ($1, $2, $3, $4, $5, $6, $7, now(), $8)
+         on conflict (realm, day, item, pet_key, cage) do nothing`,
+        [rowId, gate.realm, dayValue, item, petKey, cage, note, gate.label],
       );
     } else {
-      await sql("delete from care_checks where realm = $1 and day = $2 and item = $3", [gate.realm, dayValue, item]);
+      await sql(
+        "delete from care_checks where realm = $1 and day = $2 and item = $3 and pet_key = $4 and cage = $5",
+        [gate.realm, dayValue, item, petKey, cage],
+      );
     }
     return json({ ok: true });
   } catch (error) {
@@ -293,13 +335,47 @@ export async function addHandover(gate: Ok, body: Record<string, unknown>): Prom
   const id = uuid(body.id);
   const dayValue = day(body.day);
   const text = clip(body.text, 800);
-  if (!id || !dayValue || text == null || !text) return json({ error: "Write a note" }, 400);
+  const actions = clip(body.actions, 400);
+  const priority = typeof body.priority === "string" && HANDOVER_PRI.has(body.priority) ? body.priority : "normal";
+  const petId = body.pet == null || body.pet === "" ? null : uuid(body.pet);
+  const cage = body.cage == null || body.cage === "" ? "" : typeof body.cage === "string" && CAGES.has(body.cage) ? body.cage : null;
+  if (!id || !dayValue || text == null || !text || actions == null || petId === null && body.pet || cage == null) {
+    return json({ error: "Write a note" }, 400);
+  }
   try {
+    if (petId) {
+      const pets = await sql("select id from pets where id = $1 and realm = $2", [petId, gate.realm]);
+      if (!pets.length) return json({ error: "That pet was not found" }, 404);
+    }
     await sql(
-      "insert into handover_notes (id, realm, day, at, text, created_by) values ($1, $2, $3, now(), $4, $5)",
-      [id, gate.realm, dayValue, text, gate.label],
+      `insert into handover_notes (id, realm, day, at, text, created_by, pet_id, cage, priority, actions)
+       values ($1, $2, $3, now(), $4, $5, $6, $7, $8, $9)`,
+      [id, gate.realm, dayValue, text, gate.label, petId, cage, priority, actions],
     );
     return json({ id }, 201);
+  } catch (error) {
+    return dbError(error, "save");
+  }
+}
+
+export async function ackHandover(gate: Ok, body: Record<string, unknown>): Promise<Response> {
+  const id = uuid(body.id);
+  if (!id) return json({ error: "Bad request" }, 400);
+  try {
+    const rows = await sql<{ created_by: string; ack_by: string }>(
+      "select created_by, ack_by from handover_notes where id = $1 and realm = $2",
+      [id, gate.realm],
+    );
+    if (!rows.length) return json({ error: "That note was not found" }, 404);
+    if (rows[0].ack_by) return json({ id });
+    if (rows[0].created_by && rows[0].created_by === gate.label) {
+      return json({ error: "Another staff member needs to acknowledge this note" }, 400);
+    }
+    await sql(
+      "update handover_notes set ack_by = $1, ack_at = now() where id = $2 and realm = $3 and ack_by = ''",
+      [gate.label, id, gate.realm],
+    );
+    return json({ id });
   } catch (error) {
     return dbError(error, "save");
   }
@@ -328,15 +404,23 @@ async function familyInRealm(id: string, realm: string): Promise<boolean> {
   return rows.length === 1;
 }
 
+function familyExtras(body: Record<string, unknown>) {
+  const emergencyName = clip(body.emergencyName, 80);
+  const emergencyPhone = clip(body.emergencyPhone, 40);
+  if (emergencyName == null || emergencyPhone == null) return null;
+  return { emergencyName, emergencyPhone };
+}
+
 export async function createFamily(gate: Ok, body: Record<string, unknown>): Promise<Response> {
   const id = uuid(body.id);
   const name = clip(body.name, 80);
   const phone = clip(body.phone, 40);
-  if (!id || name == null || !name || phone == null) return json({ error: "Check the name and phone" }, 400);
+  const extra = familyExtras(body);
+  if (!id || name == null || !name || phone == null || !extra) return json({ error: "Check the name and phone" }, 400);
   try {
     const rows = await sql(
-      "insert into families (id, realm, name, phone, created_by) values ($1, $2, $3, $4, $5) returning id",
-      [id, gate.realm, name, phone, gate.label],
+      "insert into families (id, realm, name, phone, emergency_name, emergency_phone, created_by) values ($1, $2, $3, $4, $5, $6, $7) returning id",
+      [id, gate.realm, name, phone, extra.emergencyName, extra.emergencyPhone, gate.label],
     );
     return rows.length ? json({ id: rows[0].id }, 201) : json({ error: "Could not save" }, 500);
   } catch (error) {
@@ -348,11 +432,12 @@ export async function updateFamily(gate: Ok, body: Record<string, unknown>): Pro
   const id = uuid(body.id);
   const name = clip(body.name, 80);
   const phone = clip(body.phone, 40);
-  if (!id || name == null || !name || phone == null) return json({ error: "Check the name and phone" }, 400);
+  const extra = familyExtras(body);
+  if (!id || name == null || !name || phone == null || !extra) return json({ error: "Check the name and phone" }, 400);
   try {
     const rows = await sql(
-      "update families set name = $1, phone = $2, updated_by = $3, updated_at = now() where id = $4 and realm = $5 returning id",
-      [name, phone, gate.label, id, gate.realm],
+      "update families set name = $1, phone = $2, emergency_name = $3, emergency_phone = $4, updated_by = $5, updated_at = now() where id = $6 and realm = $7 returning id",
+      [name, phone, extra.emergencyName, extra.emergencyPhone, gate.label, id, gate.realm],
     );
     return rows.length ? json({ id }) : json({ error: "That client was not found" }, 404);
   } catch (error) {
@@ -387,6 +472,13 @@ function petFields(body: Record<string, unknown>, species: "dog" | "cat") {
   const size = species === "cat" ? "C" : body.size;
   if (species === "dog" && !["P", "M", "G", "XG"].includes(String(size))) return null;
   const cleanAlerts = species === "cat" ? petAlerts.filter((item) => item !== "nomix") : petAlerts;
+  const age = clip(body.age, 40);
+  const weight = clip(body.weight, 40);
+  const vaccineInfo = clip(body.vaccineInfo, 300);
+  const vaccineExpiry = optionalDay(body.vaccineExpiry);
+  const vetName = clip(body.vetName, 80);
+  const vetPhone = clip(body.vetPhone, 40);
+  if (age == null || weight == null || vaccineInfo == null || vaccineExpiry == null || vetName == null || vetPhone == null) return null;
   return {
     name,
     breed,
@@ -398,6 +490,12 @@ function petFields(body: Record<string, unknown>, species: "dog" | "cat") {
     medStart: medStart || null,
     medEnd: medEnd || null,
     alerts: cleanAlerts,
+    age,
+    weight,
+    vaccineInfo,
+    vaccineExpiry: vaccineExpiry || null,
+    vetName,
+    vetPhone,
   };
 }
 
@@ -411,9 +509,9 @@ export async function createPet(gate: Ok, body: Record<string, unknown>): Promis
   try {
     if (!(await familyInRealm(familyId, gate.realm))) return json({ error: "That client was not found" }, 404);
     const rows = await sql(
-      `insert into pets (id, realm, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, created_by)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::text[],$14,$15) returning id`,
-      [id, gate.realm, familyId, species, fields.name, fields.breed, fields.size, fields.food, fields.meds, fields.notes, fields.medStart, fields.medEnd, fields.alerts, fields.alertsNote, gate.label],
+      `insert into pets (id, realm, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, age, weight, vaccine_info, vaccine_expiry, vet_name, vet_phone, created_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::text[],$14,$15,$16,$17,$18,$19,$20,$21) returning id`,
+      [id, gate.realm, familyId, species, fields.name, fields.breed, fields.size, fields.food, fields.meds, fields.notes, fields.medStart, fields.medEnd, fields.alerts, fields.alertsNote, fields.age, fields.weight, fields.vaccineInfo, fields.vaccineExpiry, fields.vetName, fields.vetPhone, gate.label],
     );
     return rows.length ? json({ id }, 201) : json({ error: "Could not save" }, 500);
   } catch (error) {
@@ -431,14 +529,55 @@ export async function updatePet(gate: Ok, body: Record<string, unknown>): Promis
     const fields = petFields(body, species);
     if (!fields) return json({ error: "Check the pet" }, 400);
     const rows = await sql(
-      `update pets set name=$1, breed=$2, size=$3, food=$4, meds=$5, notes=$6, meds_start=$7, meds_end=$8, alerts=$9::text[], alerts_note=$10, updated_by=$11, updated_at=now()
-       where id=$12 and realm=$13 returning id`,
-      [fields.name, fields.breed, fields.size, fields.food, fields.meds, fields.notes, fields.medStart, fields.medEnd, fields.alerts, fields.alertsNote, gate.label, id, gate.realm],
+      `update pets set name=$1, breed=$2, size=$3, food=$4, meds=$5, notes=$6, meds_start=$7, meds_end=$8, alerts=$9::text[], alerts_note=$10,
+        age=$11, weight=$12, vaccine_info=$13, vaccine_expiry=$14, vet_name=$15, vet_phone=$16, updated_by=$17, updated_at=now()
+       where id=$18 and realm=$19 returning id`,
+      [fields.name, fields.breed, fields.size, fields.food, fields.meds, fields.notes, fields.medStart, fields.medEnd, fields.alerts, fields.alertsNote, fields.age, fields.weight, fields.vaccineInfo, fields.vaccineExpiry, fields.vetName, fields.vetPhone, gate.label, id, gate.realm],
     );
     return rows.length ? json({ id }) : json({ error: "That pet was not found" }, 404);
   } catch (error) {
     return dbError(error, "save");
   }
+}
+
+async function stayBlocked(
+  realm: string,
+  cage: string,
+  start: string,
+  end: string,
+  familyId: string,
+  petIds: string[],
+  mix: string[],
+  exclude: string | null,
+): Promise<string | null> {
+  const down = await sql<{ out_of_service: boolean }>(
+    "select out_of_service from kennel_care where realm = $1 and cage = $2",
+    [realm, cage],
+  );
+  if (down[0]?.out_of_service) return "That kennel is out of service";
+  const busy = await sql<{ id: string; family_id: string; mix_fams: string[] | null }>(
+    `select id, family_id, mix_fams from bookings
+     where realm = $1 and cage = $2 and start_date < $3::date and end_date > $4::date
+       and ($5::uuid is null or id <> $5::uuid)`,
+    [realm, cage, end, start, exclude],
+  );
+  for (const row of busy) {
+    if (row.family_id === familyId) continue;
+    const theirs = textList(row.mix_fams);
+    if (mix.includes(row.family_id) || theirs.includes(familyId)) continue;
+    return "That kennel is already booked those nights";
+  }
+  if (petIds.length) {
+    const clash = await sql(
+      `select id from bookings
+       where realm = $1 and pet_ids && $2::uuid[] and start_date < $3::date and end_date > $4::date
+         and ($5::uuid is null or id <> $5::uuid)
+       limit 1`,
+      [realm, petIds, end, start, exclude],
+    );
+    if (clash.length) return "One of these pets already has a stay on those dates";
+  }
+  return null;
 }
 
 async function petsOfFamily(ids: string[], familyId: string, realm: string): Promise<{ id: string; species: string }[]> {
@@ -479,6 +618,8 @@ export async function createBooking(gate: Ok, body: Record<string, unknown>): Pr
     if (pets.some((pet) => (pet.species === "cat") !== cats)) return json({ error: "That kennel does not take these animals" }, 400);
     if (!subset(groom, petIds) || !subset(vet, petIds)) return json({ error: "Check the extras" }, 400);
     const others = mix.filter((item) => item !== familyId);
+    const blocked = await stayBlocked(gate.realm, cage, start, end, familyId, petIds, others, null);
+    if (blocked) return json({ error: blocked }, 409);
     if (others.length) {
       const found = await sql("select id from families where realm = $1 and id = any($2::uuid[])", [gate.realm, others]);
       if (found.length !== others.length) return json({ error: "Check who shares the kennel" }, 400);
@@ -543,6 +684,8 @@ export async function updateBooking(gate: Ok, body: Record<string, unknown>): Pr
       const found = await sql("select id from families where realm = $1 and id = any($2::uuid[])", [gate.realm, others]);
       if (found.length !== others.length) return json({ error: "Check who shares the kennel" }, 400);
     }
+    const blocked = await stayBlocked(gate.realm, cage, start, end, row.family_id, petIds, others, id);
+    if (blocked) return json({ error: blocked }, 409);
     const previousMix = textList(row.mix_fams);
     const mixSame = sameIds(previousMix, others);
     const sizeOk = body.sizeOk && !cats && !cage.startsWith("R1-");

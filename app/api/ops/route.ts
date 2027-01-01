@@ -1,5 +1,5 @@
 import { gate, json } from "@/src/lib/guard";
-import { addHandover, markKennelClean, setCareCheck, setKennelService, setPetPhoto, setStayPresence, setStayTimes } from "@/src/lib/store";
+import { ackHandover, addHandover, markKennelClean, setCareCheck, setKennelService, setPetPhoto, setStayPresence, setStayTimes } from "@/src/lib/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +28,7 @@ export async function POST(request: Request) {
   if (action === "service") return setKennelService(opened, body);
   if (action === "check") return setCareCheck(opened, body);
   if (action === "handover") return addHandover(opened, body);
+  if (action === "ack") return ackHandover(opened, body);
   if (action === "photo") return setPetPhoto(opened, body);
   return json({ error: "Bad request" }, 400);
 }
