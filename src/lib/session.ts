@@ -4,7 +4,7 @@ import { sql } from "./db";
 const COOKIE = "ppt_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
 
-export type Session = { staff: string; exp: number; epoch: string };
+export type Session = { staff: string; exp: number; epoch: string; pinOk: boolean };
 
 function b64(value: string): string {
   return Buffer.from(value).toString("base64url");
@@ -49,10 +49,10 @@ function sign(body: string, key: string): string {
   return createHmac("sha256", key).update(body).digest("base64url");
 }
 
-export async function makeCookie(staff: string, request: Request): Promise<string> {
+export async function makeCookie(staff: string, request: Request, pinOk = false): Promise<string> {
   const epoch = (await secret("session_epoch")) || "1";
   const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
-  const body = `${exp}|${epoch}|${staff || "-"}`;
+  const body = `${exp}|${epoch}|${staff || "-"}|${pinOk ? "1" : "0"}`;
   const token = `${b64(body)}.${sign(body, await sessionKey())}`;
   const secure = new URL(request.url).protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
   return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MAX_AGE}${secure ? "; Secure" : ""}`;
@@ -84,12 +84,12 @@ export async function readSession(request: Request): Promise<Session | null> {
   const a = Buffer.from(sig);
   const b = Buffer.from(expect);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-  const [expText, epoch, staff] = body.split("|");
+  const [expText, epoch, staff, pin] = body.split("|");
   const exp = Number(expText);
   if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return null;
   const current = (await secret("session_epoch")) || "1";
   if (epoch !== current) return null;
-  return { staff: staff === "-" ? "" : staff, exp, epoch };
+  return { staff: staff === "-" ? "" : staff, exp, epoch, pinOk: pin === "1" };
 }
 
 export function clientIp(request: Request): string {

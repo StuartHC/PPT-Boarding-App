@@ -115,6 +115,7 @@ en:{
   add_dog:'+ Add a dog', add_cat:'+ Add a cat', new_pet:{dog:'New dog',cat:'New cat'}, stay_for:'New stay for this client', recent_stays:'Recent stays', no_stays:'No stays yet.',
   st_local:'Saved on this device only.', st_shared:'Shared database', logout:'Sign out',
   login_title:'Staff password', login_sub:'Enter the staff password to open the boarding board.', email:'Email', password:'Password', login_btn:'Continue', login_bad:'That password is not correct.',
+  pin_title:'Enter your PIN', pin_set:'Choose a PIN', pin_set_sub:'Admin and manager profiles need a PIN of 4 to 6 digits.', pin_label:'PIN', pin_again:'Repeat PIN', pin_save:'Save PIN', pin_bad:'That PIN is not correct.', pin_need:'Use 4 to 6 digits, and make both PINs the same.', pin_unset:'An admin must set a PIN for this profile first.', pin_staff:'Set PIN', pin_current:'Current PIN',
   pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved', role_admin:'Admin', role_manager:'Manager', role_staff:'Kennel staff', role_save:'Save role', stay_locked:'This completed stay is read-only.', correct_reason:'Reason for this correction', audit:'Change history',
   search_all:'Search', search_ph:'Client, pet, booking or kennel', search_clients:'Clients', search_pets:'Pets', search_bookings:'Bookings', search_kennels:'Kennels', more_info:'More',
   card_site:'On site now', card_night:'Staying tonight', card_free:'Available', card_care:'Care tasks left',
@@ -252,6 +253,7 @@ es:{
   add_dog:'+ Añadir perro', add_cat:'+ Añadir gato', new_pet:{dog:'Perro nuevo',cat:'Gato nuevo'}, stay_for:'Nueva estancia para este cliente', recent_stays:'Últimas estancias', no_stays:'Aún no tiene estancias.',
   st_local:'Guardado solo en este aparato.', st_shared:'Base de datos compartida', logout:'Cerrar sesión',
   login_title:'Contraseña del personal', login_sub:'Escribe la contraseña del personal para abrir el panel.', email:'Correo', password:'Contraseña', login_btn:'Continuar', login_bad:'Esa contraseña no es correcta.',
+  pin_title:'Escribe tu PIN', pin_set:'Elige un PIN', pin_set_sub:'Los perfiles de admin y encargado necesitan un PIN de 4 a 6 cifras.', pin_label:'PIN', pin_again:'Repite el PIN', pin_save:'Guardar PIN', pin_bad:'Ese PIN no es correcto.', pin_need:'Usa 4 a 6 cifras, y que los dos PIN coincidan.', pin_unset:'Un admin tiene que poner primero un PIN a este perfil.', pin_staff:'Poner PIN', pin_current:'PIN actual',
   pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado', role_admin:'Admin', role_manager:'Encargado', role_staff:'Personal de jaulas', role_save:'Guardar puesto', stay_locked:'Esta estancia terminada solo se puede leer.', correct_reason:'Motivo de esta corrección', audit:'Historial de cambios',
   search_all:'Buscar', search_ph:'Cliente, mascota, reserva o jaula', search_clients:'Clientes', search_pets:'Mascotas', search_bookings:'Reservas', search_kennels:'Jaulas', more_info:'Más',
   card_site:'En el hotel ahora', card_night:'Se quedan esta noche', card_free:'Libres', card_care:'Tareas pendientes',
@@ -892,12 +894,25 @@ function passwordView(note){
     <div class="actions"><button class="btn blue" type="button" data-act="dologin">${T.login_btn}</button></div></div>`;
 }
 function staffPickView(list){
-  return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.pick_who}</h1><div class="list">${(list||[]).map(s=>`<button type="button" class="item" data-act="pickstaff" data-email="${esc(s.email)}"><span class="tx"><b>${esc(s.name)}</b></span></button>`).join('')}</div></div>`;
+  return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.pick_who}</h1><div class="list">${(list||[]).map(s=>`<button type="button" class="item" data-act="pickstaff" data-email="${esc(s.email)}" data-pin="${s.needsPin?'1':'0'}" data-pinset="${s.pinSet?'1':'0'}"><span class="tx"><b>${esc(s.name)}</b></span></button>`).join('')}</div></div>`;
+}
+function pinAskView(email){
+  return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.pin_title}</h1>
+    <div class="field"><label for="staff-pin">${T.pin_label}</label><input id="staff-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <div id="pin-err"></div>
+    <div class="actions"><button class="btn" type="button" data-act="pinback">${T.wiz_back}</button><button class="btn blue" type="button" data-act="pinpick" data-email="${esc(email)}">${T.login_btn}</button></div></div>`;
+}
+function pinSetupView(){
+  return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.pin_set}</h1><p class="sub">${T.pin_set_sub}</p>
+    <div class="field"><label for="pin-new">${T.pin_label}</label><input id="pin-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <div class="field"><label for="pin-again">${T.pin_again}</label><input id="pin-again" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <div id="pin-err"></div>
+    <div class="actions"><button class="btn blue" type="button" data-act="pinsetup">${T.pin_save}</button></div></div>`;
 }
 async function openStaffAdmin(){
   const me=await Api.me();
   sheet(T.staff_admin,head(T.staff_admin,'')+`
-    <div class="list">${(me.staff||[]).map(s=>`<div class="item"><span class="tx"><b>${esc(s.name)}</b><span>${esc(s.email)} · ${T['role_'+(s.role||'staff')]||s.role}</span></span>${s.email==='stuart@premierpettravel.com'?'':`<select data-role="${esc(s.email)}"><option value="staff"${s.role==='staff'?' selected':''}>${T.role_staff}</option><option value="manager"${s.role==='manager'?' selected':''}>${T.role_manager}</option><option value="admin"${s.role==='admin'?' selected':''}>${T.role_admin}</option></select><button type="button" class="btn sm" data-act="staffrole" data-email="${esc(s.email)}">${T.role_save}</button><button type="button" class="btn sm danger" data-act="staffdel" data-email="${esc(s.email)}">${T.staff_remove}</button>`}</div>`).join('')}</div>
+    <div class="list">${(me.staff||[]).map(s=>`<div class="item"><span class="tx"><b>${esc(s.name)}</b><span>${esc(s.email)} · ${T['role_'+(s.role||'staff')]||s.role}</span></span>${s.needsPin?`<input data-pin-for="${esc(s.email)}" type="password" inputmode="numeric" maxlength="6" placeholder="${T.pin_label}" aria-label="${T.pin_label}"><button type="button" class="btn sm" data-act="staffpin" data-email="${esc(s.email)}">${T.pin_staff}</button>`:''}${s.email==='stuart@premierpettravel.com'?'':`<select data-role="${esc(s.email)}"><option value="staff"${s.role==='staff'?' selected':''}>${T.role_staff}</option><option value="manager"${s.role==='manager'?' selected':''}>${T.role_manager}</option><option value="admin"${s.role==='admin'?' selected':''}>${T.role_admin}</option></select><button type="button" class="btn sm" data-act="staffrole" data-email="${esc(s.email)}">${T.role_save}</button><button type="button" class="btn sm danger" data-act="staffdel" data-email="${esc(s.email)}">${T.staff_remove}</button>`}</div>`).join('')}</div>
     <div class="field"><label>${T.name}</label><input id="st-name" maxlength="80"></div>
     <div class="field"><label>${T.email}</label><input id="st-email" maxlength="80"></div>
     <div class="field"><label>${T.role_staff}</label><select id="st-role"><option value="staff">${T.role_staff}</option><option value="manager">${T.role_manager}</option><option value="admin">${T.role_admin}</option></select></div>
@@ -2177,14 +2192,15 @@ document.addEventListener('touchend',e=>{
   if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.25)return;
   setBoardDay(add(boardDay,dx<0?1:-1));
 },{passive:true});
+let calScrollIdle=null;
 document.addEventListener('scroll',e=>{
   scrollingUntil=Date.now()+700;
   const sc=e.target&&e.target.id==='calScroll'?e.target:null;
   if(!sc)return;
   calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop;
   if(drag.timer){clearTimeout(drag.timer);drag.timer=null;if(drag.bar){drag.bar.classList.remove('press');drag.bar=null}}
-  syncMonthPill();
-  pinBarNames();
+  clearTimeout(calScrollIdle);
+  calScrollIdle=setTimeout(()=>{syncMonthPill();pinBarNames()},140);
 },{passive:true,capture:true});
 
 
@@ -2336,8 +2352,25 @@ document.addEventListener('click',e=>{
       Api.login(password).then(()=>boot()).catch(()=>{main.innerHTML=passwordView(T.login_bad)});
       break}
     case 'pickstaff':
+      if(D.pin==='1'&&D.pinset!=='1'){toast(T.pin_unset,true);break}
+      if(D.pin==='1'){main.innerHTML=pinAskView(D.email);break}
       Api.staff({action:'pick',email:D.email}).then(()=>boot()).catch(e=>toast(e.message||T.db_err,true));
       break;
+    case 'pinback':boot();break;
+    case 'pinpick':
+      Api.staff({action:'pick',email:D.email,pin:($('#staff-pin')||{}).value||''}).then(()=>boot()).catch(()=>{const box=$('#pin-err');if(box)box.innerHTML=`<div class="err">${T.pin_bad}</div>`});
+      break;
+    case 'pinsetup':{
+      const pin=($('#pin-new')||{}).value||'', again=($('#pin-again')||{}).value||'';
+      if(!/^\d{4,6}$/.test(pin)||pin!==again){const box=$('#pin-err');if(box)box.innerHTML=`<div class="err">${T.pin_need}</div>`;break}
+      Api.staff({action:'setpin',pin}).then(()=>boot()).catch(e=>toast(e.message||T.db_err,true));
+      break}
+    case 'staffpin':{
+      const input=document.querySelector(`input[data-pin-for="${D.email}"]`);
+      const pin=input?input.value:'';
+      if(!/^\d{4,6}$/.test(pin)){toast(T.pin_need,true);break}
+      Api.staff({action:'setpin',email:D.email,pin}).then(()=>{toast(T.staff_saved);openStaffAdmin()}).catch(e=>toast(e.message||T.db_err,true));
+      break}
     case 'changeuser':
       Api.staff({action:'clear'}).then(()=>boot()).catch(()=>boot());
       break;
@@ -2474,6 +2507,11 @@ async function boot(){
   if(!me.email){
     authing=true;Store.user='';Store.admin=false;chrome();
     main.innerHTML=staffPickView(me.staff);
+    booted=true;return;
+  }
+  if(me.pinSetup){
+    authing=true;Store.user=me.label||'';Store.admin=false;chrome();
+    main.innerHTML=pinSetupView();
     booted=true;return;
   }
   authing=false;

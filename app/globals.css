@@ -371,7 +371,7 @@ button.pzone{font:inherit;width:100%;border:0;padding:0;cursor:pointer;text-alig
 .opt.alt .cg{font-size:15px}
 .plan-head h1{margin:0;flex:1 1 auto}
 button.monthpill,.monthpill{font:inherit;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;border:0;border-radius:999px;padding:6px 12px;white-space:nowrap;min-height:36px;cursor:pointer}
-.plan-scroll{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0;padding:0;touch-action:pan-x pan-y;scroll-snap-type:none;background:var(--bg)}
+.plan-scroll{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;margin:0;padding:0;touch-action:pan-x pan-y;scroll-snap-type:none;background:var(--bg)}
 .planner{--lab:86px;--cell:96px;--gap:4px;display:flex;flex-direction:column;gap:6px;width:max-content;min-width:100%;touch-action:pan-x pan-y}
 .prow,.prow.dates{display:grid;grid-template-columns:var(--lab) repeat(var(--days),var(--cell));gap:var(--gap);align-items:stretch}
 .phead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding-bottom:4px;touch-action:pan-x pan-y;box-shadow:0 6px 0 var(--bg)}
