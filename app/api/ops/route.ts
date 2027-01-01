@@ -1,5 +1,6 @@
 import { gate, json } from "@/src/lib/guard";
 import { ackHandover, addHandover, markKennelClean, setCareCheck, setKennelService, setPetPhoto, setStayPresence, setStayTimes } from "@/src/lib/store";
+import { addIncident, addWaiting, markNoticeRead, pushPublicKey, savePushSub, setNotifyPref, setStayMoney, setWaitingStatus } from "@/src/lib/office";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,5 +31,13 @@ export async function POST(request: Request) {
   if (action === "handover") return addHandover(opened, body);
   if (action === "ack") return ackHandover(opened, body);
   if (action === "photo") return setPetPhoto(opened, body);
+  if (action === "money") return setStayMoney(opened, body);
+  if (action === "wait") return addWaiting(opened, body);
+  if (action === "waitstatus") return setWaitingStatus(opened, body);
+  if (action === "incident") return addIncident(opened, body);
+  if (action === "notifypref") return setNotifyPref(opened, body);
+  if (action === "noticeread") return markNoticeRead(opened, body);
+  if (action === "pushkey") return pushPublicKey();
+  if (action === "pushsub") return savePushSub(opened, body);
   return json({ error: "Bad request" }, 400);
 }

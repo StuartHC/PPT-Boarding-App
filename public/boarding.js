@@ -33,6 +33,13 @@ en:{
   care:{feed_am:'Morning feeding',walk_am:'Exercise and toilet',meds:'Medication',clean:'Kennel cleaning',walk_pm:'Afternoon exercise',feed_pm:'Evening feeding',secure:'Final security check',water:'Fresh water',observe:'Health and behaviour',groom:'Grooming'},
   care_late:'Overdue', care_dose:'Dose already recorded', care_animals:'Animals', care_kennels:'Kennels',
   handover:'Handover notes', handover_ph:'Note for the next shift', handover_add:'Add note', handover_none:'No handover notes for this day.',
+  notices:'Notifications', notices_none:'No operational alerts.', notice_on:'New booking alerts', notice_push:'Turn on phone alerts', notice_ios:'On iPhone, add this app to the Home Screen before turning on alerts.',
+  n_book:'New booking', n_in:'Arriving', n_out:'Leaving', n_care:'Overdue care', n_med:'Medication due', n_vax:'Vaccination due', n_clean:'Kennel needs cleaning', n_clash:'Booking conflict', n_pay:'Balance outstanding', n_hand:'Important handover',
+  office:'Office', wait_list:'Waiting list', wait_add:'Add to waiting list', wait_none:'Nobody is waiting.', incidents:'Incidents', incident_add:'Record incident', appts:'Grooming and vet', report:'Daily report', print_report:'Print report',
+  occ_rep:'Occupancy and revenue', revenue:'Revenue entered', nights_booked:'Nights booked',
+  price:'Price', deposit:'Deposit', balance:'Balance', save_money:'Save amounts', cancel_reason:'Cancellation reason', cancelled_stays:'Cancelled stays',
+  msg_confirm:'Booking confirmation', msg_photo:'Photo update', msg_copy:'Copy', msg_mail:'Email', msg_none:'Nothing is sent automatically. Copy the message or open WhatsApp or email yourself.',
+  mark_read:'Mark read',
   ho_animal:'Animal', ho_kennel:'Kennel', ho_any:'Any', ho_pri:'Priority', ho_normal:'Normal', ho_important:'Important', ho_urgent:'Urgent',
   ho_actions:'Outstanding actions', ho_ack:'Acknowledge', ho_acked:'Acknowledged', ho_need_other:'Another staff member needs to acknowledge this note.',
   photo:'Photo', photo_add:'Add photo', photo_change:'Change photo', care_notes:'Care instructions',
@@ -69,7 +76,7 @@ en:{
   n_large:'Lucy prefers not to use the large kennels.', n_over:(c,k)=>`${c} normally takes ${k}.`, n_cages:n=>`${n} kennel${n===1?'':'s'}`, book_this:'Book this',
   step_of:(a,b)=>`Step ${a} of ${b}`, finish:'Finish the booking', sum_dates:'Dates', sum_kennel:'Kennel', client:'Client',
   fam_name:'Family name', phone:'Phone', phone_ph:'Optional', no_phone:'No phone saved', call:'Call', whatsapp:'WhatsApp',
-  emerg:'Emergency contact', emerg_name:'Emergency name', emerg_phone:'Emergency phone', pay_hist:'Payment history', pay_none:'Payments are not recorded in this app.',
+  emerg:'Emergency contact', emerg_name:'Emergency name', emerg_phone:'Emergency phone', pay_hist:'Payment history', pay_none:'No amounts entered for these stays yet.',
   upcoming:'Upcoming stays', past_stays:'Previous stays', age:'Age', weight:'Weight', vaccines:'Vaccinations', vacc_exp:'Vaccination expiry', vet_name:'Vet', vet_phone:'Vet phone',
   vacc_due:'Vaccination expired or due',
   name:'Name', breed:'Breed', size:'Size', size_hint:'Set automatically for common breeds. Choose it yourself for any other breed, or if the dog is bigger or smaller than usual.', breed_ph:'Type the breed',
@@ -163,6 +170,13 @@ es:{
   care:{feed_am:'Comida de mañana',walk_am:'Paseo y pipí',meds:'Medicación',clean:'Limpieza de jaulas',walk_pm:'Paseo de tarde',feed_pm:'Comida de noche',secure:'Cierre y seguridad',water:'Agua fresca',observe:'Salud y comportamiento',groom:'Peluquería'},
   care_late:'Atrasado', care_dose:'Esta dosis ya está apuntada', care_animals:'Animales', care_kennels:'Jaulas',
   handover:'Notas de relevo', handover_ph:'Nota para el siguiente turno', handover_add:'Añadir nota', handover_none:'No hay notas de relevo para este día.',
+  notices:'Avisos', notices_none:'No hay avisos operativos.', notice_on:'Avisos de reservas nuevas', notice_push:'Activar avisos en el teléfono', notice_ios:'En iPhone, añade esta app a la pantalla de inicio antes de activar los avisos.',
+  n_book:'Reserva nueva', n_in:'Llega', n_out:'Sale', n_care:'Cuidado atrasado', n_med:'Medicación pendiente', n_vax:'Vacuna pendiente', n_clean:'Jaula por limpiar', n_clash:'Conflicto de reserva', n_pay:'Saldo pendiente', n_hand:'Relevo importante',
+  office:'Oficina', wait_list:'Lista de espera', wait_add:'Añadir a la lista', wait_none:'No hay nadie en espera.', incidents:'Incidencias', incident_add:'Anotar incidencia', appts:'Peluquería y veterinario', report:'Informe del día', print_report:'Imprimir informe',
+  occ_rep:'Ocupación e ingresos', revenue:'Ingresos apuntados', nights_booked:'Noches reservadas',
+  price:'Precio', deposit:'Señal', balance:'Saldo', save_money:'Guardar importes', cancel_reason:'Motivo de la cancelación', cancelled_stays:'Estancias canceladas',
+  msg_confirm:'Confirmación de reserva', msg_photo:'Actualización con foto', msg_copy:'Copiar', msg_mail:'Correo', msg_none:'No se envía nada solo. Copia el mensaje o abre WhatsApp o el correo tú.',
+  mark_read:'Marcar leído',
   ho_animal:'Animal', ho_kennel:'Jaula', ho_any:'Cualquiera', ho_pri:'Prioridad', ho_normal:'Normal', ho_important:'Importante', ho_urgent:'Urgente',
   ho_actions:'Pendiente', ho_ack:'Confirmar lectura', ho_acked:'Leído', ho_need_other:'Otra persona del equipo tiene que confirmar esta nota.',
   photo:'Foto', photo_add:'Añadir foto', photo_change:'Cambiar foto', care_notes:'Instrucciones de cuidado',
@@ -199,7 +213,7 @@ es:{
   n_large:'Lucy prefiere no usar las jaulas grandes.', n_over:(c,k)=>`En ${c} normalmente caben ${k}.`, n_cages:n=>`${n} jaula${n===1?'':'s'}`, book_this:'Reservar esta',
   step_of:(a,b)=>`Paso ${a} de ${b}`, finish:'Terminar la reserva', sum_dates:'Fechas', sum_kennel:'Jaula', client:'Cliente',
   fam_name:'Apellido / familia', phone:'Teléfono', phone_ph:'Opcional', no_phone:'Sin teléfono guardado', call:'Llamar', whatsapp:'WhatsApp',
-  emerg:'Contacto de emergencia', emerg_name:'Nombre de emergencia', emerg_phone:'Teléfono de emergencia', pay_hist:'Historial de pagos', pay_none:'Esta app no guarda los pagos.',
+  emerg:'Contacto de emergencia', emerg_name:'Nombre de emergencia', emerg_phone:'Teléfono de emergencia', pay_hist:'Historial de pagos', pay_none:'Aún no hay importes apuntados en estas estancias.',
   upcoming:'Próximas estancias', past_stays:'Estancias anteriores', age:'Edad', weight:'Peso', vaccines:'Vacunas', vacc_exp:'Caducidad de vacunas', vet_name:'Veterinario', vet_phone:'Teléfono del veterinario',
   vacc_due:'Vacuna caducada o pendiente',
   name:'Nombre', breed:'Raza', size:'Tamaño', size_hint:'Se pone solo con las razas comunes. Elígelo tú con cualquier otra raza, o si el perro es más grande o más pequeño de lo normal.', breed_ph:'Escribe la raza',
@@ -347,6 +361,7 @@ const uuid=()=>(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUI
 
 let families=[],pets=[],bookings=[],observations=[];
 let kennelCare=[],careChecks=[],handover=[];
+let cancelled=[],waiting=[],incidents=[],notifyBookings=true,noticeReads=new Set();
 let todayQ='',todayFocus='';
 const famById=id=>families.find(f=>f.id===id);
 const petById=id=>pets.find(d=>d.id===id);
@@ -393,9 +408,12 @@ const Store={
     families=(d.families||[]).map(f=>Object.assign({phone:'',emergencyName:'',emergencyPhone:''},f));
     pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:'',photo:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
     const known=new Set(pets.map(p=>p.id));
-    bookings=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',inAt:b.inAt||'',inBy:b.inBy||'',outAt:b.outAt||'',outBy:b.outBy||'',arriveTime:b.arriveTime||'',collectTime:b.collectTime||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
+    const allBooks=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',inAt:b.inAt||'',inBy:b.inBy||'',outAt:b.outAt||'',outBy:b.outBy||'',arriveTime:b.arriveTime||'',collectTime:b.collectTime||'',price:+b.price||0,deposit:+b.deposit||0,balance:+b.balance||0,cancelledAt:b.cancelledAt||'',cancelledBy:b.cancelledBy||'',cancelReason:b.cancelReason||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
+    cancelled=allBooks.filter(b=>b.cancelledAt);
+    bookings=allBooks.filter(b=>!b.cancelledAt);
     observations=(d.observations||[]).filter(o=>known.has(o.dog)).map(o=>Object.assign({kind:'note',issue:null,status:''},o));
     kennelCare=d.kennelCare||[];careChecks=d.careChecks||[];handover=d.handover||[];
+    waiting=d.waiting||[];incidents=d.incidents||[];notifyBookings=d.notifyBookings!==false;noticeReads=new Set(d.noticeReads||[]);
   },
   async load(){
     const d=await DB.load();
@@ -421,7 +439,7 @@ const Store={
   moveBooking(id,cage,mix,fresh,sz){const b=this._touch(bookings.find(x=>x.id===id));b.cage=cage;this._mix(b,mix,fresh);this._size(b,sz,true);this._run(()=>DB.updateBooking(b))},
   setDates(id,s,e,mix,fresh,sz){const b=this._touch(bookings.find(x=>x.id===id));b.start=s;b.end=e;this._mix(b,mix,fresh);this._size(b,b.sizeOk||sz,!!sz);this._run(()=>DB.updateBooking(b))},
   setSvc(id,k,pet,on){const b=this._touch(bookings.find(x=>x.id===id));b[k]=b[k].filter(x=>x!==pet);if(on)b[k].push(pet);this._run(()=>DB.updateBooking(b))},
-  deleteBooking(id){bookings=bookings.filter(b=>b.id!==id);this._run(()=>DB.deleteBooking(id))},
+  deleteBooking(id,reason){const b=bookings.find(x=>x.id===id);if(b){b.cancelledAt=new Date().toISOString();b.cancelledBy=this.user;b.cancelReason=reason||'';cancelled.unshift(b)}bookings=bookings.filter(x=>x.id!==id);this._run(()=>api('DELETE','/api/bookings',{id,reason:reason||''}))},
   deleteFamily(id){
     const mine=new Set(pets.filter(p=>p.fam===id).map(p=>p.id));
     observations=observations.filter(o=>!mine.has(o.dog));bookings=bookings.filter(b=>b.fam!==id);
@@ -726,7 +744,7 @@ const isEmg=b=>!!CAGE[b.cage].res||CAGE[b.cage].tier===4||isOver(b);
 /* ============================================================
    6. STATE & HELPERS
    ============================================================ */
-const VIEWS=['today','cal','new','clients','kennels'];
+const VIEWS=['today','cal','new','clients','kennels','office'];
 let view=(location.hash.slice(1)||'today');if(!VIEWS.includes(view))view='today';
 let boardDay=TODAY;
 let calStart=add(TODAY,-14);
@@ -858,7 +876,8 @@ function chrome(){
   $('#breeds').innerHTML=BREEDS.map(b=>`<option value="${esc(lang==='es'?b[1]:b[0])}">`).join('');
   let box=$('#staffbtns');
   if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
-  box.innerHTML=Store.user?`<button type="button" class="menubtn" data-act="searchopen" aria-label="${T.search_all}">⌕</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
+  const unread=Store.user?noticeList().filter(n=>!noticeReads.has(n.key)).length:0;
+  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="searchopen" aria-label="${T.search_all}">⌕</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
 }
 function passwordView(note){
   return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
@@ -912,19 +931,93 @@ function softRender(){
 /* ============================================================
    7. VIEWS
    ============================================================ */
+function noticeList(){
+  const out=[], day=TODAY, soon=add(TODAY,1);
+  if(notifyBookings)bookings.filter(b=>b.cAt&&b.cAt.slice(0,10)>=add(TODAY,-2)).forEach(b=>out.push({key:'book:'+b.id,text:`${T.n_book}: ${names(b)} · ${fmt(b.start)}`,go:b.id}));
+  bookings.filter(b=>b.start===day&&!b.inAt).forEach(b=>out.push({key:'in:'+b.id+day,text:`${T.n_in}: ${names(b)} · ${cname(b.cage)}`,go:b.id}));
+  bookings.filter(b=>(b.end===day||b.end===soon)&&!b.outAt&&b.start<=day).forEach(b=>out.push({key:'out:'+b.id+b.end,text:`${T.n_out}: ${names(b)} · ${fmt(b.end)}`,go:b.id}));
+  const late=careTasks(day).filter(t=>careLate(day,t.item,careRow(day,t.item,t.pet,t.cage)));
+  if(late.length)out.push({key:'care:'+day,text:`${T.n_care}: ${late.length}`});
+  careStayPets(day).forEach(({p})=>{const med=medInfo(p,day);if(p.meds&&med&&med.active&&!careRow(day,'meds',p.id,''))out.push({key:'med:'+p.id+day,text:`${T.n_med}: ${p.name}`})});
+  pets.forEach(p=>{if(p.vaccineExpiry&&p.vaccineExpiry<=add(TODAY,14))out.push({key:'vax:'+p.id,text:`${T.n_vax}: ${p.name} · ${fmt(p.vaccineExpiry)}`})});
+  kennelCare.filter(k=>k.dirty).forEach(k=>out.push({key:'clean:'+k.cage,text:`${T.n_clean}: ${cname(k.cage)}`}));
+  bookings.forEach(b=>{
+    if(bookings.some(o=>o.id!==b.id&&b.pets.some(id=>o.pets.includes(id))&&o.start<b.end&&o.end>b.start))out.push({key:'clashpet:'+b.id,text:`${T.n_clash}: ${names(b)}`,go:b.id});
+    if(bookings.some(o=>o.id!==b.id&&o.cage===b.cage&&o.fam!==b.fam&&o.start<b.end&&o.end>b.start&&!(b.mix||[]).includes(o.fam)))out.push({key:'clash:'+b.id,text:`${T.n_clash}: ${cname(b.cage)}`,go:b.id});
+    if(b.balance>0)out.push({key:'pay:'+b.id,text:`${T.n_pay}: ${names(b)} · ${b.balance}`,go:b.id});
+  });
+  handover.filter(n=>(n.priority==='important'||n.priority==='urgent')&&!n.ackBy).forEach(n=>out.push({key:'hand:'+n.id,text:`${T.n_hand}: ${n.text}`}));
+  const seen=new Set();
+  return out.filter(n=>seen.has(n.key)?false:(seen.add(n.key),true)).slice(0,40);
+}
+function openNotices(){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.navigator.standalone;
+  const list=noticeList();
+  sheet(T.notices,head(T.notices,'')+`
+    <label class="chk"><input type="checkbox" id="nf-book" ${notifyBookings?'checked':''}><span>${T.notice_on}</span></label>
+    ${ios?`<p class="hint">${T.notice_ios}</p>`:''}
+    <div class="actions"><button type="button" class="btn sm" data-act="pushon">${T.notice_push}</button></div>
+    <div class="list">${list.map(n=>`<div class="item"><span class="tx"><b>${esc(n.text)}</b></span>${noticeReads.has(n.key)?'':`<button type="button" class="btn sm" data-act="nread" data-k="${esc(n.key)}">${T.mark_read}</button>`}</div>`).join('')||`<div class="statusline">${T.notices_none}</div>`}</div>`,'notices');
+}
+function stayMessage(b,kind){
+  const f=famById(b.fam)||{name:''};
+  if(kind==='photo')return `${f.name}: ${names(b)} — ${lang==='es'?'foto del hotel':'photo from the hotel'}.`;
+  return `${f.name}: ${names(b)} · ${cname(b.cage)} · ${fmt(b.start)} → ${fmt(b.end)}. ${lang==='es'?'Reserva confirmada.':'Booking confirmed.'}`;
+}
+function messageBar(b){
+  const f=famById(b.fam)||{}, text=stayMessage(b,'confirm'), photo=stayMessage(b,'photo');
+  const wa=waDigits(f.phone), mail='';
+  return `<div class="card"><p class="hint">${T.msg_none}</p>
+    <p>${esc(text)}</p>
+    <div class="actions"><button type="button" class="btn sm" data-act="msgcopy" data-b2="${b.id}" data-k="confirm">${T.msg_copy}</button>
+    ${wa?`<a class="btn sm" href="https://wa.me/${wa}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+    <a class="btn sm" href="mailto:${mail}?subject=${encodeURIComponent(T.msg_confirm)}&body=${encodeURIComponent(text)}">${T.msg_mail}</a></div>
+    <p>${esc(photo)}</p>
+    <div class="actions"><button type="button" class="btn sm" data-act="msgcopy" data-b2="${b.id}" data-k="photo">${T.msg_copy}</button>
+    ${wa?`<a class="btn sm" href="https://wa.me/${wa}?text=${encodeURIComponent(photo)}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+    <a class="btn sm" href="mailto:?subject=${encodeURIComponent(T.msg_photo)}&body=${encodeURIComponent(photo)}">${T.msg_mail}</a></div></div>`;
+}
+function viewOffice(){
+  const day=boardDay||TODAY;
+  const live=bookings.filter(b=>b.start<=day&&b.end>day);
+  const kennels=CAGES.filter(c=>!c.off).length||1;
+  const revenue=bookings.reduce((n,b)=>n+(+b.price||0),0);
+  const appts=bookings.filter(b=>(b.groom&&b.groom.length)||(b.vet&&b.vet.length)).slice(0,20);
+  return `<h1>${T.office}</h1>
+  <div class="card"><h2>${T.report} · ${fmt(day)}</h2>
+    <p>${T.arriving}: ${bookings.filter(b=>b.start===day).map(b=>esc(names(b))).join(', ')||'—'}</p>
+    <p>${T.leaving}: ${bookings.filter(b=>b.end===day).map(b=>esc(names(b))).join(', ')||'—'}</p>
+    <p>${T.on_site}: ${live.map(b=>esc(names(b))+' · '+cname(b.cage)).join(', ')||'—'}</p>
+    <button type="button" class="btn sm" data-act="printrep">${T.print_report}</button></div>
+  <div class="card"><h2>${T.occ_rep}</h2><p>${T.nights_booked}: ${live.length} / ${kennels}</p><p>${T.revenue}: ${revenue}</p></div>
+  <div class="card"><h2>${T.appts}</h2><div class="list">${appts.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${fmt(b.start)} → ${fmt(b.end)} · ${b.groom.length?T.groom:''} ${b.vet.length?T.vet:''}</span></span></button>`).join('')||`<div class="statusline">${T.no_stays}</div>`}</div></div>
+  <div class="card"><h2>${T.wait_list}</h2>
+    <div class="field"><label for="wl-name">${T.fam_name}</label><input id="wl-name" maxlength="80"></div>
+    <div class="field"><label for="wl-phone">${T.phone}</label><input id="wl-phone" maxlength="40"></div>
+    <div class="field"><label for="wl-pet">${T.ho_animal}</label><input id="wl-pet" maxlength="80"></div>
+    <button type="button" class="btn sm blue" data-act="waitadd">${T.wait_add}</button>
+    <div class="list">${waiting.filter(w=>w.status==='waiting').map(w=>`<div class="item"><span class="tx"><b>${esc(w.name)}</b><span>${esc(w.pet||'')} ${w.start?fmt(w.start):''}</span></span><button type="button" class="btn sm" data-act="waitdone" data-id="${w.id}">${T.done}</button></div>`).join('')||`<div class="statusline">${T.wait_none}</div>`}</div></div>
+  <div class="card"><h2>${T.incidents}</h2>
+    <div class="field"><textarea id="inc-text" maxlength="500" rows="2"></textarea></div>
+    <button type="button" class="btn sm blue" data-act="incadd">${T.incident_add}</button>
+    <div class="list">${incidents.slice(0,12).map(i=>`<div class="honote"><b>${esc(i.by||'')}</b><p>${esc(i.text)}</p></div>`).join('')||`<div class="statusline">${T.notices_none}</div>`}</div></div>
+  <div class="card"><h2>${T.cancelled_stays}</h2><div class="list">${cancelled.slice(0,12).map(b=>`<div class="item"><span class="tx"><b>${esc(names(b))}</b><span>${fmt(b.start)} → ${fmt(b.end)}${b.cancelReason?` · ${esc(b.cancelReason)}`:''}</span></span></div>`).join('')||`<div class="statusline">${T.no_stays}</div>`}</div></div>`;
+}
 function render(){
   const y=window.scrollY;
   $$('.tab').forEach(t=>t.removeAttribute('aria-current'));
   const tab=$(`.tab[data-view="${view}"]`);if(tab)tab.setAttribute('aria-current','page');
   document.body.classList.toggle('calview',view==='cal');
   document.body.classList.toggle('todayview',view==='today');
-  document.body.classList.toggle('pageview',view==='new'||view==='clients'||view==='kennels');
+  document.body.classList.toggle('pageview',view==='new'||view==='clients'||view==='kennels'||view==='office');
   try{history.replaceState(null,'','#'+view)}catch(e){}
   if(view==='today')main.innerHTML=viewToday();
   if(view==='cal')main.innerHTML=viewCal();
   if(view==='new'){main.innerHTML=viewNew();if(nb.step===1)nbClientList();if(nb.step===4)nbResults()}
   if(view==='clients'){main.innerHTML=viewClients();clientList()}
   if(view==='kennels')main.innerHTML=viewKennels();
+  if(view==='office')main.innerHTML=viewOffice();
+  chrome();
   if(view==='cal'){
     const sc2=$('#calScroll');
     if(sc2){
@@ -1740,6 +1833,10 @@ function openStay(id,edit){
      ${svcFor(c.sp).map(s=>{const on=b[s.k].includes(d.id);return `<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg">${[0,1].map(v=>`<button type="button" data-act="svc" data-s="${s.k}" data-b2="${b.id}" data-p="${d.id}" data-v="${v}" aria-pressed="${on===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`}).join('')}</div>`}).join('')}
    <div class="moverow"><label class="flab" for="mv">${T.move_to}</label>${others.length?`<select id="mv">${others.map(x=>`<option value="${x.id}">${cname(x)}${x.res?` · ${x.res}`:''}${x.tier===4?` · ${T.t4}`:''}${ps.length>x.normal?` · ${T.t5}`:''}${x._mx.offer?` · ⚠ ${[x._mx.size&&T.sz_tag,x._mx.fam&&T.mix_tag].filter(Boolean).join(' · ')}`:''}</option>`).join('')}</select><button class="btn blue sm" type="button" data-act="domove" data-b2="${b.id}">${T.move}</button>`:`<span class="hint">${T.no_other}</span>`}</div>
    <div id="mvx"></div>
+   <div class="card"><div class="grid2"><div class="field"><label>${T.price}</label><input id="mn-price" type="number" min="0" step="0.01" value="${b.price||0}"></div><div class="field"><label>${T.deposit}</label><input id="mn-dep" type="number" min="0" step="0.01" value="${b.deposit||0}"></div></div>
+   <div class="field"><label>${T.balance}</label><input id="mn-bal" type="number" min="0" step="0.01" value="${b.balance||0}"></div>
+   <button type="button" class="btn sm" data-act="savemoney" data-b2="${b.id}">${T.save_money}</button></div>
+   ${messageBar(b)}
    <div class="actions" id="cx"><button class="btn blue" type="button" data-act="editstay" data-b2="${b.id}">${T.edit_stay}</button><button class="btn danger" type="button" data-act="askcancel" data-b2="${b.id}">${T.cancel_stay}</button></div>`,'b:'+b.id);
 }
 function saveStay(id){
@@ -1890,7 +1987,7 @@ function openClient(id,edit){
   sheet(esc(f.name),head(esc(f.name),T.client)+`
    <dl class="kv"><dt>${T.phone}</dt><dd class="telrow">${telHTML(f.phone)}</dd>
     <dt>${T.emerg}</dt><dd>${f.emergencyName||f.emergencyPhone?`${esc(f.emergencyName||'—')}<div class="telrow">${telHTML(f.emergencyPhone)}</div>`:'—'}</dd>
-    <dt>${T.pay_hist}</dt><dd><span class="hint">${T.pay_none}</span></dd></dl>
+    <dt>${T.pay_hist}</dt><dd>${bookings.concat(cancelled).filter(b=>b.fam===f.id&&(b.price||b.deposit||b.balance)).map(b=>`${fmt(b.start)} · ${T.price} ${b.price} · ${T.deposit} ${b.deposit} · ${T.balance} ${b.balance}`).join('<br>')||`<span class="hint">${T.pay_none}</span>`}</dd></dl>
    <div class="actions" style="margin-top:0"><button class="btn primary" type="button" data-act="stayfor" data-f="${f.id}">${T.stay_for}</button><button class="btn" type="button" data-act="client" data-f="${f.id}" data-mode="edit">${T.edit_client}</button></div>
    <h2 class="sech">${T.pets}</h2>
    <div class="list">${mine.map(p=>`<button class="item" data-act="pet" data-p="${p.id}" data-back="${back}"><span class="badges">${badges([p.size])}</span><span class="tx"><b>${esc(p.name)}</b><span>${petLine(p)}</span></span>${here(p)?`<span class="rt"><span class="chip ok">${T.st_in}</span></span>`:''}</button>`).join('')||`<div class="empty">${T.no_pets}</div>`}</div>
@@ -2126,9 +2223,9 @@ document.addEventListener('click',e=>{
     case 'savestay':saveStay(D.b2);break;
     case 'domove':{const sel=$('#mv');if(sel&&doMove(D.b2,sel.value))openStay(D.b2);break}
     case 'svc':{const on=D.v==='1',d=petById(D.p);Store.setSvc(D.b2,D.s,D.p,on);toast((on?T.svc_on:T.svc_off)(T[D.s],d?d.name:''));openStay(D.b2);render();break}
-    case 'askcancel':$('#cx').innerHTML=`<span>${T.cancel_q}</span><button class="btn danger fill sm" type="button" data-act="docancel" data-b2="${D.b2}">${T.yes_cancel}</button><button class="btn sm" type="button" data-act="nocancel" data-b2="${D.b2}">${T.no}</button>`;break;
+    case 'askcancel':$('#cx').innerHTML=`<span>${T.cancel_q}</span><input id="cx-why" maxlength="200" placeholder="${T.cancel_reason}"><button class="btn danger fill sm" type="button" data-act="docancel" data-b2="${D.b2}">${T.yes_cancel}</button><button class="btn sm" type="button" data-act="nocancel" data-b2="${D.b2}">${T.no}</button>`;break;
     case 'nocancel':openStay(D.b2);break;
-    case 'docancel':Store.deleteBooking(D.b2);closeSheet();render();toast(T.cancelled);break;
+    case 'docancel':Store.deleteBooking(D.b2,(($('#cx-why')||{}).value||'').trim());closeSheet();render();toast(T.cancelled);break;
     /* observations */
     case 'altag':
     case 'obstag':t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));break;
@@ -2158,6 +2255,31 @@ document.addEventListener('click',e=>{
       Api.logout().finally(()=>{Store.user='';Store.admin=false;location.reload()});
       break;
     case 'searchopen':openSearch();break;
+    case 'notices':openNotices();break;
+    case 'office':{const menu=$('#userMenu');if(menu)menu.hidden=true;view='office';closeSheet();render();break}
+    case 'nread':noticeReads.add(D.k);Api.ops({action:'noticeread',key:D.k}).catch(()=>{});openNotices();chrome();break;
+    case 'pushon':enablePush();break;
+    case 'printrep':window.print();break;
+    case 'savemoney':{
+      const b=bookings.find(x=>x.id===D.b2);if(!b)break;
+      const price=Number(($('#mn-price')||{}).value),deposit=Number(($('#mn-dep')||{}).value),balance=Number(($('#mn-bal')||{}).value);
+      Api.ops({action:'money',id:b.id,price,deposit,balance}).then(()=>{b.price=price;b.deposit=deposit;b.balance=balance;toast(T.staff_saved);openStay(b.id)}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break}
+    case 'msgcopy':{
+      const b=bookings.find(x=>x.id===D.b2);if(!b)break;
+      const text=stayMessage(b,D.k);
+      if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast(T.msg_copy)).catch(()=>toast(text));
+      else toast(text);
+      break}
+    case 'waitadd':{
+      const name=(($('#wl-name')||{}).value||'').trim();if(!name){toast(T.e_fam,true);break}
+      Api.ops({action:'wait',id:uuid(),name,phone:(($('#wl-phone')||{}).value||'').trim(),pet:(($('#wl-pet')||{}).value||'').trim(),species:sp}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break}
+    case 'waitdone':Api.ops({action:'waitstatus',id:D.id,status:'booked'}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(T.db_err+': '+(e.message||e),true));break;
+    case 'incadd':{
+      const text=(($('#inc-text')||{}).value||'').trim();if(!text){toast(T.obs_need,true);break}
+      Api.ops({action:'incident',id:uuid(),text}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break}
     case 'usermenu':{const menu=$('#userMenu');if(menu){menu.hidden=!menu.hidden;t.setAttribute('aria-expanded',menu.hidden?'false':'true')}break}
     case 'staffadmin':{const menu=$('#userMenu');if(menu)menu.hidden=true;openStaffAdmin().catch(e=>toast(e.message||T.db_err,true));break}
     case 'staffadd':
@@ -2204,7 +2326,19 @@ document.addEventListener('change',e=>{
     Api.ops({action:'times',id:b.id,arriveTime:b.arriveTime||'',collectTime:b.collectTime||''}).then(()=>toast(T.times_saved)).catch(err=>toast(T.db_err+': '+(err.message||err),true));
   }
   if(id==='pet-photo'&&e.target.files&&e.target.files[0])savePetPhoto(e.target.dataset.p,e.target.files[0]);
+  if(id==='nf-book'){notifyBookings=e.target.checked;Api.ops({action:'notifypref',on:notifyBookings}).then(()=>chrome()).catch(err=>toast(T.db_err+': '+(err.message||err),true))}
 });
+function enablePush(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast(T.notice_ios,true);return}
+  navigator.serviceWorker.register('/sw.js').then(reg=>Api.ops({action:'pushkey'}).then(k=>{
+    const raw=atob(k.key.replace(/-/g,'+').replace(/_/g,'/'));
+    const key=new Uint8Array([...raw].map(c=>c.charCodeAt(0)));
+    return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  })).then(sub=>{
+    const j=sub.toJSON();
+    return Api.ops({action:'pushsub',endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
+  }).then(()=>toast(T.notice_push)).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+}
 /* nothing submits natively (some embedded previews block forms): buttons and Enter are handled here */
 document.addEventListener('submit',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{
