@@ -101,6 +101,10 @@ en:{
   login_title:'Staff password', login_sub:'Enter the staff password to open the boarding board.', email:'Email', password:'Password', login_btn:'Continue', login_bad:'That password is not correct.',
   pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved',
   search_all:'Search', search_ph:'Client, pet, booking or kennel', search_clients:'Clients', search_pets:'Pets', search_bookings:'Bookings', search_kennels:'Kennels', more_info:'More',
+  card_site:'On site now', card_night:'Staying tonight', card_free:'Available', card_care:'Care tasks left',
+  qa_new:'New booking', qa_kennels:'Kennel management', qa_care:'Daily care', qa_hand:'Handover',
+  kennel_screen:'Kennel management', k_oos:'Out of service', k_ready:'Available and ready', mark_oos:'Mark out of service', mark_service:'Return to service',
+  next_in:'Next arrival', next_out:'Next departure', none_soon:'None booked', oos_saved:'Kennel status saved',
   forgot:'Forgot your password?', forgot_need:'Write your email above first, then tap "Forgot your password?" again.',
   forgot_sent:'If that email has an account, we have sent it a link to choose a new password. Check your inbox and the spam folder.',
   forgot_fail:"Couldn't send the email. Ask Luis to reset your password.", busy_forgot:'Sending…',
@@ -218,6 +222,10 @@ es:{
   login_title:'Contraseña del personal', login_sub:'Escribe la contraseña del personal para abrir el panel.', email:'Correo', password:'Contraseña', login_btn:'Continuar', login_bad:'Esa contraseña no es correcta.',
   pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado',
   search_all:'Buscar', search_ph:'Cliente, mascota, reserva o jaula', search_clients:'Clientes', search_pets:'Mascotas', search_bookings:'Reservas', search_kennels:'Jaulas', more_info:'Más',
+  card_site:'En el hotel ahora', card_night:'Se quedan esta noche', card_free:'Libres', card_care:'Tareas pendientes',
+  qa_new:'Nueva reserva', qa_kennels:'Jaulas', qa_care:'Cuidados del día', qa_hand:'Relevo',
+  kennel_screen:'Gestión de jaulas', k_oos:'Fuera de servicio', k_ready:'Libre y lista', mark_oos:'Marcar fuera de servicio', mark_service:'Volver a usar',
+  next_in:'Próxima entrada', next_out:'Próxima salida', none_soon:'Nada reservado', oos_saved:'Estado de la jaula guardado',
   forgot:'¿Has olvidado tu contraseña?', forgot_need:'Escribe primero tu correo arriba y vuelve a pulsar «¿Has olvidado tu contraseña?».',
   forgot_sent:'Si ese correo tiene cuenta, le hemos enviado un enlace para elegir una contraseña nueva. Mira la bandeja de entrada y la de spam.',
   forgot_fail:'No se pudo enviar el correo. Pide a Luis que te cambie la contraseña.', busy_forgot:'Enviando…',
@@ -457,7 +465,7 @@ const room=(c,zs)=>!c.space||zs.reduce((a,z)=>a+(c.sizes.includes(z)&&SPACE[z]?S
    A dog joining a kennel where a too-big dog already is also needs the size approval, even if it is its own size.
    Cats always keep to their own family. "No mezclar" (lone) is checked in every mode. */
 function why(c,sizes,fam,s,e,pending=[],exclude=null,lone=false,mode=[],szok=false){
-  if(c.off)return 'm_off';
+  if(c.off||oosCage(c.id))return 'm_off';
   const n=sizes.length;
   const relax=szok&&c.sp==='dog'&&!c.res;
   if(!relax&&!sizes.every(z=>c.sizes.includes(z)))return 'm_size';
@@ -659,6 +667,7 @@ function suggestAll(sizes,fam,s,e,k,lones=[]){
 function freeCount(d,k){
   let n=0;const r1=new Set();
   cagesOf(k).forEach(c=>{
+    if(oosCage(c.id))return;
     const occ=CALIX?(CALIX.here[c.id+'|'+d]||[]).length>0:bookings.some(b=>b.cage===c.id&&covers(b,d));
     if(c.res){if(occ)r1.add(c.id)}else if(!occ)n++;
   });
@@ -698,7 +707,7 @@ const isEmg=b=>!!CAGE[b.cage].res||CAGE[b.cage].tier===4||isOver(b);
 /* ============================================================
    6. STATE & HELPERS
    ============================================================ */
-const VIEWS=['today','cal','new','clients'];
+const VIEWS=['today','cal','new','clients','kennels'];
 let view=(location.hash.slice(1)||'today');if(!VIEWS.includes(view))view='today';
 let boardDay=TODAY;
 let calStart=add(TODAY,-14);
@@ -734,10 +743,18 @@ const petLine=p=>[esc(breedLabel(p.breed)),p.species==='cat'?T.sp1.cat:T.sizes[p
 const stayState=b=>b.end<=TODAY?'st_done':b.start>TODAY?'st_next':'st_in';
 /* behaviour alerts: the red box shown first, and the toggle buttons of the forms (data-i = new pet in "New stay") */
 const alertText=p=>[petAlerts(p).map(k=>T.al[k]).join(', '),esc(p.alertsNote)].filter(Boolean).join(' — ');
+function priBadge(p,day){
+  const lv=careLevel(p,day||boardDay||TODAY);if(!lv)return '';
+  const icon={red:'⚠',amber:'●',blue:'ℹ',green:'✓'}[lv];
+  return `<span class="chip pri ${lv}">${icon} ${T['pri_'+lv]}</span>`;
+}
 function alertBox(p,withName){
-  if(!hasAlert(p))return '';
+  const lv=careLevel(p,boardDay||TODAY);
+  if(!hasAlert(p)&&lv!=='amber'&&lv!=='red')return lv==='green'?`<div class="pribox green" role="note"><b>✓ ${T.pri_green}${withName?` · ${esc(p.name)}`:''}</b>${p.notes?`<p>${esc(p.notes)}</p>`:''}</div>`:'';
   const ks=petAlerts(p);
-  return `<div class="alerts" role="note"><b>⚠ ${T.alerts}${withName?` · ${esc(p.name)}`:''}</b>${ks.length?`<div class="altags">${ks.map(k=>`<span class="chip">${T.al[k]}</span>`).join('')}</div>`:''}${p.alertsNote?`<p>${esc(p.alertsNote)}</p>`:''}</div>`;
+  const tone=lv==='red'?'red':lv==='amber'?'amber':'blue';
+  const icon=tone==='red'?'⚠':tone==='amber'?'●':'ℹ';
+  return `<div class="pribox ${tone}" role="note"><b>${icon} ${T['pri_'+tone]}${withName?` · ${esc(p.name)}`:''}</b>${ks.length?`<div class="altags">${ks.map(k=>`<span class="chip">${T.al[k]}</span>`).join('')}</div>`:''}${p.alertsNote?`<p>${esc(p.alertsNote)}</p>`:''}${p.meds&&tone!=='green'?`<p>${esc(p.meds)}</p>`:''}</div>`;
 }
 const alertFields=(px,x,i,sp)=>{const has=Array.isArray(x.alerts)?x.alerts:[],old=has.filter((k,j)=>typeof k==='string'&&T.al[k]&&has.indexOf(k)===j&&!alertsFor(sp).includes(k)&&!(k==='nomix'&&sp==='cat'));
   return `<div class="field"><span class="flab">⚠ ${T.alerts}</span>
@@ -855,7 +872,7 @@ function softRender(){
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   const sc=$('#calScroll');if(sc){calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop}
   if(view==='cal'&&calDataStamp()===calStamp)return;
-  if(view==='today'||view==='cal'||view==='clients')render();
+  if(view==='today'||view==='cal'||view==='clients'||view==='kennels')render();
 }
 
 /* ============================================================
@@ -867,12 +884,13 @@ function render(){
   const tab=$(`.tab[data-view="${view}"]`);if(tab)tab.setAttribute('aria-current','page');
   document.body.classList.toggle('calview',view==='cal');
   document.body.classList.toggle('todayview',view==='today');
-  document.body.classList.toggle('pageview',view==='new'||view==='clients');
+  document.body.classList.toggle('pageview',view==='new'||view==='clients'||view==='kennels');
   try{history.replaceState(null,'','#'+view)}catch(e){}
   if(view==='today')main.innerHTML=viewToday();
   if(view==='cal')main.innerHTML=viewCal();
   if(view==='new'){main.innerHTML=nb.step===2?viewNewDetails():viewNew();if(nb.step===1){nbClientList();nbResults()}}
   if(view==='clients'){main.innerHTML=viewClients();clientList()}
+  if(view==='kennels')main.innerHTML=viewKennels();
   if(view==='cal'){
     const sc2=$('#calScroll');
     if(sc2){
@@ -904,6 +922,8 @@ const AMBER_AL=new Set(['scratch','fearful','lead','cats','muzzle']);
 const photoOk=p=>!!(p&&typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo));
 const petPic=(p,cls)=>photoOk(p)?`<img class="${cls}" src="${p.photo}" alt="">`:'';
 const dirtyCage=id=>{const r=kennelCare.find(x=>x.cage===id);return !!(r&&r.dirty)};
+const oosCage=id=>{const r=kennelCare.find(x=>x.cage===id);return !!(r&&r.oos)};
+const kennelDown=c=>!!(c&&(c.off||oosCage(c.id)));
 function stayOnSite(b,day){
   if(b.outAt)return false;
   if(b.inAt)return b.start<=day&&b.end>=day;
@@ -917,7 +937,7 @@ function careLevel(p,day){
   const als=petAlerts(p),blob=noteBlob(p),friendly=positiveWords(blob)&&!safetyWords(blob);
   if(als.some(k=>RED_AL.has(k))||(!friendly&&safetyWords(blob)))return 'red';
   const med=medInfo(p,day);
-  if((med&&med.active)||als.some(k=>AMBER_AL.has(k))||/\b(elderly|senior|anciano|diet|dieta|special food|comida especial)\b/.test(`${blob} ${p.food||''}`.toLowerCase())||(p.meds&&String(p.meds).trim()))return 'amber';
+  if((med&&med.active)||als.some(k=>AMBER_AL.has(k))||/\b(elderly|senior|anciano|diet|dieta|special food|comida especial|allerg|alerg)\b/.test(`${blob} ${p.food||''}`.toLowerCase())||(p.meds&&String(p.meds).trim()))return 'amber';
   if(positiveWords(blob))return 'green';
   if((p.notes&&p.notes.trim())||(p.food&&p.food.trim())||(p.alertsNote&&p.alertsNote.trim()))return 'blue';
   return '';
@@ -941,17 +961,47 @@ function moveRow(b,kind){
     <div class="timerow"><label>${kind==='in'?T.arrive_at:T.collect_at}<input type="time" data-time="${kind}" data-b2="${b.id}" value="${esc(when)}"></label></div>
   </div>`;
 }
+function kennelMoves(id,day){
+  const nextIn=bookings.filter(b=>b.cage===id&&b.start>=day&&!b.inAt).sort((a,b)=>a.start<b.start?-1:1)[0];
+  const nextOut=bookings.filter(b=>b.cage===id&&b.end>=day&&!b.outAt&&b.start<=day).sort((a,b)=>a.end<b.end?-1:1)[0];
+  return {nextIn,nextOut};
+}
+function kennelState(c,day){
+  const here=bookings.filter(b=>b.cage===c.id&&!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)||b.end===day));
+  const petsHere=here.flatMap(bPets);
+  const down=kennelDown(c),dirty=dirtyCage(c.id),busy=!!(petsHere.length||c.res);
+  const safety=petsHere.some(p=>careLevel(p,day)==='red');
+  const cls=down?'oos':dirty&&!busy?'dirty':busy?'busy':'free';
+  return {here,petsHere,down,dirty,busy,safety,cls};
+}
 function openKennelDay(id){
   const c=CAGE[id];if(!c)return;
-  const day=boardDay;
-  const here=bookings.filter(b=>b.cage===id&&!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)||b.end===day));
-  const petsHere=here.flatMap(bPets);
-  const dirty=dirtyCage(id);
+  const day=boardDay,st=kennelState(c,day),mv=kennelMoves(id,day);
+  const label=st.down?T.k_oos:st.dirty&&!st.busy?T.k_clean_need:st.busy?T.k_occupied:T.k_ready;
   sheet(cname(c),head(cname(c),c.res?`${T.k_lucy}: ${c.res}`:fitText(c))+`
-    <p class="hint">${dirty?T.k_clean_need:petsHere.length||c.res?T.k_occupied:T.k_available}</p>
+    <p class="statusline">${st.safety?'⚠ ':st.down?'– ':st.dirty?'! ':st.busy?'● ':'✓ '}${label}</p>
     ${c.res?`<p><b>${esc(c.res)}</b> · ${T.k_lucy}</p>`:''}
-    ${petsHere.length?petsHere.map(p=>`<button type="button" class="item" data-act="pet" data-p="${p.id}">${petPic(p,'pthumb')}<span class="tx"><b>${esc(p.name)}</b><span>${esc(careLine(p,day)||T.care_notes)}</span></span></button>`).join(''):(!c.res?`<div class="empty">${T.k_available}</div>`:'')}
-    ${dirty?`<div class="actions"><button type="button" class="btn blue" data-act="kclean" data-k="${id}">${T.mark_clean}</button></div>`:''}`,'kd:'+id);
+    <p class="hint">${T.next_in}: ${mv.nextIn?`${esc(names(mv.nextIn))} · ${fmt(mv.nextIn.start)}${mv.nextIn.arriveTime?` · ${esc(mv.nextIn.arriveTime)}`:''}`:T.none_soon}</p>
+    <p class="hint">${T.next_out}: ${mv.nextOut?`${esc(names(mv.nextOut))} · ${fmt(mv.nextOut.end)}${mv.nextOut.collectTime?` · ${esc(mv.nextOut.collectTime)}`:''}`:T.none_soon}</p>
+    ${st.petsHere.length?st.petsHere.map(p=>`<button type="button" class="item" data-act="pet" data-p="${p.id}">${petPic(p,'pthumb')}<span class="tx"><b>${esc(p.name)}</b><span>${priBadge(p,day)} ${esc(careLine(p,day)||T.care_notes)}</span></span></button>`).join(''):(!c.res?`<div class="statusline">${T.k_available}</div>`:'')}
+    <div class="actions">${st.dirty?`<button type="button" class="btn blue" data-act="kclean" data-k="${id}">${T.mark_clean}</button>`:''}${c.off?'':`<button type="button" class="btn" data-act="koos" data-k="${id}" data-on="${oosCage(id)?'0':'1'}">${oosCage(id)?T.mark_service:T.mark_oos}</button>`}</div>`,'kd:'+id);
+}
+function viewKennels(){
+  const day=boardDay;
+  let h=`<button type="button" class="btn sm" data-view="today">${T.back}</button><h1>${T.kennel_screen}</h1><p class="sub">${cap(fmtLong(day))}</p>${spSwitch()}`;
+  ZONES[sp].forEach(z=>{
+    h+=`<h2>${T['z_'+z]}</h2><div class="kgrid">`;
+    CAGES.filter(c=>c.zone===z).forEach(c=>{
+      const st=kennelState(c,day),mv=kennelMoves(c.id,day);
+      const who=c.res?esc(c.res):st.petsHere.length?esc(st.petsHere.map(p=>p.name).join(', ')):'';
+      const pics=st.petsHere.map(p=>petPic(p,'pthumb')).join('');
+      const state=st.down?T.k_oos:st.dirty&&!st.busy?T.k_clean_need:st.busy?T.k_occupied:T.k_ready;
+      const next=mv.nextIn?`${T.next_in}: ${esc(names(mv.nextIn))}${mv.nextIn.arriveTime?` · ${esc(mv.nextIn.arriveTime)}`:''}`:mv.nextOut?`${T.next_out}: ${esc(names(mv.nextOut))}${mv.nextOut.collectTime?` · ${esc(mv.nextOut.collectTime)}`:''}`:'';
+      h+=`<button type="button" class="kcell ${st.cls}${st.safety?' risk':''}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b>${pics?`<span class="kphotos">${pics}</span>`:''}<span>${st.safety?'⚠ ':st.down?'– ':st.dirty&&!st.busy?'! ':st.busy?'● ':'✓ '}${who||state}</span>${next?`<small>${next}</small>`:''}${st.safety?'<i class="riskdot" aria-hidden="true"></i>':''}</button>`;
+    });
+    h+=`</div>`;
+  });
+  return h;
 }
 function searchHits(q){
   const s=q.trim().toLowerCase();if(!s)return '';
@@ -985,11 +1035,19 @@ function viewToday(){
   <p class="sub">${onToday?T.today_sub[sp]:T.day_sub[sp](long)}</p>${spSwitch()}
   <div class="field searchf"><input id="tq" value="${esc(todayQ)}" placeholder="${T.search_today}" autocomplete="off"></div>
   <div id="tq-hits">${searchHits(todayQ)}</div>
-  <div class="stats compact">
-   <button class="stat${todayFocus==='site'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="site"><div class="n">${siteN}</div><div class="t">${(onToday?T.tonight_n:T.night_n)[sp]}<br><span class="hint">${T.on_site} ${siteN} · ${T.expected_n} ${expN}</span></div></button>
-   <button class="stat${todayFocus==='free'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="free"><div class="n">${freeCount(day,sp)}</div><div class="t">${onToday?T.free_tonight:T.free_night}</div></button>
+  <div class="stats compact six">
+   <button class="stat${todayFocus==='site'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="site"><div class="n">${siteN}</div><div class="t">${T.card_site}</div></button>
+   <button class="stat${todayFocus==='night'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="night"><div class="n">${expN}</div><div class="t">${T.card_night}</div></button>
+   <button class="stat${todayFocus==='free'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="free"><div class="n">${freeCount(day,sp)}</div><div class="t">${T.card_free}</div></button>
    <button class="stat${todayFocus==='in'?' on':''}" data-act="tfocus" data-to="sec-in" data-f="in"><div class="n">${cnt(ins)}</div><div class="t">${onToday?T.arriving:T.arriving_on}</div></button>
    <button class="stat${todayFocus==='out'?' on':''}" data-act="tfocus" data-to="sec-out" data-f="out"><div class="n">${cnt(outs)}</div><div class="t">${onToday?T.leaving:T.leaving_on}</div></button>
+   <button class="stat${todayFocus==='care'?' on':''}" data-act="tfocus" data-to="sec-care" data-f="care"><div class="n">${CARE_KEYS.filter(k=>!careChecks.some(x=>x.day===day&&x.item===k)).length}</div><div class="t">${T.card_care}</div></button>
+  </div>
+  <div class="quickacts">
+   <button type="button" class="btn sm blue" data-view="new">${T.qa_new}</button>
+   <button type="button" class="btn sm" data-view="kennels">${T.qa_kennels}</button>
+   <button type="button" class="btn sm" data-act="goto" data-to="sec-care">${T.qa_care}</button>
+   <button type="button" class="btn sm" data-act="goto" data-to="sec-hand">${T.qa_hand}</button>
   </div>`;
   const seen=new Set(),pri={red:[],amber:[],blue:[],green:[]};
   site.concat(ins,outs).forEach(b=>bPets(b).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);const lv=careLevel(p,day);if(lv)pri[lv].push({p,b})}));
@@ -998,7 +1056,7 @@ function viewToday(){
   if(!any)h+=`<div class="empty">${T.pri_none}</div>`;
   ['red','amber','blue','green'].forEach(lv=>{
     if(!pri[lv].length)return;
-    h+=`<div class="prigroup ${lv}"><b>${T['pri_'+lv]}</b>${pri[lv].map(x=>`<button type="button" class="pri ${lv}" data-act="pet" data-p="${x.p.id}">${petPic(x.p,'pthumb')}<span><b>${esc(x.p.name)}</b> · ${cname(x.b.cage)}<small>${esc(careLine(x.p,day))}</small></span></button>`).join('')}</div>`;
+    h+=`<div class="prigroup ${lv}"><b>${lv==='red'?'⚠':lv==='amber'?'●':lv==='blue'?'ℹ':'✓'} ${T['pri_'+lv]}</b>${pri[lv].map(x=>`<button type="button" class="pri ${lv}" data-act="pet" data-p="${x.p.id}">${petPic(x.p,'pthumb')}<span><b>${esc(x.p.name)}</b> · ${cname(x.b.cage)}<small>${esc(careLine(x.p,day))}</small></span></button>`).join('')}</div>`;
   });
   h+=`<h2 id="sec-in">${onToday?T.arriving:T.arriving_on}</h2>`+(ins.length?ins.map(b=>moveRow(b,'in')).join(''):`<div class="empty">${onToday?T.nobody_in:T.nobody_in_on}</div>`);
   h+=`<h2 id="sec-out">${onToday?T.leaving:T.leaving_on}</h2>`+(outs.length?outs.map(b=>moveRow(b,'out')).join(''):`<div class="empty">${onToday?T.nobody_out:T.nobody_out_on}</div>`);
@@ -1017,12 +1075,12 @@ function viewToday(){
   });
   h+=`</div><details class="fold"><summary>${T.more_info}</summary><div class="klegend"><span><i class="sw free"></i>✓ ${T.k_available}</span><span><i class="sw busy"></i>● ${T.k_occupied}</span><span><i class="sw dirty"></i>! ${T.k_clean_need}</span><span><i class="riskdot"></i>⚠ ${T.pri_red}</span></div></details>`;
   const done=new Set(careChecks.filter(x=>x.day===day).map(x=>x.item));
-  h+=`<details class="fold"><summary>${T.care_today}</summary><div class="carelist">${CARE_KEYS.map(k=>{const row=careChecks.find(x=>x.day===day&&x.item===k);return `<button type="button" class="careitem${row?' on':''}" data-act="care" data-k="${k}" data-on="${row?'0':'1'}"><b>${T.care[k]}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:T.pending}</span></button>`}).join('')}</div>`;
+  h+=`<details class="fold" id="sec-care"><summary>${T.care_today}</summary><div class="carelist">${CARE_KEYS.map(k=>{const row=careChecks.find(x=>x.day===day&&x.item===k);return `<button type="button" class="careitem${row?' on':''}" data-act="care" data-k="${k}" data-on="${row?'0':'1'}"><b>${T.care[k]}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:T.pending}</span></button>`}).join('')}</div>`;
   const hist=careChecks.filter(x=>x.day!==day).slice(0,8);
   if(hist.length)h+=`<p class="hint">${T.care_hist}: ${hist.map(x=>`${fmt(x.day)} ${T.care[x.item]||x.item}`).join(' · ')}</p>`;
   h+=`</details>`;
   const notes=handover.filter(n=>n.day===day);
-  h+=`<details class="fold"><summary>${T.handover}</summary><div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div><div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
+  h+=`<details class="fold" id="sec-hand"><summary>${T.handover}</summary><div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div><div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
   h+=notes.length?`<div class="list">${notes.map(n=>`<div class="honote"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span><p>${esc(n.text)}</p></div>`).join('')}</div>`:`<div class="statusline">${T.handover_none}</div>`;
   h+=`</details>`;
   return h+`</div>`;
@@ -1443,7 +1501,7 @@ function openStay(id,edit){
   }
   const others=cagesOf(c.sp).filter(x=>x.id!==b.cage).map(x=>{x._mx=placeCheck(x,bSizes(b),b.fam,b.start,b.end,b.id,bLone(b),b.mix||[]);return x}).filter(x=>!x._mx.r||x._mx.offer);
   const sh=sharedLine(b),szl=sizeLine(b);
-  sheet(esc(names(b)),head(esc(names(b)),esc(f.name))+ps.map(d=>alertBox(d,ps.length>1)).join('')+`
+  sheet(esc(names(b)),head(esc(names(b)),esc(f.name))+ps.map(d=>priBadge(d,boardDay)+alertBox(d,ps.length>1)).join('')+`
    <dl class="kv"><dt>${T.status}</dt><dd><span class="chip${st==='st_in'?' ok':' plain'}">${T[st]}</span></dd>
    <dt>${T.dates}</dt><dd>${fmt(b.start)} → ${fmt(b.end)} · ${n} ${n===1?T.night:T.nights}</dd>
    <dt>${T.cage}</dt><dd><span class="chip${isEmg(b)?' warn':''}">${cname(c)}</span>${c.res?` <span class="hint">${T.rec1_sleep(c.res)}</span>`:''}${isOver(b)?` <span class="hint">${T.n_over(cname(c),nP(c.normal,'cat'))}</span>`:''}</dd>
@@ -1526,7 +1584,7 @@ function openPet(id,back,edit){
   const title=`${badges([d.size])} ${esc(d.name)}`;
   if(edit){sheet(esc(d.name),head(title,esc(f.name),back)+petForm(d,d.fam,d.species,back),'p:'+d.id+':e');$('#pf-name').focus();return}
   const stays=bookings.filter(b=>b.pets.includes(id)).sort((a,b)=>a.start<b.start?1:-1);
-  sheet(esc(d.name),head(title,T.sp1[d.species],back)+alertBox(d)+`
+  sheet(esc(d.name),head(title,T.sp1[d.species],back)+priBadge(d,boardDay)+alertBox(d)+`
    <div class="photorow">${petPic(d,'pphoto')||`<div class="pphoto emptyph">${T.photo}</div>`}<label class="btn sm">${d.photo?T.photo_change:T.photo_add}<input id="pet-photo" data-p="${d.id}" type="file" accept="image/*" hidden></label></div>
    <dl class="kv"><dt>${T.breed}</dt><dd>${esc(breedLabel(d.breed))||'—'}</dd>
     ${d.species==='dog'?`<dt>${T.size}</dt><dd>${T.sizes[d.size]}</dd>`:''}
@@ -1733,6 +1791,9 @@ document.addEventListener('click',e=>{
       const act=a==='chin'?'in':'out';
       Api.ops({action:act,id:D.b2}).then(()=>Store.refresh()).then(()=>{toast(act==='in'?T.checked_in_ok:T.checked_out_ok);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break}
+    case 'koos':
+      Api.ops({action:'service',cage:D.k,oos:D.on==='1'}).then(()=>Store.refresh()).then(()=>{toast(T.oos_saved);openKennelDay(D.k);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+      break;
     case 'kclean':
       Api.ops({action:'clean',cage:D.k}).then(()=>Store.refresh()).then(()=>{toast(T.cleaned);closeSheet();render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break;
@@ -1745,7 +1806,7 @@ document.addEventListener('click',e=>{
       Api.ops({action:'handover',id:uuid(),day:boardDay,text}).then(()=>Store.refresh()).then(()=>{toast(T.note_saved);render()}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
       break}
     case 'big':document.body.classList.toggle('big');LS.set('ppt.big',document.body.classList.contains('big')?'1':'0');chrome();break;
-    case 'goto':{const el=document.getElementById(D.to);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break}
+    case 'goto':{const el=document.getElementById(D.to);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}break}
     case 'kennel':openKennel(D.k);break;
     case 'monthpick':openMonthPick();break;
     case 'pickmonth':{

@@ -88,6 +88,19 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0 0 2px;text-wrap
 .kcell.free{background:var(--ok-soft);color:var(--ok)}
 .kcell.busy{background:var(--accent-soft);color:var(--accent)}
 .kcell.dirty{background:var(--warn-soft);color:var(--warn)}
+.kcell.oos{background:var(--res);color:var(--muted)}
+.kcell small{display:block;font-size:11px;font-weight:700;margin-top:2px}
+.kphotos{display:flex;gap:4px;margin-top:4px}
+.stats.compact.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:680px){.stats.compact.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:980px){.stats.compact.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.quickacts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip.pri.red,.pribox.red{background:var(--danger-soft);color:var(--danger)}
+.chip.pri.amber,.pribox.amber{background:var(--warn-soft);color:var(--warn)}
+.chip.pri.blue,.pribox.blue{background:var(--accent-soft);color:var(--accent)}
+.chip.pri.green,.pribox.green{background:var(--ok-soft);color:var(--ok)}
+.pribox{border-radius:12px;padding:8px 10px;margin:8px 0}
+.pribox p{margin:4px 0 0}
 .riskdot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--danger);display:inline-block}
 .klegend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px;font-size:12px;font-weight:700}
 .klegend span{display:inline-flex;align-items:center;gap:6px}

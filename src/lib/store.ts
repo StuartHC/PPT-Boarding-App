@@ -65,7 +65,7 @@ export async function loadAll(realm: string): Promise<Response> {
         "select id, pet_id, at, tags, text, kind, issue_id, status, created_by, created_at, updated_by, updated_at from observations where realm = $1 and at >= ((timezone('Europe/Madrid', now()))::date - 400)",
         [realm],
       ),
-      sql("select cage, dirty, dirty_at, dirty_by, cleaned_at, cleaned_by from kennel_care where realm = $1", [realm]),
+      sql("select cage, dirty, dirty_at, dirty_by, cleaned_at, cleaned_by, out_of_service, oos_at, oos_by from kennel_care where realm = $1", [realm]),
       sql("select id, day, item, done_at, done_by from care_checks where realm = $1 and day >= ((timezone('Europe/Madrid', now()))::date - 60) order by day desc, done_at", [realm]),
       sql("select id, day, at, text, created_by from handover_notes where realm = $1 and day >= ((timezone('Europe/Madrid', now()))::date - 60) order by at desc", [realm]),
     ]);
@@ -146,6 +146,9 @@ export async function loadAll(realm: string): Promise<Response> {
         dirtyBy: str(row.dirty_by),
         cleanAt: textTime(row.cleaned_at),
         cleanBy: str(row.cleaned_by),
+        oos: !!row.out_of_service,
+        oosAt: textTime(row.oos_at),
+        oosBy: str(row.oos_by),
       })),
       careChecks: careChecks.map((row) => ({
         id: str(row.id),
@@ -226,6 +229,22 @@ export async function setStayTimes(gate: Ok, body: Record<string, unknown>): Pro
       [arrive, collect, gate.label, id, gate.realm],
     );
     return rows.length ? json({ id }) : json({ error: "That stay was not found" }, 404);
+  } catch (error) {
+    return dbError(error, "save");
+  }
+}
+
+export async function setKennelService(gate: Ok, body: Record<string, unknown>): Promise<Response> {
+  const cage = typeof body.cage === "string" && CAGES.has(body.cage) ? body.cage : null;
+  if (!cage || typeof body.oos !== "boolean") return json({ error: "Bad request" }, 400);
+  try {
+    await sql(
+      `insert into kennel_care (realm, cage, dirty, out_of_service, oos_at, oos_by)
+       values ($1, $2, false, $3, now(), $4)
+       on conflict (realm, cage) do update set out_of_service = $3, oos_at = now(), oos_by = $4`,
+      [gate.realm, cage, body.oos, gate.label],
+    );
+    return json({ cage });
   } catch (error) {
     return dbError(error, "save");
   }
