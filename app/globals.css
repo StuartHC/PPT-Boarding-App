@@ -268,6 +268,15 @@ body.big .wrap,body.big .sheet,body.big nav.tabs{zoom:1.15}
 .planner.days-3{min-width:calc(96px + 3 * 112px)}
 .planner.days-7{min-width:calc(96px + 7 * 112px)}
 .planner.days-14{min-width:calc(96px + 14 * 112px)}
+.planner.days-month{min-width:calc(88px + var(--days) * 76px)}
+.planner.days-month .prow,.planner.days-month .prow.dates{grid-template-columns:88px repeat(var(--days),minmax(72px,1fr))}
+.planner.days-month .pzone{grid-template-columns:88px 1fr}
+.planner.days-month .pday{font-size:12px;min-height:40px;padding:0 2px}
+.planner.days-month .plab{font-size:12px;padding:4px 6px}
+.planner.days-month .pcell{min-height:48px;padding:4px;gap:2px}
+.planner.days-month .pcell .pn b{font-size:12px}
+.planner.days-month .pav{font-size:15px}
+.dayseg{flex-wrap:wrap}
 .prow.dates{grid-template-columns:96px repeat(var(--days),minmax(104px,1fr))}
 .prow.dates::before{content:"";position:sticky;left:0;z-index:4;background:var(--bg)}
 .prow.avail .plab{z-index:4}
@@ -311,6 +320,8 @@ button.plab{font:inherit;cursor:pointer}
   .planner.days-3 .prow,.planner.days-3 .prow.dates{grid-template-columns:118px repeat(3,minmax(0,1fr))}
   .planner.days-7 .prow,.planner.days-7 .prow.dates{grid-template-columns:118px repeat(7,minmax(0,1fr))}
   .planner.days-14 .prow,.planner.days-14 .prow.dates{grid-template-columns:118px repeat(14,minmax(0,1fr))}
+  .planner.days-month .prow,.planner.days-month .prow.dates{grid-template-columns:118px repeat(var(--days),minmax(64px,1fr))}
+  .planner.days-month .pzone{grid-template-columns:118px 1fr}
   .pzone{grid-template-columns:118px 1fr}
 }
 html,body{overscroll-behavior-y:none}
