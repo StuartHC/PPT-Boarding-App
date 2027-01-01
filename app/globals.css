@@ -564,8 +564,14 @@ h2[id]{scroll-margin-top:84px}
 .bar .ax{margin-right:1px}
 .bar.half .ax{width:14px;height:14px;font-size:9px}
 
-/* ---- waiting for the database: a small trotting dog (or cat) ---- */
+/* ---- waiting for the database: the small PPT logo loader ---- */
 .busy{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:65;display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink);border:2px solid var(--accent-soft);border-radius:999px;padding:4px 16px 4px 8px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.15);pointer-events:none}
+.busy .mark{position:relative;width:28px;height:28px;display:grid;place-items:center;flex:0 0 auto}
+.busy .logo{width:22px;height:22px;display:block;animation:ppt-breathe 2s ease-in-out infinite}
+.busy .ring{position:absolute;inset:0;width:28px;height:28px;transform:rotate(-90deg)}
+.busy .track{fill:none;stroke:#8DB1E0;stroke-opacity:.16;stroke-width:1.5}
+.busy .arc{fill:none;stroke:#8DB1E0;stroke-width:1.75;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:70;transform-origin:center;animation:ppt-trace 2s linear infinite}
+.busy .glow{display:none}
 .loading{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#101925;color-scheme:dark}
 .loading .loader{display:flex;flex-direction:column;align-items:center;gap:20px;animation:ppt-enter .28s cubic-bezier(.2,.7,.3,1) both}
 .loading .mark{position:relative;width:124px;height:124px;display:grid;place-items:center}
@@ -580,18 +586,7 @@ h2[id]{scroll-margin-top:84px}
 @keyframes ppt-glow{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.2)}}
 @keyframes ppt-trace{0%{stroke-dashoffset:0;transform:rotate(0deg)}50%{stroke-dashoffset:-45;transform:rotate(180deg)}100%{stroke-dashoffset:0;transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.loading .loader,.loading .logo,.loading .arc,.loading .glow{animation:none}.loading .arc{stroke-dashoffset:60}}
-.pup{width:56px;height:42px;color:var(--accent);flex:0 0 auto;overflow:visible}
-.loading .pup{width:110px;height:82px}
-.loading.sm .pup{width:56px;height:42px}
-.pup .bob{animation:pbob .3s ease-in-out infinite alternate}
-.pup .tail{transform-box:view-box;transform-origin:15px 22px;animation:pwag .25s ease-in-out infinite alternate}
-.pup.cat .tail{animation-duration:.6s}
-.pup .lg{transform-box:fill-box;transform-origin:50% 0;animation:pstep .3s ease-in-out infinite alternate}
-.pup .lg.b{animation-direction:alternate-reverse}
-@keyframes pbob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
-@keyframes pwag{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
-@keyframes pstep{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
-@media (prefers-reduced-motion:reduce){.pup .bob,.pup .tail,.pup .lg{animation:none}}
+@media (prefers-reduced-motion:reduce){.busy .logo,.busy .arc{animation:none}.busy .arc{stroke-dashoffset:60}}
 
 /* ============================================================
    Motion & touch: short (120–240 ms), quiet, never in the way.

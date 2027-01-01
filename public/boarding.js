@@ -812,20 +812,8 @@ const alertFields=(px,x,i,sp)=>{const has=Array.isArray(x.alerts)?x.alerts:[],ol
   <label class="hint" for="${px}-alnote">${T.al_note}</label><input id="${px}-alnote" value="${esc(x.alertsNote)}" placeholder="${T.al_ph}" maxlength="300" autocomplete="off"></div>`};
 const pressedAlerts=sel=>$$(sel).filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.k);
 
-/* waiting for the database: a small trotting dog, or a cat when the app is showing cats */
-function pupSVG(){
-  const cat=sp==='cat';
-  const head=cat
-    ?`<polygon points="41,11 43,1 49,8" fill="currentColor"/><polygon points="51,8 57,1 57,12" fill="currentColor"/><circle cx="49" cy="15" r="8.5" fill="currentColor"/><circle cx="52" cy="13.5" r="1.4" fill="var(--surface)"/><path d="M55 18h7M55 20l6 2" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>`
-    :`<ellipse cx="56" cy="19" rx="6" ry="4" fill="currentColor"/><circle cx="48" cy="15" r="9" fill="currentColor"/><circle cx="61.5" cy="17.5" r="1.8" fill="var(--ink)"/><circle cx="51" cy="12.5" r="1.4" fill="var(--surface)"/><ellipse cx="43.5" cy="13" rx="3.2" ry="6.5" fill="var(--ink)" opacity=".55" transform="rotate(18 43.5 13)"/>`;
-  const tail=cat?`<path class="tail" d="M15 22 Q5 20 7 6" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
-                :`<path class="tail" d="M15 22 Q7 16 8 9" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  return `<svg class="pup${cat?' cat':''}" viewBox="0 0 66 48" aria-hidden="true"><g class="bob">${tail}
-   <rect class="lg a" x="17" y="29" width="5" height="12" rx="2.5" fill="currentColor"/><rect class="lg b" x="23" y="29" width="5" height="12" rx="2.5" fill="currentColor"/>
-   <rect class="lg b" x="34" y="29" width="5" height="12" rx="2.5" fill="currentColor"/><rect class="lg a" x="40" y="29" width="5" height="12" rx="2.5" fill="currentColor"/>
-   <rect x="14" y="17" width="33" height="16" rx="8" fill="currentColor"/>${head}</g></svg>`;
-}
-const loadingView=(kind)=>`<div class="loading" role="status" aria-live="polite"><div class="loader"><div class="mark"><div class="glow" aria-hidden="true"></div><svg class="ring" viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="60"/><circle class="arc" cx="62" cy="62" r="60" pathLength="100"/></svg><img class="logo" src="/ppt-loader.png" alt="" width="96" height="96"></div><p>${T['busy_'+kind]}</p></div></div>`;
+const loaderMark=()=>`<div class="mark"><div class="glow" aria-hidden="true"></div><svg class="ring" viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="60"/><circle class="arc" cx="62" cy="62" r="60" pathLength="100"/></svg><img class="logo" src="/ppt-loader.png" alt="" width="96" height="96"></div>`;
+const loadingView=(kind)=>`<div class="loading" role="status" aria-live="polite"><div class="loader">${loaderMark()}<p>${T['busy_'+kind]}</p></div></div>`;
 /* the small floating one: shows only if the wait lasts more than a moment, and stays long enough to be seen */
 const Busy={n:0,kind:'load',timer:null,shownAt:0,
   start(kind){
@@ -838,7 +826,7 @@ const Busy={n:0,kind:'load',timer:null,shownAt:0,
   },
   show(){
     const el=$('#busy');if(!el.classList.contains('on'))this.shownAt=Date.now();
-    el.innerHTML=`${pupSVG()}<span>${T['busy_'+this.kind]}</span>`;
+    el.innerHTML=`${loaderMark()}<span>${T['busy_'+this.kind]}</span>`;
     if(el.hidden){el.hidden=false;el.getBoundingClientRect()}
     el.classList.add('on');
   },
