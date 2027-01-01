@@ -22,18 +22,22 @@ export async function pinMatches(email: string, pin: string): Promise<boolean> {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-export async function savePin(email: string, pin: string): Promise<void> {
+export async function savePin(email: string, pin: string): Promise<number> {
   const salt = randomBytes(16).toString("hex");
   const hash = hashPin(pin, salt);
-  await sql("update staff set pin_salt = $1, pin_hash = $2 where email = $3", [salt, hash, email]);
+  const rows = await sql<{ pin_epoch: number }>(
+    "update staff set pin_salt = $1, pin_hash = $2, pin_epoch = pin_epoch + 1 where email = $3 returning pin_epoch",
+    [salt, hash, email],
+  );
+  return Number(rows[0]?.pin_epoch || 1);
 }
 
-export async function pinLocked(email: string, ip: string): Promise<boolean> {
+export async function pinLocked(email: string): Promise<boolean> {
   await sql("delete from pin_attempts where at < now() - interval '15 minutes'");
-  const rows = await sql<{ n: string }>("select count(*)::text as n from pin_attempts where email = $1 and ip = $2 and at > now() - interval '15 minutes'", [email, ip]);
+  const rows = await sql<{ n: string }>("select count(*)::text as n from pin_attempts where email = $1 and at > now() - interval '15 minutes'", [email]);
   return Number(rows[0]?.n || 0) >= 5;
 }
 
-export async function notePinAttempt(email: string, ip: string): Promise<void> {
-  await sql("insert into pin_attempts (email, ip) values ($1, $2)", [email, ip]);
+export async function notePinAttempt(email: string): Promise<void> {
+  await sql("insert into pin_attempts (email, ip) values ($1, '')", [email]);
 }

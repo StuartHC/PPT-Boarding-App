@@ -1,7 +1,7 @@
 import { gate, json, sameSite } from "@/src/lib/guard";
 import { writeAudit } from "@/src/lib/audit";
 import { sql } from "@/src/lib/db";
-import { clientIp, makeCookie, passwordOk, setPassword } from "@/src/lib/session";
+import { makeCookie, passwordOk, setPassword } from "@/src/lib/session";
 import { notePinAttempt, pinLocked, pinMatches, pinOkFormat, savePin } from "@/src/lib/pin";
 import { clip } from "@/src/lib/validate";
 
@@ -37,23 +37,22 @@ export async function POST(request: Request) {
     const opened = await gate(request, false);
     if (!opened.ok) return opened.response;
     const email = typeof ready.body.email === "string" ? ready.body.email.trim().toLowerCase() : "";
-    const rows = await sql<{ name: string; role: string; pin_hash: string }>("select name, role, pin_hash from staff where email = $1 and active = true", [email]);
+    const rows = await sql<{ name: string; role: string; pin_hash: string; pin_epoch: number }>("select name, role, pin_hash, pin_epoch from staff where email = $1 and active = true", [email]);
     if (!rows.length) return json({ error: "That person is not on the staff list" }, 400);
     const role = email === "stuart@premierpettravel.com" ? "admin" : rows[0].role === "manager" || rows[0].role === "admin" ? rows[0].role : "staff";
-    let pinOk = role === "staff";
-    if (!pinOk) {
+    let pinOk = false;
+    if (role !== "staff") {
       if (!rows[0].pin_hash) return json({ error: "This profile needs a PIN set by an admin" }, 403);
       const pin = typeof ready.body.pin === "string" ? ready.body.pin : "";
-      const ip = clientIp(request);
-      if (await pinLocked(email, ip)) return json({ error: "Too many attempts" }, 429);
+      if (await pinLocked(email)) return json({ error: "Too many attempts" }, 429);
       if (!(await pinMatches(email, pin))) {
-        await notePinAttempt(email, ip);
+        await notePinAttempt(email);
         return json({ error: "Wrong PIN" }, 401);
       }
       pinOk = true;
     }
     const headers = new Headers({ "cache-control": "private, no-store", "content-type": "application/json" });
-    headers.append("set-cookie", await makeCookie(email, request, pinOk));
+    headers.append("set-cookie", await makeCookie(email, request, pinOk, Number(rows[0].pin_epoch) || 1));
     return new Response(JSON.stringify({ label: rows[0].name, email, admin: role === "admin", role }), { status: 200, headers });
   }
   const opened = await gate(request);
@@ -68,10 +67,10 @@ export async function POST(request: Request) {
     if (role === "staff") return json({ error: "Kennel staff do not use a PIN" }, 400);
     const ownBootstrap = target === opened.email && !rows[0].pin_hash;
     if (!ownBootstrap && !opened.admin) return json({ error: "Only an admin can set a PIN" }, 403);
-    await savePin(target, pin);
+    const pinEpoch = await savePin(target, pin);
     await writeAudit(opened, rows[0].pin_hash ? "pin-reset" : "pin-set", target);
     const headers = new Headers({ "cache-control": "private, no-store", "content-type": "application/json" });
-    if (target === opened.email) headers.append("set-cookie", await makeCookie(opened.email, request, true));
+    if (target === opened.email) headers.append("set-cookie", await makeCookie(opened.email, request, true, pinEpoch));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
   }
   if (!opened.admin) return json({ error: "Only Stuart can change staff" }, 403);
@@ -91,7 +90,7 @@ export async function POST(request: Request) {
     const email = typeof ready.body.email === "string" ? ready.body.email.trim().toLowerCase() : "";
     const role = ready.body.role === "manager" || ready.body.role === "staff" || ready.body.role === "admin" ? ready.body.role : "";
     if (!email || !role || email === "stuart@premierpettravel.com") return json({ error: "Stuart stays admin" }, 400);
-    await sql("update staff set role = $1 where email = $2", [role, email]);
+    await sql("update staff set role = $1, pin_epoch = case when $1 = 'staff' then pin_epoch else pin_epoch + 1 end where email = $2", [role, email]);
     await writeAudit(opened, "staff-role", `${email} · ${role}`);
     return json({ ok: true });
   }
@@ -110,7 +109,7 @@ export async function POST(request: Request) {
     await setPassword(next);
     await writeAudit(opened, "password", "Staff password changed");
     const headers = new Headers({ "cache-control": "private, no-store", "content-type": "application/json" });
-    headers.append("set-cookie", await makeCookie(opened.email, request, opened.pinOk));
+    headers.append("set-cookie", await makeCookie(opened.email, request, opened.pinOk, opened.pinEpoch));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
   }
   return json({ error: "Bad request" }, 400);

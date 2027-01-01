@@ -1,6 +1,12 @@
 import { chromium } from "playwright";
 
 const base = process.env.CALENDAR_CHECK_URL || "http://127.0.0.1:3210";
+const staffPassword = process.env.STAFF_PASSWORD || "";
+const staffPin = process.env.STAFF_PIN || "";
+if (!staffPassword || !staffPin) {
+  console.error("Set STAFF_PASSWORD and STAFF_PIN for this check.");
+  process.exit(1);
+}
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
   args: ["--no-sandbox"],
@@ -9,15 +15,15 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMo
 
 try {
   await page.goto(base + "/", { waitUntil: "networkidle" });
-  await page.fill("#staff-pass", "Premier2026");
+  await page.fill("#staff-pass", staffPassword);
   await page.click('[data-act="dologin"]');
   await page.click('[data-act="pickstaff"][data-email="stuart@premierpettravel.com"]');
   if (await page.locator("#pin-new").count()) {
-    await page.fill("#pin-new", "2468");
-    await page.fill("#pin-again", "2468");
+    await page.fill("#pin-new", staffPin);
+    await page.fill("#pin-again", staffPin);
     await page.click('[data-act="pinsetup"]');
   } else if (await page.locator("#staff-pin").count()) {
-    await page.fill("#staff-pin", "2468");
+    await page.fill("#staff-pin", staffPin);
     await page.click('[data-act="pinpick"]');
   }
   await page.click('[data-view="cal"]');

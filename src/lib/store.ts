@@ -467,8 +467,10 @@ export async function updateFamily(gate: Ok, body: Record<string, unknown>): Pro
 export async function removeFamily(gate: Ok, body: Record<string, unknown>): Promise<Response> {
   const id = uuid(body.id);
   if (!id) return json({ error: "Bad request" }, 400);
+  if (!canCorrect(gate.role)) return json({ error: "Only a manager or admin can delete a client" }, 403);
   try {
-    const rows = await sql("delete from families where id = $1 and realm = $2 returning id", [id, gate.realm]);
+    const rows = await sql<{ name: string }>("delete from families where id = $1 and realm = $2 returning name", [id, gate.realm]);
+    if (rows.length) await writeAudit(gate, "client-delete", rows[0].name || id);
     return rows.length ? new Response(null, { status: 204, headers: { "cache-control": "private, no-store" } }) : json({ error: "That client was not found" }, 404);
   } catch (error) {
     return dbError(error, "save");
