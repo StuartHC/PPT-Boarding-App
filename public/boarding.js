@@ -116,6 +116,7 @@ en:{
   st_local:'Saved on this device only.', st_shared:'Shared database', logout:'Sign out',
   login_title:'Staff password', login_sub:'Enter the staff password to open the boarding board.', email:'Email', password:'Password', login_btn:'Continue', login_bad:'That password is not correct.',
   pin_title:'Enter your PIN', pin_set:'Choose a PIN', pin_set_sub:'Admin and manager profiles need a PIN of 4 to 6 digits.', pin_label:'PIN', pin_again:'Repeat PIN', pin_save:'Save PIN', pin_bad:'That PIN is not correct.', pin_need:'Use 4 to 6 digits, and make both PINs the same.', pin_unset:'An admin must set a PIN for this profile first.', pin_staff:'Set PIN', pin_current:'Current PIN',
+  theme:'Theme', theme_light:'Light', theme_dark:'Dark', theme_auto:'Auto',
   pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved', role_admin:'Admin', role_manager:'Manager', role_staff:'Kennel staff', role_save:'Save role', stay_locked:'This completed stay is read-only.', correct_reason:'Reason for this correction', audit:'Change history',
   search_all:'Search', search_ph:'Client, pet, booking or kennel', search_clients:'Clients', search_pets:'Pets', search_bookings:'Bookings', search_kennels:'Kennels', more_info:'More',
   card_site:'On site now', card_night:'Staying tonight', card_free:'Available', card_care:'Care tasks left',
@@ -254,6 +255,7 @@ es:{
   st_local:'Guardado solo en este aparato.', st_shared:'Base de datos compartida', logout:'Cerrar sesión',
   login_title:'Contraseña del personal', login_sub:'Escribe la contraseña del personal para abrir el panel.', email:'Correo', password:'Contraseña', login_btn:'Continuar', login_bad:'Esa contraseña no es correcta.',
   pin_title:'Escribe tu PIN', pin_set:'Elige un PIN', pin_set_sub:'Los perfiles de admin y encargado necesitan un PIN de 4 a 6 cifras.', pin_label:'PIN', pin_again:'Repite el PIN', pin_save:'Guardar PIN', pin_bad:'Ese PIN no es correcto.', pin_need:'Usa 4 a 6 cifras, y que los dos PIN coincidan.', pin_unset:'Un admin tiene que poner primero un PIN a este perfil.', pin_staff:'Poner PIN', pin_current:'PIN actual',
+  theme:'Tema', theme_light:'Claro', theme_dark:'Oscuro', theme_auto:'Auto',
   pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado', role_admin:'Admin', role_manager:'Encargado', role_staff:'Personal de jaulas', role_save:'Guardar puesto', stay_locked:'Esta estancia terminada solo se puede leer.', correct_reason:'Motivo de esta corrección', audit:'Historial de cambios',
   search_all:'Buscar', search_ph:'Cliente, mascota, reserva o jaula', search_clients:'Clientes', search_pets:'Mascotas', search_bookings:'Reservas', search_kennels:'Jaulas', more_info:'Más',
   card_site:'En el hotel ahora', card_night:'Se quedan esta noche', card_free:'Libres', card_care:'Tareas pendientes',
@@ -864,6 +866,22 @@ const similarPets=(fam,name,species,except)=>pets.filter(p=>p.fam===fam&&p.id!==
 const spSwitch=()=>`<div class="spsw" role="group" aria-label="${T.sp_pick}">${['dog','cat'].map(k=>`<button type="button" data-act="sp" data-sp="${k}" aria-pressed="${sp===k}">${T.Sp[k]}</button>`).join('')}</div>`;
 /* only a discreet way out, and only at the bottom of Clients */
 const signOutFoot=()=>'';
+function applyTheme(choice){
+  const t=choice==='light'||choice==='dark'?choice:'auto';
+  const dark=t==='dark'||(t==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const root=document.documentElement;
+  root.setAttribute('data-theme',t);
+  root.setAttribute('data-theme-resolved',dark?'dark':'light');
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',dark?'#284165':'#FFFFFF');
+}
+function setTheme(choice){
+  const t=choice==='light'||choice==='dark'?choice:'auto';
+  LS.set('ppt.theme',t);
+  applyTheme(t);
+  chrome();
+}
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if((LS.get('ppt.theme')||'auto')==='auto')applyTheme('auto')})}catch(e){}
 function chrome(){
   $('#hsub').textContent=T.sub;$('#hdate').textContent=fmt(TODAY);
   $$('[data-t]').forEach(el=>el.textContent=T[el.dataset.t]);
@@ -873,7 +891,7 @@ function chrome(){
   let box=$('#staffbtns');
   if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
   const unread=Store.user?noticeList().filter(n=>!noticeReads.has(n.key)).length:0;
-  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="searchopen" aria-label="${T.search_all}">⌕</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
+  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="searchopen" aria-label="${T.search_all}">⌕</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<span class="hint" style="padding:4px 8px 0">${T.theme}</span><div class="themeseg" role="group" aria-label="${T.theme}">${['light','dark','auto'].map(k=>`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${(LS.get('ppt.theme')||'auto')===k}">${T['theme_'+k]}</button>`).join('')}</div><button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
 }
 function passwordView(note){
   return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
@@ -2239,6 +2257,7 @@ document.addEventListener('click',e=>{
       Api.ops({action:'ack',id:D.id}).then(()=>Store.refresh()).then(()=>render()).catch(e=>toast(e.message===T.ho_need_other||(e.message||'').includes('Another staff')?T.ho_need_other:T.db_err+': '+(e.message||e),true));
       break;
     case 'big':document.body.classList.toggle('big');LS.set('ppt.big',document.body.classList.contains('big')?'1':'0');chrome();break;
+    case 'theme':setTheme(D.theme);{const menu=$('#userMenu');if(menu)menu.hidden=false}break;
     case 'goto':{const el=document.getElementById(D.to);if(el){if(el.tagName==='DETAILS'){el.open=true;if(D.to==='sec-care')careOpen=true;if(D.to==='sec-hand')handOpen=true}el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}break}
     case 'kennel':openKennel(D.k);break;
     case 'monthpick':openMonthPick();break;
@@ -2483,6 +2502,7 @@ function startSync(){
 }
 async function boot(){
   document.documentElement.lang=lang;
+  applyTheme(LS.get('ppt.theme')||'auto');
   if(LS.get('ppt.big')==='1')document.body.classList.add('big');
   chrome();
   main.innerHTML=loadingView('start');

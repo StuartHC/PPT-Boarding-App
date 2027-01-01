@@ -14,7 +14,7 @@ function Board() {
       host.dataset.booted = "1";
       host.innerHTML = SHELL;
       const script = document.createElement("script");
-      script.src = "/boarding.js?v=29";
+      script.src = "/boarding.js?v=30";
       script.async = false;
       document.body.appendChild(script);
     }, 0);
