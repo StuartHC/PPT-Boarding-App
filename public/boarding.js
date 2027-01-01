@@ -100,6 +100,7 @@ en:{
   st_local:'Saved on this device only.', st_shared:'Shared database', logout:'Sign out',
   login_title:'Staff password', login_sub:'Enter the staff password to open the boarding board.', email:'Email', password:'Password', login_btn:'Continue', login_bad:'That password is not correct.',
   pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved',
+  search_all:'Search', search_ph:'Client, pet, booking or kennel', search_clients:'Clients', search_pets:'Pets', search_bookings:'Bookings', search_kennels:'Kennels', more_info:'More',
   forgot:'Forgot your password?', forgot_need:'Write your email above first, then tap "Forgot your password?" again.',
   forgot_sent:'If that email has an account, we have sent it a link to choose a new password. Check your inbox and the spam folder.',
   forgot_fail:"Couldn't send the email. Ask Luis to reset your password.", busy_forgot:'Sending…',
@@ -216,6 +217,7 @@ es:{
   st_local:'Guardado solo en este aparato.', st_shared:'Base de datos compartida', logout:'Cerrar sesión',
   login_title:'Contraseña del personal', login_sub:'Escribe la contraseña del personal para abrir el panel.', email:'Correo', password:'Contraseña', login_btn:'Continuar', login_bad:'Esa contraseña no es correcta.',
   pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado',
+  search_all:'Buscar', search_ph:'Cliente, mascota, reserva o jaula', search_clients:'Clientes', search_pets:'Mascotas', search_bookings:'Reservas', search_kennels:'Jaulas', more_info:'Más',
   forgot:'¿Has olvidado tu contraseña?', forgot_need:'Escribe primero tu correo arriba y vuelve a pulsar «¿Has olvidado tu contraseña?».',
   forgot_sent:'Si ese correo tiene cuenta, le hemos enviado un enlace para elegir una contraseña nueva. Mira la bandeja de entrada y la de spam.',
   forgot_fail:'No se pudo enviar el correo. Pide a Luis que te cambie la contraseña.', busy_forgot:'Enviando…',
@@ -805,7 +807,7 @@ function chrome(){
   $('#breeds').innerHTML=BREEDS.map(b=>`<option value="${esc(lang==='es'?b[1]:b[0])}">`).join('');
   let box=$('#staffbtns');
   if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
-  box.innerHTML=Store.user?`<button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
+  box.innerHTML=Store.user?`<button type="button" class="menubtn" data-act="searchopen" aria-label="${T.search_all}">⌕</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
 }
 function passwordView(note){
   return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
@@ -865,6 +867,7 @@ function render(){
   const tab=$(`.tab[data-view="${view}"]`);if(tab)tab.setAttribute('aria-current','page');
   document.body.classList.toggle('calview',view==='cal');
   document.body.classList.toggle('todayview',view==='today');
+  document.body.classList.toggle('pageview',view==='new'||view==='clients');
   try{history.replaceState(null,'','#'+view)}catch(e){}
   if(view==='today')main.innerHTML=viewToday();
   if(view==='cal')main.innerHTML=viewCal();
@@ -952,11 +955,23 @@ function openKennelDay(id){
 }
 function searchHits(q){
   const s=q.trim().toLowerCase();if(!s)return '';
-  const ps=pets.filter(p=>p.species===sp&&(p.name.toLowerCase().includes(s)||((famById(p.fam)||{}).name||'').toLowerCase().includes(s))).slice(0,8);
+  const ps=pets.filter(p=>p.name.toLowerCase().includes(s)||((famById(p.fam)||{}).name||'').toLowerCase().includes(s)).slice(0,8);
   const fs=families.filter(f=>f.name.toLowerCase().includes(s)||(f.phone||'').includes(s)).slice(0,6);
-  const cs=CAGES.filter(c=>c.sp===sp&&(cname(c).toLowerCase().includes(s)||c.id.toLowerCase().includes(s)||(c.res||'').toLowerCase().includes(s))).slice(0,6);
-  if(!ps.length&&!fs.length&&!cs.length)return `<div class="empty">${T.search_none}</div>`;
-  return `<div class="list">${ps.map(p=>`<button type="button" class="item" data-act="pet" data-p="${p.id}">${petPic(p,'pthumb')}<span class="tx"><b>${esc(p.name)}</b><span>${esc((famById(p.fam)||{}).name||'')}</span></span></button>`).join('')}${fs.map(f=>`<button type="button" class="item" data-act="client" data-f="${f.id}"><span class="tx"><b>${esc(f.name)}</b><span>${esc(f.phone||T.no_phone)}</span></span></button>`).join('')}${cs.map(c=>`<button type="button" class="item" data-act="kday" data-k="${c.id}"><span class="tx"><b>${cname(c)}</b><span>${T.cage}</span></span></button>`).join('')}</div>`;
+  const cs=CAGES.filter(c=>cname(c).toLowerCase().includes(s)||c.id.toLowerCase().includes(s)||(c.res||'').toLowerCase().includes(s)).slice(0,6);
+  const bs=bookings.filter(b=>{
+    const fam=(famById(b.fam)||{}).name||'';
+    return names(b).toLowerCase().includes(s)||fam.toLowerCase().includes(s)||cname(b.cage).toLowerCase().includes(s)||b.start.includes(s)||b.end.includes(s);
+  }).slice(0,8);
+  if(!ps.length&&!fs.length&&!cs.length&&!bs.length)return `<div class="statusline">${T.search_none}</div>`;
+  const block=(title,html)=>html?`<h2 class="sech">${title}</h2><div class="list">${html}</div>`:'';
+  return block(T.search_pets,ps.map(p=>`<button type="button" class="item" data-act="pet" data-p="${p.id}">${petPic(p,'pthumb')}<span class="tx"><b>${esc(p.name)}</b><span>${esc((famById(p.fam)||{}).name||'')}</span></span></button>`).join(''))
+    +block(T.search_clients,fs.map(f=>`<button type="button" class="item" data-act="client" data-f="${f.id}"><span class="tx"><b>${esc(f.name)}</b><span>${esc(f.phone||T.no_phone)}</span></span></button>`).join(''))
+    +block(T.search_bookings,bs.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc((famById(b.fam)||{}).name||'')} · ${cname(b.cage)} · ${fmt(b.start)} → ${fmt(b.end)}</span></span></button>`).join(''))
+    +block(T.search_kennels,cs.map(c=>`<button type="button" class="item" data-act="kday" data-k="${c.id}"><span class="tx"><b>${cname(c)}</b><span>${T.cage}</span></span></button>`).join(''));
+}
+function openSearch(){
+  sheet(T.search_all,head(T.search_all,'')+`<div class="field searchf"><input id="uq" type="search" value="" placeholder="${T.search_ph}" autocomplete="off"></div><div id="uq-hits"></div>`,'search');
+  const input=$('#uq');if(input)input.focus();
 }
 function viewToday(){
   const day=boardDay,onToday=day===TODAY;
@@ -996,16 +1011,20 @@ function viewToday(){
     const busy=!!(namesHere.length||c.res);
     const cls=dirty&&!busy?'dirty':busy?'busy':'free';
     if(todayFocus==='free'&&cls!=='free')return;
-    h+=`<button type="button" class="kcell ${cls}${safety?' risk':''}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b><span>${c.res?esc(c.res):namesHere.length?esc(namesHere.map(p=>p.name).join(', ')):dirty?T.k_clean_need:T.k_available}</span>${safety?'<i class="riskdot" aria-hidden="true"></i>':''}</button>`;
+    const state=c.res?esc(c.res):namesHere.length?esc(namesHere.map(p=>p.name).join(', ')):dirty?T.k_clean_need:T.k_available;
+    const icon=safety?'⚠':dirty&&!busy?'!':busy?'●':'✓';
+    h+=`<button type="button" class="kcell ${cls}${safety?' risk':''}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b><span>${icon} ${state}</span>${safety?'<i class="riskdot" aria-hidden="true"></i>':''}</button>`;
   });
-  h+=`</div><div class="klegend"><span><i class="sw free"></i>${T.k_available}</span><span><i class="sw busy"></i>${T.k_occupied}</span><span><i class="sw dirty"></i>${T.k_clean_need}</span><span><i class="riskdot"></i>${T.pri_red}</span></div>`;
+  h+=`</div><details class="fold"><summary>${T.more_info}</summary><div class="klegend"><span><i class="sw free"></i>✓ ${T.k_available}</span><span><i class="sw busy"></i>● ${T.k_occupied}</span><span><i class="sw dirty"></i>! ${T.k_clean_need}</span><span><i class="riskdot"></i>⚠ ${T.pri_red}</span></div></details>`;
   const done=new Set(careChecks.filter(x=>x.day===day).map(x=>x.item));
-  h+=`<h2>${T.care_today}</h2><div class="carelist">${CARE_KEYS.map(k=>{const row=careChecks.find(x=>x.day===day&&x.item===k);return `<button type="button" class="careitem${row?' on':''}" data-act="care" data-k="${k}" data-on="${row?'0':'1'}"><b>${T.care[k]}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:T.pending}</span></button>`}).join('')}</div>`;
+  h+=`<details class="fold"><summary>${T.care_today}</summary><div class="carelist">${CARE_KEYS.map(k=>{const row=careChecks.find(x=>x.day===day&&x.item===k);return `<button type="button" class="careitem${row?' on':''}" data-act="care" data-k="${k}" data-on="${row?'0':'1'}"><b>${T.care[k]}</b><span>${row?`${T.done} · ${esc(row.by)} · ${fmtAt(row.at)}`:T.pending}</span></button>`}).join('')}</div>`;
   const hist=careChecks.filter(x=>x.day!==day).slice(0,8);
   if(hist.length)h+=`<p class="hint">${T.care_hist}: ${hist.map(x=>`${fmt(x.day)} ${T.care[x.item]||x.item}`).join(' · ')}</p>`;
+  h+=`</details>`;
   const notes=handover.filter(n=>n.day===day);
-  h+=`<h2>${T.handover}</h2><div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div><div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
-  h+=notes.length?`<div class="list">${notes.map(n=>`<div class="honote"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span><p>${esc(n.text)}</p></div>`).join('')}</div>`:`<div class="empty">${T.handover_none}</div>`;
+  h+=`<details class="fold"><summary>${T.handover}</summary><div class="field"><textarea id="ho-text" maxlength="800" rows="2" placeholder="${T.handover_ph}"></textarea></div><div class="actions"><button type="button" class="btn blue sm" data-act="handover">${T.handover_add}</button></div>`;
+  h+=notes.length?`<div class="list">${notes.map(n=>`<div class="honote"><b>${esc(n.by||'')}</b> <span class="hint">${fmtAt(n.at)}</span><p>${esc(n.text)}</p></div>`).join('')}</div>`:`<div class="statusline">${T.handover_none}</div>`;
+  h+=`</details>`;
   return h+`</div>`;
 }
 
@@ -1113,7 +1132,7 @@ function viewCal(){
   });
   CALIX=null;
   return h+`</div></div>
-  <div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div>`;
+  <details class="fold"><summary>${T.more_info}</summary><div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div></details>`;
 }
 /* the folded "what fits" list remembers if it was open */
 let fitOpen=false;
@@ -1806,6 +1825,7 @@ document.addEventListener('click',e=>{
     case 'signout':
       Api.logout().finally(()=>{Store.user='';Store.admin=false;location.reload()});
       break;
+    case 'searchopen':openSearch();break;
     case 'usermenu':{const menu=$('#userMenu');if(menu){menu.hidden=!menu.hidden;t.setAttribute('aria-expanded',menu.hidden?'false':'true')}break}
     case 'staffadmin':{const menu=$('#userMenu');if(menu)menu.hidden=true;openStaffAdmin().catch(e=>toast(e.message||T.db_err,true));break}
     case 'staffadd':
@@ -1824,6 +1844,7 @@ document.addEventListener('input',e=>{
   if(id==='nb-q'){nb.q=e.target.value;nbClientList()}
   if(id==='cl-q'){cq=e.target.value;clientList()}
   if(id==='tq'){todayQ=e.target.value;const box=$('#tq-hits');if(box)box.innerHTML=searchHits(todayQ)}
+  if(id==='uq'){const box=$('#uq-hits');if(box)box.innerHTML=searchHits(e.target.value)}
   if(id==='nb-s'||id==='es-s')fixOut(id);
   if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;nbResults()}
   const m=id.match(/^nb-b(\d)$/);
