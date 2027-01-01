@@ -13,7 +13,15 @@ export const metadata: Metadata = {
   title: "Premier Pet Travel · Boarding",
   applicationName: "PPT Boarding",
   robots: { index: false, follow: false },
-  icons: { icon: "/logo.png", apple: "/logo.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "PPT Boarding", statusBarStyle: "default" },
 };
 
