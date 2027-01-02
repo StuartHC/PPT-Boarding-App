@@ -1382,8 +1382,9 @@ function pinBarNames(){
   sc.querySelectorAll('.pbar').forEach(bar=>{
     const pn=bar.querySelector('.pn');if(!pn)return;
     pn.style.transform='';
-    const barLeft=bar.getBoundingClientRect().left-sc.getBoundingClientRect().left+sc.scrollLeft;
-    const max=Math.max(0,bar.offsetWidth-pn.offsetWidth-12);
+    const barBox=bar.getBoundingClientRect(),pnBox=pn.getBoundingClientRect();
+    const barLeft=barBox.left-sc.getBoundingClientRect().left+sc.scrollLeft;
+    const max=Math.max(0,barBox.right-pnBox.right-6);
     const shift=Math.max(0,Math.min(max,hold-barLeft));
     pn.style.transform=shift?`translateX(${shift}px)`:'';
   });
@@ -1468,6 +1469,20 @@ function plannerCell(c,day){
   if(c.res)return `<div class="pcell resv">${esc(c.res)}</div>`;
   return `<button type="button" class="pcell free${day===TODAY?' todaycol':''}" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
 }
+function barMarks(b,g,narrow){
+  const pets=bPets(b);
+  const alert=pets.some(hasAlert);
+  const med=pets.some(p=>p.meds||petOpenIssue(p.id))||(b.vet||[]).some(id=>b.pets.includes(id));
+  const groom=(b.groom||[]).some(id=>b.pets.includes(id));
+  const share=pets.length>1||bookings.some(o=>o.id!==b.id&&segsOf(o).some(h=>h.cage===g.cage&&h.s<g.e&&g.s<h.e));
+  let h='';
+  if(alert)h+='<span class="alertx" aria-hidden="true">⚠</span>';
+  if(med)h+='<span class="medx" aria-hidden="true">✚</span>';
+  if(groom)h+='<span class="groomx" aria-hidden="true">✂</span>';
+  if(share)h+='<span class="sharex" aria-hidden="true">👥</span>';
+  h+=narrow&&pets.length>1?`<span class="sz cnt">${pets.length}</span>`:badges(pets.map(p=>p.size));
+  return h;
+}
 function stayBars(c,days){
   if(c.off||oosCage(c.id)||!days.length)return '';
   const first=days[0],last=days[days.length-1],rEnd=add(last,1);
@@ -1483,10 +1498,11 @@ function stayBars(c,days){
     const i0=Math.max(0,diff(first,start));
     const i1=Math.min(days.length,diff(first,end)+(g.e<=last?1:0));
     const span=Math.max(1,i1-i0);
-    const pets=bPets(b),alert=pets.some(petAlert),due=b.end===TODAY||b.end===calFocus,over=kennelOverlap(b);
-    const names=pets.slice(0,2).map(p=>esc(p.name)).join(' + ');
+    const pets=bPets(b),due=b.end===TODAY||b.end===calFocus,over=kennelOverlap(b);
+    const names=pets.map(p=>esc(p.name)).join(' + ');
     const lane=lanes.length>1?` lane l${Math.min(x.lane,2)}`:'';
-    return `<button type="button" class="pbar bar${due?' due':''}${over?' overlap':''}${b.id===justMoved?' arrive':''}${lane}" data-b="${b.id}" data-from="${g.s}" data-to="${g.e}" style="left:calc(${i0} * (var(--cell) + var(--gap)));width:calc(${span} * var(--cell) + ${Math.max(0,span-1)} * var(--gap))" aria-label="${esc(pets.map(p=>p.name).join(' + '))}, ${fmt(b.start)} – ${fmt(b.end)}">${alert?'<span class="alertx" aria-hidden="true">✚</span>':''}<span class="badges">${badges(pets.map(p=>p.size))}</span><span class="pn"><b>${names}</b>${over?`<small>${T.overlap_flag}</small>`:due?`<small>${T.due_out}</small>`:''}</span></button>`;
+    const narrow=span<2||(calView==='month'&&span<3);
+    return `<button type="button" class="pbar bar${due?' due':''}${over?' overlap':''}${narrow?' nw':''}${b.id===justMoved?' arrive':''}${lane}" data-b="${b.id}" data-from="${g.s}" data-to="${g.e}" style="left:calc(${i0} * (var(--cell) + var(--gap)));width:calc(${span} * var(--cell) + ${Math.max(0,span-1)} * var(--gap))" aria-label="${esc(pets.map(p=>p.name).join(' + '))}, ${fmt(b.start)} – ${fmt(b.end)}">${barMarks(b,g,narrow)}<span class="pn"><b>${names}</b>${over?`<small>${T.overlap_flag}</small>`:due?`<small>${T.due_out}</small>`:''}</span></button>`;
   }).join('');
 }
 function viewCal(){
@@ -1521,7 +1537,7 @@ function viewCal(){
   });
   CALIX=null;
   return h+`</div></div>
-  <div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div>`;
+  <div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">⚠</i>${T.lg_alert_s}</span></div>`;
 }
 /* the folded "what fits" list remembers if it was open */
 let fitOpen=false;

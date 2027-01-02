@@ -358,7 +358,10 @@ body.big .wrap,body.big .sheet,body.big nav.tabs{zoom:1.15}
 .planner.view-7{--cell:52px}
 .planner.view-month{--cell:36px}
 .planner.view-month .pcell,.planner.view-7 .pcell{min-height:48px;padding:4px;font-size:12px}
-.planner.view-month .pbar .pn b,.planner.view-7 .pbar .badges{display:none}
+.planner.view-month .pbar,.planner.view-7 .pbar{padding:2px 4px;gap:2px}
+.planner.view-month .pbar .sz,.planner.view-7 .pbar .sz{width:16px;height:16px;font-size:8px}
+.planner.view-month .pbar .alertx,.planner.view-month .pbar .medx{width:14px;height:14px;font-size:9px}
+.planner.view-month .pbar .pn b{font-size:10px}
 .plan-species{margin:0 0 6px}
 .plan-species .spdrop,.plan-species select{display:block;width:100%}
 .plan-bar{display:flex;align-items:center;gap:6px;margin:0 0 6px;min-width:0}
@@ -374,10 +377,17 @@ body.big .wrap,body.big .sheet,body.big nav.tabs{zoom:1.15}
 .prow.crow{grid-template-columns:var(--lab) max-content}
 .ptrack{position:relative;min-height:58px}
 .pcells{display:grid;grid-template-columns:repeat(var(--days),var(--cell));gap:var(--gap)}
-.pbar{position:absolute;top:3px;bottom:3px;z-index:2;border:1px solid var(--booked-border);border-radius:12px;background:var(--bar);color:var(--bar-ink);display:flex;align-items:center;gap:4px;padding:4px 6px;overflow:visible;cursor:grab;font:inherit;text-align:left;touch-action:pan-x pan-y}
+.pbar{position:absolute;top:3px;bottom:3px;z-index:2;border:1px solid var(--booked-border);border-radius:12px;background:var(--bar);color:var(--bar-ink);display:flex;align-items:center;gap:4px;padding:4px 6px;overflow:hidden;cursor:grab;font:inherit;text-align:left;touch-action:pan-x pan-y}
 .pbar.due,.pbar.overlap{background:var(--warn-soft);border-color:var(--warn)}
 .toast .btn{margin-left:8px}
-.pbar .pn{min-width:0;flex:0 1 auto;max-width:calc(100% - 36px);display:flex;flex-direction:column}
+.pbar .pn{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden}
+.pbar .pn b{display:block;max-width:100%}
+.pbar .badges,.pbar .alertx,.pbar .medx,.pbar .groomx,.pbar .sharex,.pbar .sz{flex:0 0 auto}
+.medx,.groomx,.sharex{flex:0 0 auto;display:inline-grid;place-items:center;line-height:1}
+.medx{width:18px;height:18px;border-radius:50%;background:#fff;color:#D32F2F;font-size:12px;font-weight:800}
+.groomx,.sharex{font-size:13px}
+.pbar.nw .sharex,.pbar.nw .sz:not(.cnt){display:none}
+.pbar.nw .pn b{font-size:11px}
 .pbar .pn b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pbar .pn small{font-size:11px;font-weight:800;color:var(--warn)}
 .pbar.lane{bottom:auto;height:26px}
