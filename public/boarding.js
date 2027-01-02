@@ -1235,7 +1235,7 @@ function moveRow(b,kind){
   const when=kind==='in'?b.arriveTime:b.collectTime;
   const stamp=kind==='in'?b.inAt:b.outAt, whoBy=kind==='in'?b.inBy:b.outBy;
   return `<div class="mover ${done?'done':'pend'}" id="${kind==='in'?'in':'out'}-${b.id}">
-    <button type="button" class="mover-main" data-b="${b.id}">${petPic(bPets(b)[0],'pthumb')}<span class="tx"><b>${esc(names(b))}</b><span>${esc((famById(b.fam)||{}).name||'')} · ${cname(b.cage)}${when?` · ${esc(when)}`:''}</span></span></button>
+    <button type="button" class="mover-main" data-b="${b.id}">${petPic(bPets(b)[0],'pthumb')}<span class="tx"><b>${esc(names(b))}</b><span>${esc((famById(b.fam)||{}).name||'')} · ${cname(cageOn(b,kind==='in'?b.start:add(b.end,-1)))}${when?` · ${esc(when)}`:''}</span></span></button>
     <span class="chip ${done?'ok':'warn'}">${done?(kind==='in'?T.checked_in:T.checked_out):T.pending}</span>
     ${done?`<span class="hint">${whoBy?esc(whoBy):''}${stamp?` · ${fmtAt(stamp)}`:''}</span>`:`<button type="button" class="btn sm ${kind==='in'?'blue':'primary'}" data-act="${kind==='in'?'chin':'chout'}" data-b2="${b.id}">${kind==='in'?T.check_in:T.check_out}</button>`}
     <div class="timerow"><label>${kind==='in'?T.arrive_at:T.collect_at}<input type="time" data-time="${kind}" data-b2="${b.id}" value="${esc(when)}"></label></div>
@@ -1315,8 +1315,8 @@ function viewToday(){
   <div class="daystrip"><button type="button" class="darrow" data-act="dayprev" aria-label="${T.day_prev}">‹</button><div class="todaymini">${[-1,0,1].map(n=>{const d=add(day,n),f=freeCount(d,sp),t=cagesOf(sp).filter(c=>!oosCage(c.id)).length,p=t?Math.round(Math.max(0,t-f)*100/t):0;return `<button type="button" class="${d===day?'on':''}" data-act="dayset" data-d="${d}"><b>${fmt(d)}</b><small>${f} ${T.avail_short}</small><i><b style="width:${p}%"></b></i></button>`}).join('')}</div><button type="button" class="darrow" data-act="daynext" aria-label="${T.day_next}">›</button></div>
   <div class="capcard ${free<=0?'full':''}"><strong>${free<=0?T.cap_full:T.cap_available(free)}</strong><span>${fmt(day)} · ${T.Sp[sp]} · ${T.cap_full_pct(pct)}</span></div>
   <p class="todaylinks"><button type="button" class="linkbtn" data-view="kennels">${T.qa_kennels}</button><button type="button" class="linkbtn" data-view="cal">${T.tab_cal}</button></p>
-  <h2>${onToday?T.arriving:T.arriving_on}</h2>${ins.length?ins.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,b.start)))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_in}</div>`}
-  <h2>${onToday?T.leaving:T.leaving_on}</h2>${outs.length?outs.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,add(b.end,-1))))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_out}</div>`}
+  <h2 id="sec-in">${onToday?T.arriving:T.arriving_on}</h2>${ins.length?ins.map(b=>moveRow(b,'in')).join(''):`<div class="empty">${onToday?T.nobody_in:T.nobody_in_on}</div>`}
+  <h2 id="sec-out">${onToday?T.leaving:T.leaving_on}</h2>${outs.length?outs.map(b=>moveRow(b,'out')).join(''):`<div class="empty">${onToday?T.nobody_out:T.nobody_out_on}</div>`}
   <h2>${T.card_site}</h2>${site.length?site.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,day)))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_stay}</div>`}
   ${onToday?'':`<button type="button" class="chip todaychip" data-act="daytoday">${T.today}</button>`}
   <p class="sub">${onToday?T.today_sub[sp]:T.day_sub[sp](long)}</p>${spSwitch()}
@@ -1346,8 +1346,6 @@ function viewToday(){
     if(!pri[lv].length)return;
     h+=`<div class="prigroup ${lv}"><b>${lv==='red'?'⚠':lv==='amber'?'●':lv==='blue'?'ℹ':'✓'} ${T['pri_'+lv]}</b>${pri[lv].map(x=>`<button type="button" class="pri ${lv}" data-act="pet" data-p="${x.p.id}">${petPic(x.p,'pthumb')}<span><b>${esc(x.p.name)}</b> · ${cname(x.b.cage)}<small>${esc(careLine(x.p,day))}</small></span></button>`).join('')}</div>`;
   });
-  h+=`<h2 id="sec-in">${onToday?T.arriving:T.arriving_on}</h2>`+(ins.length?ins.map(b=>moveRow(b,'in')).join(''):`<div class="empty">${onToday?T.nobody_in:T.nobody_in_on}</div>`);
-  h+=`<h2 id="sec-out">${onToday?T.leaving:T.leaving_on}</h2>`+(outs.length?outs.map(b=>moveRow(b,'out')).join(''):`<div class="empty">${onToday?T.nobody_out:T.nobody_out_on}</div>`);
   h+=`<h2 id="sec-kennels">${T.kennels}</h2><div class="kgrid${todayFocus==='free'?' freeonly':''}">`;
   CAGES.filter(c=>c.sp===sp).forEach(c=>{
     const occ=bookings.filter(b=>(cageOn(b,day<b.end?day:add(b.end,-1))===c.id)&&!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)|| (b.start<=day&&b.end>=day&&!b.outAt)));
