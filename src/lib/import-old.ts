@@ -5,7 +5,6 @@ type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => 
 
 const OLD_URL = (process.env.OLD_BOARDING_URL?.trim() || "https://sohwtowpyybkieinezgw.supabase.co").replace(/\/$/, "");
 const OLD_KEY = process.env.OLD_BOARDING_KEY?.trim() || "sb_publishable_JszoYyIvp5cCiblRzElzSg_uwyU-BHK";
-const AUTO_KEY = "old-app-auto";
 const ALERTS = new Set(["nomix", "strangers", "bites", "scratch", "escapes", "fearful", "lead", "cats", "muzzle"]);
 const TAGS = new Set(["diarrhoea", "vomit", "eye", "paw", "noteat", "other"]);
 const KINDS = new Set(["note", "problem", "check", "done"]);
@@ -538,48 +537,3 @@ export async function previewImport(realm: string, email: string, password: stri
   return planned.summary;
 }
 
-/** One production import after deploy. Missing secrets skip quietly. The flag is set only after success. */
-export async function runAutoImport(): Promise<void> {
-  if (process.env.NEXT_PHASE === "phase-production-build") return;
-  const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
-  if (!published && process.env.OLD_BOARDING_AUTO !== "1") return;
-  const email = process.env.OLD_BOARDING_EMAIL?.trim() ?? "";
-  const password = (process.env.OLD_BOARDING_PASSWORD ?? "").trim();
-  if (!email || !password) return;
-  try {
-    const done = await sql<{ value: string }>("select value from import_state where key = $1", [AUTO_KEY]);
-    if (done[0]?.value === "done") return;
-    const summary = await runImport("production", "auto-import", email, password);
-    await sql(
-      `insert into audit_log (id, realm, who, action, detail, reason) values ($1, 'production', 'auto-import', 'import-old-app', $2, '')`,
-      [crypto.randomUUID(), summaryText(summary).slice(0, 300)],
-    );
-    await sql(
-      `insert into import_state (key, value, summary, at) values ($1, 'done', $2::jsonb, now())
-       on conflict (key) do update set value = 'done', summary = $2::jsonb, at = now()`,
-      [AUTO_KEY, JSON.stringify(summary)],
-    );
-  } catch (error) {
-    const message = error instanceof Error && error.message.startsWith("signin-failed")
-      ? `Could not sign in to the old app (${error.message.replace(/^signin-failed:?\s*/, "") || "no detail"})`
-      : error instanceof Error && error.message.startsWith("reach-failed")
-        ? `Could not reach the old app (${error.message.replace(/^reach-failed:?\s*/, "") || "network"})`
-        : error instanceof Error && error.message.startsWith("read-failed")
-          ? `Could not read the old app (${error.message.replace(/^read-failed:?\s*/, "") || "no detail"})`
-          : "Could not read or save the old app data";
-    console.error("old-app import failed");
-    await sql(
-      `insert into import_state (key, value, summary, at) values ($1, 'failed', $2::jsonb, now())
-       on conflict (key) do update set value = 'failed', summary = $2::jsonb, at = now()`,
-      [AUTO_KEY, JSON.stringify({ error: message })],
-    ).catch(() => undefined);
-  }
-}
-
-export async function readAutoState(): Promise<{ status: string; error: string }> {
-  const rows = await sql<{ value: string; summary: { error?: string } | string }>("select value, summary from import_state where key = $1", [AUTO_KEY]);
-  if (!rows.length) return { status: "pending", error: "" };
-  const raw = rows[0].summary;
-  const summary = typeof raw === "string" ? JSON.parse(raw) as { error?: string } : raw;
-  return { status: rows[0].value || "pending", error: summary?.error || "" };
-}

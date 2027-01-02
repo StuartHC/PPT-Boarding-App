@@ -995,11 +995,10 @@ function importPinSheet(){
 async function openImportOld(summary){
   if(!Store.adminProfile)return;
   if(!Store.pinOk){importPinSheet();return}
-  let last=summary||null, auto=null;
-  if(!last){try{const got=await Api.importStatus();last=got.summary||null;auto=got.auto||null}catch(e){last=null}}
-  const autoLine=auto&&auto.status==='failed'?`<div class="err">${esc(auto.error||T.db_err)}</div>`:auto&&auto.status!=='done'&&!last?`<p class="hint">${T.import_pending}</p>`:'';
+  let last=summary||null;
+  if(!last){try{const got=await Api.importStatus();last=got.summary||null}catch(e){last=null}}
   sheet(T.import_old,head(T.import_old,T.import_sub,'')+`
-    <h2 class="sech">${T.import_last}</h2>${autoLine}${last?importSummaryHtml(last):`<div class="statusline">${T.import_none}</div>`}
+    <h2 class="sech">${T.import_last}</h2>${last?importSummaryHtml(last):`<div class="statusline">${T.import_none}</div>`}
     <div class="field"><label for="imp-email">${T.import_email}</label><input id="imp-email" type="email" maxlength="120" autocomplete="off"></div>
     <div class="field"><label for="imp-pass">${T.import_pass}</label><input id="imp-pass" type="password" maxlength="200" autocomplete="off"></div>
     <div id="imp-out"></div>

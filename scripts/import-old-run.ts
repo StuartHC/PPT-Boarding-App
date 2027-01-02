@@ -1,5 +1,5 @@
 import { sql } from "../src/lib/db";
-import { previewImport, runAutoImport, runImport } from "../src/lib/import-old";
+import { previewImport, runImport } from "../src/lib/import-old";
 
 const email = "fixture@example.com";
 const password = "fixture-password-not-real";
@@ -60,10 +60,6 @@ if (Number(snaps[0]?.n || 0) < 1) fail("snapshot missing");
 const again = await runImport("production", "test", email, password);
 if (again.clientsNew || again.petsNew || again.bookingsNew || again.notesNew) fail("second import was not idempotent");
 
-await sql("delete from import_state where key = 'old-app-auto'");
-await runAutoImport();
-const flag = await sql<{ value: string }>("select value from import_state where key = 'old-app-auto'");
-if (flag[0]?.value !== "done") fail("auto import flag was not set");
 const audit = await sql<{ detail: string }>("select detail from audit_log where action = 'import-old-app' order by at desc limit 1");
 if (!audit.length) fail("audit missing");
 if ((audit[0].detail || "").includes(password) || (audit[0].detail || "").includes(email)) fail("audit stored credentials");

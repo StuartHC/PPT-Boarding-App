@@ -1,6 +1,6 @@
 import { writeAudit } from "@/src/lib/audit";
 import { gate, json } from "@/src/lib/guard";
-import { previewImport, readAutoState, readSummary, runAutoImport, runImport, summaryText } from "@/src/lib/import-old";
+import { previewImport, readSummary, runImport, summaryText } from "@/src/lib/import-old";
 import { readBody } from "@/src/lib/validate";
 
 export const runtime = "nodejs";
@@ -14,8 +14,7 @@ export async function GET(request: Request) {
   const opened = await gate(request);
   if (!opened.ok) return opened.response;
   if (!adminReady(opened)) return json({ error: "Only an admin with a PIN can open the import" }, 403);
-  await runAutoImport();
-  return json({ summary: await readSummary(), auto: await readAutoState() });
+  return json({ summary: await readSummary() });
 }
 
 export async function POST(request: Request) {
