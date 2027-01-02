@@ -1547,12 +1547,13 @@ function plannerVisible(c){
   return planFilt==='busy'?busy:!busy&&!c.off&&!oosCage(c.id);
 }
 function plannerCell(c,day){
-  if(c.off)return `<div class="pcell off" aria-hidden="true"></div>`;
-  if(oosCage(c.id))return `<div class="pcell oos">${T.oos_cell}</div>`;
+  const today=day===TODAY?' todaycol':'';
+  if(c.off)return `<div class="pcell off${today}" aria-hidden="true"></div>`;
+  if(oosCage(c.id))return `<div class="pcell oos${today}">${T.oos_cell}</div>`;
   const here=staysOn(c.id,day),out=staysOut(c.id,day);
-  if(here.length||out.length)return `<div class="pcell under" aria-hidden="true"></div>`;
-  if(c.res)return `<div class="pcell resv">${esc(c.res)}</div>`;
-  return `<button type="button" class="pcell free${day===TODAY?' todaycol':''}" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
+  if(here.length||out.length)return `<div class="pcell under${today}" aria-hidden="true"></div>`;
+  if(c.res)return `<div class="pcell resv${today}">${esc(c.res)}</div>`;
+  return `<button type="button" class="pcell free${today}" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
 }
 function barMarks(b,g,narrow){
   const pets=bPets(b);
@@ -1610,7 +1611,7 @@ function viewCal(){
   </div>
   <div class="plan-scroll" id="calScroll"><div class="planner view-${calView}" style="--days:${span}">
   <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
-  ${calView==='month'?`<div class="prow caprow"><div class="plab">${T.capacity}</div>${days.map(d=>{const x=availShare(d);return `<div class="pcap ${x.tone}">${x.free<=0?T.cap_full:x.pct+'%'}</div>`}).join('')}</div>`:''}</div>`;
+  ${calView==='month'?`<div class="prow caprow"><div class="plab">${T.capacity}</div>${days.map(d=>{const x=availShare(d);return `<div class="pcap ${x.tone}${d===TODAY?' todaycol':''}">${x.free<=0?T.cap_full:x.pct+'%'}</div>`}).join('')}</div>`:''}</div>`;
   ZONES[sp].forEach(z=>{
     const shut=collapsedZones.has(z);
     h+=`<button type="button" class="pzone" data-act="zonefold" data-z="${z}" aria-expanded="${shut?'false':'true'}"><span>${shut?'▸':'▾'} ${T['z_'+z]}</span></button>`;
