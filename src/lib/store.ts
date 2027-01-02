@@ -1,5 +1,5 @@
 import { sql, withTx } from "./db";
-import { segsOverlap as nightsSegsOverlap } from "./overlap";
+import { madridToday, moveFromDay, segsOverlap as nightsSegsOverlap } from "./overlap";
 import { loadOffice, notifyNewBooking } from "./office";
 import { stayLocked, writeAudit } from "./audit";
 import { canCorrect } from "./guard";
@@ -853,7 +853,7 @@ function splitSegs(segs: Seg[], from: string, to: string, cage: string): Seg[] {
 }
 
 function segsOverlap(a: Seg[], b: Seg[]): boolean {
-  return nightsSegsOverlap(a, b);
+  return nightsSegsOverlap(a, b, madridToday());
 }
 
 export async function moveKennel(gate: Ok, body: Record<string, unknown>): Promise<Response> {
@@ -878,7 +878,8 @@ export async function moveKennel(gate: Ok, body: Record<string, unknown>): Promi
     if (Array.isArray(body.segs)) next = readSegs(body.segs, start, end, rows[0].cage);
     else {
       const cage = typeof body.cage === "string" && CAGES.has(body.cage) ? body.cage : null;
-      const from = body.from == null || body.from === "" ? start : day(body.from);
+      const asked = body.from == null || body.from === "" ? start : day(body.from);
+      const from = asked ? moveFromDay(start, asked, madridToday()) : null;
       const to = body.to == null || body.to === "" ? end : day(body.to);
       if (!cage || !from || !to || from < start || to > end || to <= from) return json({ error: "Check the kennel and dates" }, 400);
       next = splitSegs(current, from, to, cage);

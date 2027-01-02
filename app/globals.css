@@ -86,8 +86,8 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0 0 2px;text-wrap
 .mover .tx span{color:var(--muted);font-size:12px}
 .mover .btn.sm{font-size:13px;font-weight:700;text-transform:none;letter-spacing:0}
 .timerow{grid-column:1/-1}
-.timerow label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-weight:700}
-.timerow label span{flex:1 1 auto;min-width:0}
+.timerow label{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:12px;color:var(--muted);font-weight:700}
+.timerow label span{flex:0 0 auto;min-width:0}
 .timerow input{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink);width:7.6em;min-height:32px;flex:0 0 7.6em}
 .kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media (min-width:680px){.kgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
