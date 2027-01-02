@@ -90,6 +90,7 @@ en:{
   undo:'Undo',   overlap_yes:'Continue planning', overlap_flag:'Overlap', overlap_swap:'Swap kennels',
   overlap_q:'Kennel overlap: this kennel already has a booking for these dates. Continue planning or cancel?',
   cap_full:'FULL', cap_line:(free,occ,pct)=>`${free} available · ${occ} occupied · ${pct}%`, avail_short:'avail',
+  cap_available:n=>`${n} available`, cap_full_pct:pct=>`${pct}% full`,
   plan_saved:'Kennel moves saved', plan_overlap:'These kennel moves still overlap. Move one dog before saving.',
   move_from:'From date', move_to_date:'To date (optional)', move_part:'Leave the dates blank to move the whole stay. A part move keeps the original check-in and check-out.',
   m_family:'Another family is in that kennel those nights',
@@ -234,6 +235,7 @@ es:{
   undo:'Deshacer',   overlap_yes:'Seguir planificando', overlap_flag:'Solape', overlap_swap:'Intercambiar jaulas',
   overlap_q:'Solapamiento de jaula: esta jaula ya tiene una reserva en estas fechas. ¿Seguir planificando o cancelar?',
   cap_full:'COMPLETO', cap_line:(free,occ,pct)=>`${free} libres · ${occ} ocupadas · ${pct}%`, avail_short:'libres',
+  cap_available:n=>`${n} disponibles`, cap_full_pct:pct=>`${pct}% lleno`,
   plan_saved:'Cambios de jaula guardados', plan_overlap:'Estos cambios de jaula siguen solapados. Mueve un perro antes de guardar.',
   move_from:'Desde', move_to_date:'Hasta (opcional)', move_part:'Deja las fechas en blanco para mover toda la estancia. Un traslado parcial no cambia la entrada ni la salida.',
   m_family:'En esa jaula hay otra familia esas noches',
@@ -1244,10 +1246,10 @@ function viewToday(){
   const long=fmtLong(day);
   const siteN=cnt(site)+(sp==='dog'?LUCY.length:0),expN=cnt(exp)+(sp==='dog'?LUCY.length:0);
   const free=freeCount(day,sp),total=cagesOf(sp).filter(c=>!oosCage(c.id)).length,occ=Math.max(0,total-free),pct=total?Math.round(occ*100/total):0;
-  let h=`<div class="todaydash"><div class="daynav"><button type="button" class="darrow" data-act="dayprev" aria-label="${T.day_prev}">‹</button><h1>${T.today}</h1><button type="button" class="darrow" data-act="daynext" aria-label="${T.day_next}">›</button></div>
-  <div class="todaymini">${[-1,0,1].map(n=>{const d=add(day,n);return `<button type="button" class="${d===day?'on':''}" data-act="dayset" data-d="${d}"><b>${fmt(d)}</b><small>${freeCount(d,sp)} ${T.avail_short}</small></button>`}).join('')}</div>
-  <div class="capbar ${free<=0?'full':''}"><span>${free<=0?T.cap_full:`${free} ${T.avail_short}`} · ${fmt(day)} · ${T.Sp[sp]} · ${pct}%</span><i><b style="width:${pct}%"></b></i></div>
-  <p><button type="button" class="linkbtn" data-view="kennels">${T.qa_kennels}</button> · <button type="button" class="linkbtn" data-view="cal">${T.tab_cal}</button></p>
+  let h=`<div class="todaydash"><div class="todayhead"><h1>${onToday?T.today:cap(long)}</h1>${onToday?`<p class="todaylong">${cap(long)}</p>`:''}</div>
+  <div class="daystrip"><button type="button" class="darrow" data-act="dayprev" aria-label="${T.day_prev}">‹</button><div class="todaymini">${[-1,0,1].map(n=>{const d=add(day,n),f=freeCount(d,sp),t=cagesOf(sp).filter(c=>!oosCage(c.id)).length,p=t?Math.round(Math.max(0,t-f)*100/t):0;return `<button type="button" class="${d===day?'on':''}" data-act="dayset" data-d="${d}"><b>${fmt(d)}</b><small>${f} ${T.avail_short}</small><i><b style="width:${p}%"></b></i></button>`}).join('')}</div><button type="button" class="darrow" data-act="daynext" aria-label="${T.day_next}">›</button></div>
+  <div class="capcard ${free<=0?'full':''}"><strong>${free<=0?T.cap_full:T.cap_available(free)}</strong><span>${fmt(day)} · ${T.Sp[sp]} · ${T.cap_full_pct(pct)}</span></div>
+  <p class="todaylinks"><button type="button" class="linkbtn" data-view="kennels">${T.qa_kennels}</button><button type="button" class="linkbtn" data-view="cal">${T.tab_cal}</button></p>
   <h2>${onToday?T.arriving:T.arriving_on}</h2>${ins.length?ins.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,b.start)))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_in}</div>`}
   <h2>${onToday?T.leaving:T.leaving_on}</h2>${outs.length?outs.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,add(b.end,-1))))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_out}</div>`}
   <h2>${T.card_site}</h2>${site.length?site.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,day)))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_stay}</div>`}
