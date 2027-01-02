@@ -16,7 +16,7 @@ en:{
   monl:['January','February','March','April','May','June','July','August','September','October','November','December'],
   cal_tap:'Tap a stay to open it. To change its kennel, open it and use “Move”, or hold and drag it.',
   planner:'Booking planner', days_n:n=>`${n} days`, month:'Month', month_pick:'Choose a month', available:'Available', due_out:'Due out', pet_out:n=>`${n} out`,
-  view_day:'Day', view_3:'3 days', view_week:'Week', view_month:'Month', pick_date:'Go to date', filt_free:'Available', filt_busy:'Occupied', zone_hide:'Hide', zone_show:'Show',
+  view_day:'Day', view_3:'3 days', view_7:'7 days', view_week:'Week', view_month:'Month', capacity:'Capacity', pick_date:'Go to date', filt_free:'Available', filt_busy:'Occupied', zone_hide:'Hide', zone_show:'Show',
   book_here:'Book this kennel', oos_cell:'Out of service', tap_book:'Tap a free date to start a booking.',
   lg_booked:'Booked', lg_free:'Free', lg_due:'Due out', lg_alert_s:'Alert', cal_prev:'Previous days', cal_next:'Next days',
   prev:'Earlier', next:'Later', today:'Today', day_prev:'Previous day', day_next:'Next day',
@@ -161,7 +161,7 @@ es:{
   monl:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
   cal_tap:'Toca una estancia para abrirla. Para cambiarla de jaula, ábrela y usa «Mover», o mantenla pulsada y arrástrala.',
   planner:'Planificador', days_n:n=>`${n} días`, month:'Mes', month_pick:'Elegir mes', available:'Libres', due_out:'Sale', pet_out:n=>`${n} sale`,
-  view_day:'Día', view_3:'3 días', view_week:'Semana', view_month:'Mes', pick_date:'Ir a una fecha', filt_free:'Libres', filt_busy:'Ocupadas', zone_hide:'Ocultar', zone_show:'Mostrar',
+  view_day:'Día', view_3:'3 días', view_7:'7 días', view_week:'Semana', view_month:'Mes', capacity:'Capacidad', pick_date:'Ir a una fecha', filt_free:'Libres', filt_busy:'Ocupadas', zone_hide:'Ocultar', zone_show:'Mostrar',
   book_here:'Reservar esta jaula', oos_cell:'Fuera de servicio', tap_book:'Toca una fecha libre para empezar una reserva.',
   lg_booked:'Reservado', lg_free:'Libre', lg_due:'Sale', lg_alert_s:'Alerta', cal_prev:'Días anteriores', cal_next:'Días siguientes',
   prev:'Antes', next:'Después', today:'Hoy', day_prev:'Día anterior', day_next:'Día siguiente',
@@ -776,8 +776,9 @@ let calRevealToday=true;
 let calJump=null;
 let calFocus=TODAY;
 let calKeepFocus=false;
-let calView=LS.get('ppt.calview')||(typeof innerWidth==='number'&&innerWidth>=720?'week':'3');
-if(!['day','3','week','month'].includes(calView))calView='3';
+let calView=LS.get('ppt.calview')||(typeof innerWidth==='number'&&innerWidth>=720?'7':'3');
+if(calView==='week'||calView==='day')calView=calView==='week'?'7':'3';
+if(!['3','7','month'].includes(calView))calView='3';
 let planFilt='';
 let collapsedZones=(()=>{try{return new Set(JSON.parse(LS.get('ppt.zones')||'[]'))}catch(e){return new Set()}})();
 let calScrollLeft=0;
@@ -1324,7 +1325,30 @@ function viewToday(){
 /* ---------- Calendar ---------- */
 function monthStart(day){const d=parse(day);return iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)))}
 function shiftMonth(day,n){const d=parse(day);return iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)))}
-function calSpan(){return calDays}
+function calSpan(){return plannerDays().length}
+function plannerDays(){
+  const days=[];
+  if(calView==='month'){
+    const start=monthStart(calFocus),end=add(shiftMonth(start,1),-1);
+    for(let d=start;d<=end;d=add(d,1))days.push(d);
+    return days;
+  }
+  const n=calView==='7'?7:3;
+  for(let i=0;i<n;i++){const d=add(calFocus,i);if(d<=calEnd)days.push(d)}
+  return days.length?days:[calFocus];
+}
+function planRangeLabel(){
+  const days=plannerDays(),a=parse(days[0]),b=parse(days[days.length-1]);
+  if(calView==='month')return `${cap(T.monl[a.getUTCMonth()])} ${a.getUTCFullYear()}`;
+  if(a.getUTCMonth()===b.getUTCMonth())return `${a.getUTCDate()}–${b.getUTCDate()} ${T.mon[a.getUTCMonth()]}`;
+  return `${a.getUTCDate()} ${T.mon[a.getUTCMonth()]} – ${b.getUTCDate()} ${T.mon[b.getUTCMonth()]}`;
+}
+function availShare(day){
+  const total=cagesOf(sp).filter(c=>!c.off&&!oosCage(c.id)).length;
+  const free=freeCount(day,sp);
+  const pct=total?Math.round(free*100/total):0;
+  return {free,pct,tone:free<=0?'full':pct<25?'near':'ok'};
+}
 function dayLabel(d){const dt=parse(d);return `${dt.getUTCDate()} ${T.mon[dt.getUTCMonth()]}`}
 function monthPillLabel(day){
   const d=parse(day),y0=parse(TODAY).getUTCFullYear();
@@ -1349,9 +1373,8 @@ function calDayInView(){
   return days[i].dataset.d||TODAY;
 }
 function syncMonthPill(){
-  const day=calDayInView();
-  const pill=$('#monthPill');if(pill)pill.textContent=monthPillLabel(day);
-  const jump=$('#cal-date');if(jump&&jump.value!==day)jump.value=day;
+  const pill=$('#monthPill');if(pill)pill.textContent=planRangeLabel();
+  const jump=$('#cal-date');if(jump&&jump.value!==calFocus)jump.value=calFocus;
 }
 function pinBarNames(){
   const sc=$('#calScroll');if(!sc)return;
@@ -1382,7 +1405,7 @@ function calScrollToDay(day){
   if(day<calStart)day=calStart;
   if(day>calEnd)day=calEnd;
   const btn=sc.querySelector('.pday[data-d="'+day+'"]');
-  if(!btn)return;
+  if(!btn){if(day!==calFocus){calFocus=day;calKeepFocus=true;render()}return}
   const scRect=sc.getBoundingClientRect(),btnRect=btn.getBoundingClientRect();
   sc.scrollLeft=Math.max(0,sc.scrollLeft+btnRect.left-scRect.left-calLabW(sc)-6);
   calScrollLeft=sc.scrollLeft;
@@ -1467,13 +1490,14 @@ function stayBars(c,days){
   }).join('');
 }
 function viewCal(){
-  const span=calSpan();
-  const days=[];for(let i=0;i<span;i++)days.push(add(calStart,i));
+  const days=plannerDays();
+  const span=days.length;
   CALIX=staysIndex();
-  const views=[['day',T.view_day],['3',T.view_3],['week',T.view_week],['month',T.view_month]];
+  const views=[['3',T.view_3],['7',T.view_7],['month',T.view_month]];
   const free=freeCount(calFocus,sp),total=cagesOf(sp).filter(c=>!c.off&&!oosCage(c.id)).length,occ=Math.max(0,total-free),pct=total?Math.round(occ*100/total):0;
   const tone=free<=0?'full':free<=Math.max(1,Math.round(total*0.2))?'near':'';
-  let h=`${spSwitch()}<div class="plan-head"><button type="button" class="darrow" data-act="calshift" data-n="-1" aria-label="${T.day_prev}">‹</button><button type="button" class="monthpill" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${monthPillLabel(calFocus)}</button><label class="datejump"><input id="cal-date" type="date" value="${calFocus}" min="${calStart}" max="${calEnd}"></label><select class="viewdrop" data-viewdrop aria-label="${T.planner}">${views.map(([k,lab])=>`<option value="${k}"${calView===k?' selected':''}>${lab}</option>`).join('')}</select><button type="button" class="menubtn" data-act="planfilter" aria-label="${T.filt_free}">▽</button><button type="button" class="darrow" data-act="calshift" data-n="1" aria-label="${T.day_next}">›</button><button type="button" class="btn sm" data-act="caltoday">${T.today}</button></div>
+  let h=`<div class="plan-species">${spSwitch()}</div><div class="plan-bar"><button type="button" class="darrow" data-act="calshift" data-n="-1" aria-label="${T.day_prev}">‹</button><button type="button" class="plan-date" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${planRangeLabel()}</button><button type="button" class="darrow" data-act="calshift" data-n="1" aria-label="${T.day_next}">›</button><div class="viewseg" role="group" aria-label="${T.planner}">${views.map(([k,lab])=>`<button type="button" data-act="calview" data-v="${k}" aria-pressed="${calView===k}">${lab}</button>`).join('')}</div></div>
+  <div class="plan-sub"><button type="button" class="btn sm" data-act="caltoday">${T.today}</button><button type="button" class="menubtn" data-act="planfilter" aria-label="${T.filt_free}">▽</button><input id="cal-date" type="date" value="${calFocus}" min="${calStart}" max="${calEnd}" hidden></div>
   <div class="capbar ${tone}"><span>${free<=0?T.cap_full:T.cap_line(free,occ,pct)}</span><i><b style="width:${pct}%"></b></i></div>
   ${planDraft?`<div class="planbar"><button type="button" class="btn primary" data-act="plansave">${T.save}</button><button type="button" class="btn" data-act="planundo">${T.undo}</button><button type="button" class="btn" data-act="plandiscard">${T.cancel}</button></div>`:''}
   <div class="plan-tools" id="planFilt" hidden>
@@ -1485,7 +1509,8 @@ function viewCal(){
   </div>
   <div class="plan-scroll" id="calScroll"><div class="planner view-${calView}" style="--days:${span}">
   <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}<small>${freeCount(d,sp)} ${T.avail_short}</small></button>`).join('')}</div>
-  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav${d===TODAY?' today':''}">${freeCount(d,sp)}</div>`).join('')}</div></div>`;
+  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav${d===TODAY?' today':''}">${freeCount(d,sp)}</div>`).join('')}</div>
+  ${calView==='month'?`<div class="prow caprow"><div class="plab">${T.capacity}</div>${days.map(d=>{const x=availShare(d);return `<div class="pcap ${x.tone}">${x.free<=0?T.cap_full:x.pct+'%'}</div>`}).join('')}</div>`:''}</div>`;
   ZONES[sp].forEach(z=>{
     const shut=collapsedZones.has(z);
     h+=`<button type="button" class="pzone" data-act="zonefold" data-z="${z}" aria-expanded="${shut?'false':'true'}"><span>${shut?'▸':'▾'} ${T['z_'+z]}</span></button>`;
@@ -2324,7 +2349,7 @@ function calPanEnd(){
   if(sc)sc.classList.remove('panning');
   if(!sc||lock!=='x'){if(sc&&lock==='y')sc.scrollLeft=from;scrollingUntil=Date.now()+450;setTimeout(afterCalScroll,470);return}
   cacheCalPitch();
-  const maxDays=calView==='week'?3:4;
+  const maxDays=calView==='7'?3:4;
   const dir=vx<-0.12?1:vx>0.12?-1:0;
   let left=sc.scrollLeft;
   if(dir)left+=dir*Math.min(maxDays,Math.max(1,Math.round(Math.abs(vx)*2)))*calPitch;
@@ -2460,7 +2485,7 @@ document.addEventListener('click',e=>{
       let day=D.d;if(day<calStart)day=calStart;
       calFocus=day;calScrollToDay(day);{const jump=$('#cal-date');if(jump)jump.value=day}break}
     case 'caltoday':calFocus=TODAY;calScrollToDay(TODAY);{const jump=$('#cal-date');if(jump)jump.value=TODAY}break;
-    case 'calshift':{const day=add(calFocus,Number(D.n)||0);calFocus=day<calStart?calStart:day>calEnd?calEnd:day;calScrollToDay(calFocus);render()}break;
+    case 'calshift':{const step=calView==='month'?0:calView==='7'?7:3;let day=calView==='month'?shiftMonth(monthStart(calFocus),Number(D.n)||0):add(calFocus,(Number(D.n)||0)*step);if(day<calStart)day=calStart;if(day>calEnd)day=calEnd;calFocus=day;calKeepFocus=true;render()}break;
     case 'planfilter':{const box=$('#planFilt');if(box)box.hidden=!box.hidden}break;
     case 'plansave':savePlan();break;
     case 'planundo':undoKennelMove();break;
@@ -2469,7 +2494,7 @@ document.addEventListener('click',e=>{
     case 'moremenu':{const menu=$('#userMenu');if(menu)menu.hidden=!menu.hidden}break;
     case 'dayset':setBoardDay(D.d);break;
     case 'calview':
-      if(['day','3','week','month'].includes(D.v)){calView=D.v;LS.set('ppt.calview',calView);calKeepFocus=true;render()}
+      if(['3','7','month'].includes(D.v)){calView=D.v;LS.set('ppt.calview',calView);calKeepFocus=true;render()}
       break;
     case 'planfilt':planFilt=D.f||'';render();break;
     case 'zonefold':{

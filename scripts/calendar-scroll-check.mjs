@@ -84,7 +84,15 @@ try {
   }
   if (after.docY > 1) throw new Error("Calendar page scrolled after refresh");
 
-  await page.selectOption("[data-viewdrop]", "week");
+  for (const [view, count] of [["3", 3], ["7", 7], ["month", 0]]) {
+    await page.click(`[data-act="calview"][data-v="${view}"]`);
+    await page.waitForSelector("#calScroll");
+    const shown = await page.evaluate(() => document.querySelectorAll(".pday").length);
+    if (view !== "month" && shown !== count) throw new Error(view + " view showed " + shown + " days");
+    if (view === "month" && (shown < 28 || shown > 31)) throw new Error("Month view showed " + shown + " days");
+    if (view === "month" && await page.locator(".pcap").count() !== shown) throw new Error("Month capacity row is missing");
+  }
+  await page.click('[data-act="calview"][data-v="7"]');
   await page.waitForSelector("#calScroll");
   await page.waitForTimeout(200);
   const gridBox = await page.locator("#calScroll").boundingBox();
@@ -131,6 +139,22 @@ try {
   });
   if (Math.abs(upward.left - sideways.left) > 2) throw new Error("Vertical swipe also moved sideways: " + JSON.stringify({ sideways, upward }));
   if (upward.top <= beforeUp + 8) throw new Error("Vertical swipe did not move the kennel rows: " + JSON.stringify({ beforeUp, upward }));
+
+  for (const view of ["3", "month"]) {
+    await page.click(`[data-act="calview"][data-v="${view}"]`);
+    await page.waitForSelector("#calScroll");
+    const state = await page.evaluate(() => {
+      const doc = document.scrollingElement;
+      const grid = document.getElementById("calScroll");
+      const lab = grid.querySelector(".plab").getBoundingClientRect();
+      const days = [...grid.querySelectorAll(".pday")];
+      const gap = Math.min(...days.map((day) => Math.abs(day.getBoundingClientRect().left - lab.right)));
+      return { docY: doc.scrollHeight - doc.clientHeight, snap: getComputedStyle(grid).scrollSnapType, overscroll: getComputedStyle(grid).overscrollBehavior, gap, days: days.length };
+    });
+    if (state.docY > 1) throw new Error(view + " view let the page scroll");
+    if (!String(state.snap).includes("mandatory") || state.overscroll !== "none") throw new Error(view + " view lost snap or overscroll lock: " + JSON.stringify(state));
+    if (view === "3" && state.gap > 8) throw new Error("3 day view is not aligned: " + JSON.stringify(state));
+  }
 
   console.log("calendar scroll check passed", { before, kept, after, sideways, upward });
 } finally {
