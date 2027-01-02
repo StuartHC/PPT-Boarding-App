@@ -4,7 +4,7 @@ import { readSession } from "./session";
 export type Realm = "production" | "preview";
 
 export type Gate =
-  | { ok: true; label: string; email: string; realm: Realm; admin: boolean; role: "admin" | "manager" | "staff"; pinOk: boolean; pinSetup: boolean; pinEpoch: number }
+  | { ok: true; label: string; email: string; realm: Realm; admin: boolean; adminProfile: boolean; role: "admin" | "manager" | "staff"; pinOk: boolean; pinSetup: boolean; pinEpoch: number }
   | { ok: false; response: Response };
 
 const PRIVATE = { "cache-control": "private, no-store" };
@@ -50,9 +50,9 @@ export async function gate(request: Request, needStaff = true): Promise<Gate> {
     const elevated = assigned === "admin" || assigned === "manager";
     const pinOk = !elevated || (session.pinOk && session.pinEpoch === Number(rows[0].pin_epoch));
     const role = pinOk ? assigned : "staff";
-    return { ok: true, label, email, realm: "production", admin: role === "admin", role, pinOk, pinSetup: elevated && !rows[0].pin_hash, pinEpoch: Number(rows[0].pin_epoch) || 1 };
+    return { ok: true, label, email, realm: "production", admin: role === "admin", adminProfile: assigned === "admin", role, pinOk, pinSetup: elevated && !rows[0].pin_hash, pinEpoch: Number(rows[0].pin_epoch) || 1 };
   }
-  return { ok: true, label, email, realm: "production", admin: false, role: "staff", pinOk: false, pinSetup: false, pinEpoch: 0 };
+  return { ok: true, label, email, realm: "production", admin: false, adminProfile: false, role: "staff", pinOk: false, pinSetup: false, pinEpoch: 0 };
 }
 
 export function canCorrect(role: string): boolean {
