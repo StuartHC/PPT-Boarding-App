@@ -3,7 +3,7 @@
    ============================================================ */
 const I18N={
 en:{
-  sub:'Boarding', tab_today:'Today', tab_cal:'Planner', tab_new:'New stay', tab_clients:'Clients', tab_more:'More',
+  sub:'Boarding', tab_today:'Today', tab_cal:'Planner', tab_new:'New stay', tab_clients:'Clients', tab_more:'More', tab_crate:'Crate',
   Sp:{dog:'Dogs',cat:'Cats'}, sp1:{dog:'Dog',cat:'Cat'}, spn:{dog:['dog','dogs'],cat:['cat','cats']}, sp_pick:'Dogs or cats',
   big:'Larger text',
   cage:'Kennel', wood:'Wood', rec2:'Rec 2', rec1:'Rec 1', large:'Large', catk:'Cat kennel',
@@ -152,7 +152,7 @@ en:{
   busy_start:'Loading…', busy_login:'Signing in…', busy_load:'Updating…', busy_save:'Saving…',
 },
 es:{
-  sub:'Boarding', tab_today:'Hoy', tab_cal:'Planificador', tab_new:'Nueva', tab_clients:'Clientes', tab_more:'Más',
+  sub:'Boarding', tab_today:'Hoy', tab_cal:'Planificador', tab_new:'Nueva', tab_clients:'Clientes', tab_more:'Más', tab_crate:'Cajas',
   Sp:{dog:'Perros',cat:'Gatos'}, sp1:{dog:'Perro',cat:'Gato'}, spn:{dog:['perro','perros'],cat:['gato','gatos']}, sp_pick:'Perros o gatos',
   big:'Texto más grande',
   cage:'Jaula', wood:'Madera', rec2:'Rec 2', rec1:'Rec 1', large:'Grande', catk:'Jaula gato',
@@ -930,7 +930,7 @@ function chrome(){
   let box=$('#staffbtns');
   if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
   const unread=Store.user?noticeList().filter(n=>!noticeReads.has(n.key)).length:0;
-  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="searchopen">${T.search_all}</button><button type="button" data-view="clients">${T.tab_clients}</button><button type="button" data-view="kennels">${T.qa_kennels}</button><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}${Store.adminProfile?`<button type="button" data-act="importopen">${T.import_old}</button>`:''}<button type="button" data-act="big">${T.big}</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><span class="hint" style="padding:4px 8px 0">${T.theme}</span><div class="themeseg" role="group" aria-label="${T.theme}">${['light','dark','auto'].map(k=>`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${(LS.get('ppt.theme')||'auto')===k}">${T['theme_'+k]}</button>`).join('')}</div><button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button><span class="hint" style="padding:4px 8px 0">Build 55</span></div>`:'';
+  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="searchopen">${T.search_all}</button><button type="button" data-view="clients">${T.tab_clients}</button><button type="button" data-view="kennels">${T.qa_kennels}</button><button type="button" data-act="office">${T.office}</button>${(Store.admin||Store.role==='manager')?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}${Store.adminProfile?`<button type="button" data-act="importopen">${T.import_old}</button>`:''}${(Store.role==='admin'||Store.role==='manager'||Store.user==='Stuart'||Store.user==='Lucy'||Store.user==='James Parsons')?`<button type="button" data-act="crateimport">${lang==='es'?'Importar datos de cajas':'Import crate data'}</button>`:''}<button type="button" data-act="big">${T.big}</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><span class="hint" style="padding:4px 8px 0">${T.theme}</span><div class="themeseg" role="group" aria-label="${T.theme}">${['light','dark','auto'].map(k=>`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${(LS.get('ppt.theme')||'auto')===k}">${T['theme_'+k]}</button>`).join('')}</div><button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button><span class="hint" style="padding:4px 8px 0">Build 55</span></div>`:'';
 }
 function passwordView(note){
   return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
@@ -1120,7 +1120,7 @@ function render(){
   const tab=$(`.tab[data-view="${view}"]`);if(tab)tab.setAttribute('aria-current','page');
   document.body.classList.toggle('calview',view==='cal');
   document.body.classList.toggle('todayview',view==='today');
-  document.body.classList.toggle('pageview',view==='new'||view==='clients'||view==='kennels'||view==='office');
+  document.body.classList.toggle('pageview',view==='new'||view==='clients'||view==='kennels'||view==='office'||view==='crate');
   try{history.replaceState(null,'','#'+view)}catch(e){}
   if(view==='today')main.innerHTML=viewToday();
   if(view==='cal')main.innerHTML=viewCal();
@@ -1128,6 +1128,7 @@ function render(){
   if(view==='clients'){main.innerHTML=viewClients();clientList()}
   if(view==='kennels')main.innerHTML=viewKennels();
   if(view==='office')main.innerHTML=viewOffice();
+  if(view==='crate'&&Store.user){main.innerHTML='<p class="sub">Crate</p>';window.CrateHost={lang};const s=document.createElement('script');s.src='/crate.js?v=2';document.body.appendChild(s)}
   chrome();
   if(view==='cal'){
     const sc2=$('#calScroll');
@@ -2632,6 +2633,12 @@ document.addEventListener('click',e=>{
     case 'plandiscard':discardPlan();break;
     case 'swapkennel':swapKennels(D.b2);break;
     case 'moremenu':{const menu=$('#userMenu');if(menu)menu.hidden=!menu.hidden}break;
+    case 'crateimport':{
+      const name=prompt(lang==='es'?'Nombre en crate-stock':'crate-stock name');
+      const pin=prompt(lang==='es'?'PIN de crate-stock':'crate-stock PIN');
+      if(!name||!pin)break;
+      fetch('/api/crate/import',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({name,pin})}).then(r=>r.json()).then(d=>{if(d.error)toast(d.error,true);else toast((lang==='es'?'Importado: ':'Imported: ')+d.crates+' / '+d.movements+' / '+d.jobs)}).catch(()=>toast('Could not import',true));
+    }break;
     case 'dayset':setBoardDay(D.d);break;
     case 'calview':
       if(['3','7','month'].includes(D.v)){calView=D.v;LS.set('ppt.calview',calView);calKeepFocus=true;render()}

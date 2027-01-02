@@ -748,3 +748,11 @@ main.fade{animation:fadein 150ms ease-out}
   #sheetRoot.closing .sheet{opacity:0}
   .toast,.toast.in,.toast.out{transform:none}
 }
+.cratesub{display:flex;gap:8px;overflow:auto;margin:8px 0}
+.cratesub button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-weight:800}
+.cratesub button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.crategrid{display:grid;gap:10px}
+.cratecard.out{border-color:#c0392b}
+.qtyrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.qtyrow button{width:40px;height:40px;border-radius:12px;border:1px solid #d5deea;background:#fff;font-size:20px}
+.buildcard{touch-action:pan-y}

@@ -35,6 +35,8 @@ export async function withTx<T>(fn: (query: Query) => Promise<T>): Promise<T> {
   return db.transaction(async (tx) => fn(async (text, params = []) => (await tx.query(text, params)).rows as never));
 }
 
+export const withTransaction = withTx;
+
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
