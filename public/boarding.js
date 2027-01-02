@@ -19,7 +19,7 @@ en:{
   view_day:'Day', view_3:'3 days', view_7:'7 days', view_week:'Week', view_month:'Month', capacity:'Capacity', pick_date:'Go to date', filt_free:'Available', filt_busy:'Occupied', zone_hide:'Hide', zone_show:'Show',
   book_here:'Book this kennel', oos_cell:'Out of service', tap_book:'Tap a free date to start a booking.',
   lg_booked:'Booked', lg_free:'Free', lg_due:'Due out', lg_alert_s:'Alert', cal_prev:'Previous days', cal_next:'Next days',
-  prev:'Earlier', next:'Later', today:'Today', day_prev:'Previous day', day_next:'Next day',
+  prev:'Earlier', next:'Later', today:'Today', today_mark:'TODAY', day_prev:'Previous day', day_next:'Next day',
   day_sub:{dog:d=>`Dog kennels on ${d}.`,cat:d=>`Cat kennels on ${d}.`},
   night_n:{dog:'Dogs that night',cat:'Cats that night'}, free_night:'Free kennels that night',
   arriving_on:'Arriving', leaving_on:'Leaving', nobody_in_on:'Nobody arriving that day.', nobody_out_on:'Nobody leaving that day.', nobody_stay_on:'Nobody else staying that night.',
@@ -168,7 +168,7 @@ es:{
   view_day:'Día', view_3:'3 días', view_7:'7 días', view_week:'Semana', view_month:'Mes', capacity:'Capacidad', pick_date:'Ir a una fecha', filt_free:'Libres', filt_busy:'Ocupadas', zone_hide:'Ocultar', zone_show:'Mostrar',
   book_here:'Reservar esta jaula', oos_cell:'Fuera de servicio', tap_book:'Toca una fecha libre para empezar una reserva.',
   lg_booked:'Reservado', lg_free:'Libre', lg_due:'Sale', lg_alert_s:'Alerta', cal_prev:'Días anteriores', cal_next:'Días siguientes',
-  prev:'Antes', next:'Después', today:'Hoy', day_prev:'Día anterior', day_next:'Día siguiente',
+  prev:'Antes', next:'Después', today:'Hoy', today_mark:'HOY', day_prev:'Día anterior', day_next:'Día siguiente',
   day_sub:{dog:d=>`Jaulas de perros el ${d}.`,cat:d=>`Jaulas de gatos el ${d}.`},
   night_n:{dog:'Perros esa noche',cat:'Gatos esa noche'}, free_night:'Jaulas libres esa noche',
   arriving_on:'Entran', leaving_on:'Salen', nobody_in_on:'Nadie entra ese día.', nobody_out_on:'Nadie sale ese día.', nobody_stay_on:'Nadie más se queda esa noche.',
@@ -1457,9 +1457,21 @@ function calDayInView(){
   const i=Math.max(0,Math.min(days.length-1,Math.round(sc.scrollLeft/calPitch)));
   return days[i].dataset.d||TODAY;
 }
+function plannerToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function placeTodayBand(){
+  const planner=document.querySelector('.planner');if(!planner)return;
+  const cell=planner.querySelector('.date-cell.is-today');
+  if(!cell){planner.classList.remove('has-today');return}
+  const box=planner.getBoundingClientRect(),chip=cell.getBoundingClientRect();
+  planner.style.setProperty('--today-left',`${chip.left-box.left}px`);
+  planner.style.setProperty('--today-width',`${chip.width}px`);
+  planner.style.setProperty('--today-height',`${planner.scrollHeight}px`);
+  planner.classList.add('has-today');
+}
 function syncMonthPill(){
   const pill=$('#monthPill');if(pill)pill.textContent=planRangeLabel();
   const jump=$('#cal-date');if(jump&&jump.value!==calFocus)jump.value=calFocus;
+  placeTodayBand();
 }
 function pinBarNames(){
   const sc=$('#calScroll');if(!sc)return;
@@ -1490,7 +1502,7 @@ function calScrollToDay(day){
   const sc=$('#calScroll');if(!sc)return;
   if(day<calStart)day=calStart;
   if(day>calEnd)day=calEnd;
-  const btn=sc.querySelector('.pday[data-d="'+day+'"]');
+  const btn=sc.querySelector('.pday[data-d="'+day+'"],.date-cell[data-d="'+day+'"]');
   if(!btn){calFocus=day;calKeepFocus=true;render();return}
   const scRect=sc.getBoundingClientRect(),btnRect=btn.getBoundingClientRect();
   sc.scrollLeft=Math.max(0,sc.scrollLeft+btnRect.left-scRect.left-calLabW(sc)-6);
@@ -1557,13 +1569,13 @@ function plannerVisible(c){
   return planFilt==='busy'?busy:!busy&&!c.off&&!oosCage(c.id);
 }
 function plannerCell(c,day){
-  const today=day===TODAY?' todaycol':'';
-  if(c.off)return `<div class="pcell off${today}" aria-hidden="true"></div>`;
-  if(oosCage(c.id))return `<div class="pcell oos${today}">${T.oos_cell}</div>`;
+  if(c.off)return `<div class="pcell off" aria-hidden="true"></div>`;
+  if(oosCage(c.id))return `<div class="pcell oos">${T.oos_cell}</div>`;
   const here=staysOn(c.id,day),out=staysOut(c.id,day);
-  if(here.length||out.length)return `<div class="pcell under${today}" aria-hidden="true"></div>`;
-  if(c.res)return `<div class="pcell resv${today}">${esc(c.res)}</div>`;
-  return `<button type="button" class="pcell free${today}" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
+  if(here.length)return `<div class="pcell under" aria-hidden="true"></div>`;
+  if(out.length)return `<button type="button" class="pcell due" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.lg_due} ${clabel(c)} ${dayLabel(day)}">${T.lg_due}</button>`;
+  if(c.res)return `<div class="pcell resv">${esc(c.res)}</div>`;
+  return `<button type="button" class="pcell free" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
 }
 function barMarks(b,g,narrow){
   const pets=bPets(b);
@@ -1631,11 +1643,11 @@ function viewCal(){
     </div>
   </div>
   <div class="plan-scroll" id="calScroll"><div class="planner view-${calView}" style="--days:${span}">
-  <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
-  ${calView==='month'?`<div class="prow caprow"><div class="plab">${T.capacity}</div>${days.map(d=>{const x=availShare(d);return `<div class="pcap ${x.tone}${d===TODAY?' todaycol':''}">${x.free<=0?T.cap_full:x.pct+'%'}</div>`}).join('')}</div>`:''}</div>`;
+  <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>d===plannerToday()?`<div class="date-cell is-today" aria-current="date" data-act="calday" data-d="${d}"><span class="today-label">${T.today_mark}</span><span>${dayLabel(d)}</span></div>`:`<button type="button" class="pday date-cell${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
+  ${calView==='month'?`<div class="prow caprow"><div class="plab">${T.capacity}</div>${days.map(d=>{const x=availShare(d);return `<div class="pcap ${x.tone}">${x.free<=0?T.cap_full:x.pct+'%'}</div>`}).join('')}</div>`:''}</div>`;
   ZONES[sp].forEach(z=>{
     const shut=collapsedZones.has(z);
-    h+=`<button type="button" class="pzone" data-act="zonefold" data-z="${z}" aria-expanded="${shut?'false':'true'}"><span>${shut?'▸':'▾'} ${T['z_'+z]}</span></button>`;
+    h+=`<button type="button" class="pzone" data-act="zonefold" data-z="${z}" aria-expanded="${shut?'false':'true'}"><i class="section-bg" aria-hidden="true"></i><span>${shut?'▸':'▾'} ${T['z_'+z]}</span></button>`;
     if(shut)return;
     CAGES.filter(c=>c.zone===z&&plannerVisible(c)).forEach(c=>{
       const oos=oosCage(c.id);
@@ -2500,6 +2512,7 @@ document.addEventListener('pointermove',e=>{
 },{passive:false});
 document.addEventListener('pointerup',e=>{if(drag.bar||drag.active){const was=drag.active;dragEnd(true);if(was)drag.suppressClick=true}});
 document.addEventListener('pointercancel',()=>dragEnd(false));
+window.addEventListener('resize',()=>{if(view==='cal')placeTodayBand()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.bar'))e.preventDefault()});
 const calPan={on:false,lock:'',x:0,y:0,left:0,top:0,lastX:0,lastT:0,vx:0};
 function calPanEnd(){
