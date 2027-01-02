@@ -888,7 +888,7 @@ function applyTheme(choice){
   root.setAttribute('data-theme',t);
   root.setAttribute('data-theme-resolved',dark?'dark':'light');
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',dark?'#284165':'#FFFFFF');
+  if(meta)meta.setAttribute('content',dark?'#363E49':'#E8F0F9');
 }
 function setTheme(choice){
   const t=choice==='light'||choice==='dark'?choice:'auto';
