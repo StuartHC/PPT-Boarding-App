@@ -126,6 +126,8 @@ en:{
   pin_title:'Enter your PIN', pin_set:'Choose a PIN', pin_set_sub:'Admin and manager profiles need a PIN of 4 to 6 digits.', pin_label:'PIN', pin_again:'Repeat PIN', pin_save:'Save PIN', pin_bad:'That PIN is not correct.', pin_need:'Use 4 to 6 digits, and make both PINs the same.', pin_unset:'An admin must set a PIN for this profile first.', pin_staff:'Set PIN', pin_current:'Current PIN',
   theme:'Theme', theme_light:'Light', theme_dark:'Dark', theme_auto:'Auto',
   pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved', role_admin:'Admin', role_manager:'Manager', role_staff:'Kennel staff', role_save:'Save role', stay_locked:'This completed stay is read-only.', correct_reason:'Reason for this correction', audit:'Change history',
+  import_old:'Import from old app', import_sub:'Reads the old boarding app and shows what would be added. The old app is not changed.', import_email:'Old app email', import_pass:'Old app password', import_preview:'Preview', import_now:'Import now', import_done:'Import finished', import_last:'Last import result',
+  import_new:'New', import_matched:'Matched', import_clients:'Clients', import_pets:'Pets', import_stays:'Stays', import_notes:'Notes', import_conflicts:'Conflicts with current stays', import_overlaps:'Overlaps in the old data', import_prod_overlaps:'Overlaps with current stays', import_same:'Same-client shares', import_unmapped:'Unmapped kennels', import_invalid:'Invalid rows',
   search_all:'Search', search_ph:'Client, pet, booking or kennel', search_clients:'Clients', search_pets:'Pets', search_bookings:'Bookings', search_kennels:'Kennels', more_info:'More',
   card_site:'On site now', card_night:'Staying tonight', card_free:'Available', card_care:'Care tasks left',
   qa_new:'New booking', qa_kennels:'Kennel management', qa_care:'Daily care', qa_hand:'Handover',
@@ -273,6 +275,8 @@ es:{
   pin_title:'Escribe tu PIN', pin_set:'Elige un PIN', pin_set_sub:'Los perfiles de admin y encargado necesitan un PIN de 4 a 6 cifras.', pin_label:'PIN', pin_again:'Repite el PIN', pin_save:'Guardar PIN', pin_bad:'Ese PIN no es correcto.', pin_need:'Usa 4 a 6 cifras, y que los dos PIN coincidan.', pin_unset:'Un admin tiene que poner primero un PIN a este perfil.', pin_staff:'Poner PIN', pin_current:'PIN actual',
   theme:'Tema', theme_light:'Claro', theme_dark:'Oscuro', theme_auto:'Auto',
   pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado', role_admin:'Admin', role_manager:'Encargado', role_staff:'Personal de jaulas', role_save:'Guardar puesto', stay_locked:'Esta estancia terminada solo se puede leer.', correct_reason:'Motivo de esta corrección', audit:'Historial de cambios',
+  import_old:'Importar de la app antigua', import_sub:'Lee la app antigua y muestra lo que se añadiría. La app antigua no se modifica.', import_email:'Correo de la app antigua', import_pass:'Contraseña de la app antigua', import_preview:'Vista previa', import_now:'Importar ahora', import_done:'Importación terminada', import_last:'Resultado de la última importación',
+  import_new:'Nuevos', import_matched:'Coinciden', import_clients:'Clientes', import_pets:'Mascotas', import_stays:'Estancias', import_notes:'Notas', import_conflicts:'Choques con estancias actuales', import_overlaps:'Solapes en los datos antiguos', import_prod_overlaps:'Solapes con estancias actuales', import_same:'Mismo cliente', import_unmapped:'Jaulas sin correspondencia', import_invalid:'Filas no válidas',
   search_all:'Buscar', search_ph:'Cliente, mascota, reserva o jaula', search_clients:'Clientes', search_pets:'Mascotas', search_bookings:'Reservas', search_kennels:'Jaulas', more_info:'Más',
   card_site:'En el hotel ahora', card_night:'Se quedan esta noche', card_free:'Libres', card_care:'Tareas pendientes',
   qa_new:'Nueva reserva', qa_kennels:'Jaulas', qa_care:'Cuidados del día', qa_hand:'Relevo',
@@ -410,6 +414,8 @@ const Api={
   async login(password){return api('POST','/api/login',{password});},
   async logout(){return api('POST','/api/logout',{});},
   async staff(body){return api('POST','/api/staff',body);},
+  async importStatus(){return api('GET','/api/import');},
+  async importOld(body){return api('POST','/api/import',body);},
   async load(){return api('GET','/api/data');},
   async insertFamily(f){await api('POST','/api/families',famBody(f));},
   async updateFamily(f){await api('PATCH','/api/families',famBody(f));},
@@ -958,7 +964,38 @@ async function openStaffAdmin(){
     <h2 class="sech">${T.staff_pass}</h2>
     <div class="field"><label>${T.staff_current}</label><input id="st-cur" type="password"></div>
     <div class="field"><label>${T.staff_next}</label><input id="st-new" type="password"></div>
-    <div class="actions"><button type="button" class="btn" data-act="staffpass">${T.staff_pass}</button></div>`,'staff');
+    <div class="actions"><button type="button" class="btn" data-act="staffpass">${T.staff_pass}</button></div>
+    ${Store.admin?`<div class="actions"><button type="button" class="btn blue" data-act="importopen">${T.import_old}</button></div>`:''}`,'staff');
+}
+function importSummaryHtml(s){
+  if(!s)return '';
+  const ex=s.examples||{};
+  const line=(label,n)=>`<div class="statusline"><b>${label}</b> ${n}</div>`;
+  const samples=(rows)=>(rows||[]).length?`<p class="hint">${(rows||[]).map(esc).join(' · ')}</p>`:'';
+  return `${line(T.import_clients,`${s.clientsNew||0} ${T.import_new} · ${s.clientsMatched||0} ${T.import_matched}`)}${samples(ex.clientsNew)}
+    ${line(T.import_pets,`${s.petsNew||0} ${T.import_new} · ${s.petsMatched||0} ${T.import_matched}`)}
+    ${line(T.import_stays,`${s.bookingsNew||0} ${T.import_new} · ${s.bookingsMatched||0} ${T.import_matched}`)}
+    ${line(T.import_notes,`${s.notesNew||0} ${T.import_new} · ${s.notesMatched||0} ${T.import_matched}`)}
+    ${line(T.import_conflicts,s.conflicts||0)}${samples(ex.conflicts)}
+    ${line(T.import_overlaps,s.overlapsOld||0)}${line(T.import_prod_overlaps,s.overlapsProduction||0)}${line(T.import_same,s.sameFamilyShares||0)}${samples(ex.overlaps)}
+    ${line(T.import_unmapped,s.unmappedKennels||0)}${samples(ex.unmapped)}
+    ${line(T.import_invalid,s.invalid||0)}${samples(ex.invalid)}`;
+}
+async function openImportOld(summary){
+  if(!Store.admin)return;
+  let last=summary||null;
+  if(!last){try{last=(await Api.importStatus()).summary||null}catch(e){last=null}}
+  sheet(T.import_old,head(T.import_old,T.import_sub,'staff')+`
+    ${last?`<h2 class="sech">${T.import_last}</h2>${importSummaryHtml(last)}`:''}
+    <div class="field"><label for="imp-email">${T.import_email}</label><input id="imp-email" type="email" maxlength="120" autocomplete="off"></div>
+    <div class="field"><label for="imp-pass">${T.import_pass}</label><input id="imp-pass" type="password" maxlength="200" autocomplete="off"></div>
+    <div id="imp-out"></div>
+    <div class="actions"><button type="button" class="btn" data-act="importpreview">${T.import_preview}</button><button type="button" class="btn blue" data-act="importnow">${T.import_now}</button></div>`,'import');
+}
+function importCreds(){
+  const email=(($('#imp-email')||{}).value||'').trim();
+  const password=($('#imp-pass')||{}).value||'';
+  return {email,password};
 }
 function setSp(k){
   if(k===sp)return;
@@ -1992,7 +2029,7 @@ function closeSheet(){
   sheetTimer=setTimeout(()=>{root.innerHTML='';root.classList.remove('closing');sheetTimer=null},200);
 }
 const head=(title,sub,back)=>`<div class="shead"><div>${back?`<button class="btn sm" data-act="back" data-to="${back}" style="margin-bottom:6px">${T.back}</button><br>`:''}<h2>${title}</h2>${sub?`<span class="hint">${sub}</span>`:''}</div><button class="btn sm" data-act="close">${T.close}</button></div>`;
-function goBack(to){const i=to.indexOf(':'),k=to.slice(0,i),id=to.slice(i+1);if(k==='b')openStay(id);else if(k==='c')openClient(id);else if(k==='k')openKennel(id);else closeSheet()}
+function goBack(to){if(to==='staff'){openStaffAdmin().catch(e=>toast(e.message||T.db_err,true));return}const i=to.indexOf(':'),k=to.slice(0,i),id=to.slice(i+1);if(k==='b')openStay(id);else if(k==='c')openClient(id);else if(k==='k')openKennel(id);else closeSheet()}
 
 const OBS_TAGS=['diarrhoea','vomit','eye','paw','noteat','other'];
 const obsOf=id=>observations.filter(o=>o.dog===id).sort((a,b)=>a.at<b.at?1:-1);
@@ -2703,6 +2740,17 @@ document.addEventListener('click',e=>{
     case 'staffpass':
       Api.staff({action:'password',current:($('#st-cur')||{}).value||'',next:($('#st-new')||{}).value||''}).then(()=>{toast(T.staff_saved);closeSheet()}).catch(e=>toast(e.message||T.db_err,true));
       break;
+    case 'importopen':
+      openImportOld().catch(e=>toast(e.message||T.db_err,true));
+      break;
+    case 'importpreview':{
+      const creds=importCreds();
+      Api.importOld({action:'preview',email:creds.email,password:creds.password}).then(r=>{const box=$('#imp-out');if(box)box.innerHTML=importSummaryHtml(r.summary)}).catch(e=>toast(e.message||T.db_err,true));
+      break}
+    case 'importnow':{
+      const creds=importCreds();
+      Api.importOld({action:'import',email:creds.email,password:creds.password}).then(r=>Store.refresh().then(()=>{toast(T.import_done);openImportOld(r.summary)})).catch(e=>toast(e.message||T.db_err,true));
+      break}
   }
 });
 document.addEventListener('input',e=>{
