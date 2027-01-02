@@ -1322,7 +1322,17 @@ function viewToday(){
   <p class="sub">${onToday?T.today_sub[sp]:T.day_sub[sp](long)}</p>${spSwitch()}
   <div class="field searchf"><input id="tq" value="${esc(todayQ)}" placeholder="${T.search_today}" autocomplete="off"></div>
   <div id="tq-hits">${searchHits(todayQ)}</div>
-  <div class="stats compact six">
+  `;
+  const seen=new Set(),pri={red:[],amber:[],blue:[],green:[]};
+  site.concat(ins,outs).forEach(b=>bPets(b).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);const lv=careLevel(p,day);if(lv)pri[lv].push({p,b})}));
+  h+=`<h2>${T.pri_red} · ${T.pri_amber} · ${T.pri_blue} · ${T.pri_green}</h2>`;
+  const any=pri.red.length+pri.amber.length+pri.blue.length+pri.green.length;
+  if(!any)h+=`<div class="empty">${T.pri_none}</div>`;
+  ['red','amber','blue','green'].forEach(lv=>{
+    if(!pri[lv].length)return;
+    h+=`<div class="prigroup ${lv}"><b>${lv==='red'?'⚠':lv==='amber'?'●':lv==='blue'?'ℹ':'✓'} ${T['pri_'+lv]}</b>${pri[lv].map(x=>`<button type="button" class="pri ${lv}" data-act="pet" data-p="${x.p.id}">${petPic(x.p,'pthumb')}<span><b>${esc(x.p.name)}</b> · ${cname(x.b.cage)}<small>${esc(careLine(x.p,day))}</small></span></button>`).join('')}</div>`;
+  });
+  h+=`<div class="stats compact six">
    <button class="stat${todayFocus==='site'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="site"><div class="n">${siteN}</div><div class="t">${T.card_site}</div></button>
    <button class="stat${todayFocus==='night'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="night"><div class="n">${expN}</div><div class="t">${T.card_night}</div></button>
    <button class="stat${todayFocus==='free'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="free"><div class="n">${freeCount(day,sp)}</div><div class="t">${T.card_free}</div></button>
@@ -1337,15 +1347,6 @@ function viewToday(){
    <button type="button" class="btn sm" data-act="goto" data-to="sec-care">${T.qa_care}</button>
    <button type="button" class="btn sm" data-act="goto" data-to="sec-hand">${T.qa_hand}</button>
   </div>`;
-  const seen=new Set(),pri={red:[],amber:[],blue:[],green:[]};
-  site.concat(ins,outs).forEach(b=>bPets(b).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);const lv=careLevel(p,day);if(lv)pri[lv].push({p,b})}));
-  h+=`<h2>${T.pri_red} · ${T.pri_amber} · ${T.pri_blue} · ${T.pri_green}</h2>`;
-  const any=pri.red.length+pri.amber.length+pri.blue.length+pri.green.length;
-  if(!any)h+=`<div class="empty">${T.pri_none}</div>`;
-  ['red','amber','blue','green'].forEach(lv=>{
-    if(!pri[lv].length)return;
-    h+=`<div class="prigroup ${lv}"><b>${lv==='red'?'⚠':lv==='amber'?'●':lv==='blue'?'ℹ':'✓'} ${T['pri_'+lv]}</b>${pri[lv].map(x=>`<button type="button" class="pri ${lv}" data-act="pet" data-p="${x.p.id}">${petPic(x.p,'pthumb')}<span><b>${esc(x.p.name)}</b> · ${cname(x.b.cage)}<small>${esc(careLine(x.p,day))}</small></span></button>`).join('')}</div>`;
-  });
   h+=`<h2 id="sec-kennels">${T.kennels}</h2><div class="kgrid${todayFocus==='free'?' freeonly':''}">`;
   CAGES.filter(c=>c.sp===sp).forEach(c=>{
     const occ=bookings.filter(b=>(cageOn(b,day<b.end?day:add(b.end,-1))===c.id)&&!b.outAt&&(stayOnSite(b,day)||stayExpected(b,day)|| (b.start<=day&&b.end>=day&&!b.outAt)));
