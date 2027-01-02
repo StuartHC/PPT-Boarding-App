@@ -1509,7 +1509,6 @@ function viewCal(){
   </div>
   <div class="plan-scroll" id="calScroll"><div class="planner view-${calView}" style="--days:${span}">
   <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
-  <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav${d===TODAY?' today':''}">${freeCount(d,sp)}</div>`).join('')}</div>
   ${calView==='month'?`<div class="prow caprow"><div class="plab">${T.capacity}</div>${days.map(d=>{const x=availShare(d);return `<div class="pcap ${x.tone}">${x.free<=0?T.cap_full:x.pct+'%'}</div>`}).join('')}</div>`:''}</div>`;
   ZONES[sp].forEach(z=>{
     const shut=collapsedZones.has(z);
