@@ -30,8 +30,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#E8F0F9" },
-    { media: "(prefers-color-scheme: dark)", color: "#284165" },
+    { media: "(prefers-color-scheme: light)", color: "#1F3453" },
+    { media: "(prefers-color-scheme: dark)", color: "#1F3453" },
   ],
 };
 
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var t=localStorage.getItem('ppt.theme')||'auto';if(t!=='light'&&t!=='dark')t='auto';var dark=t==='dark'||(t==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('data-theme-resolved',dark?'dark':'light');}catch(e){}})();",
+              "(function(){try{var t=localStorage.getItem('ppt.theme')||'auto';if(t!=='light'&&t!=='dark')t='auto';var dark=t!=='light';var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('data-theme-resolved',dark?'dark':'light');}catch(e){}})();",
           }}
         />
       </head>

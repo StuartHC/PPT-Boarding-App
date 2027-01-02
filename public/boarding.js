@@ -883,7 +883,7 @@ const spSwitch=()=>`<label class="spdrop"><select data-spdrop aria-label="${T.sp
 const signOutFoot=()=>'';
 function applyTheme(choice){
   const t=choice==='light'||choice==='dark'?choice:'auto';
-  const dark=t==='dark'||(t==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark=t!=='light';
   const root=document.documentElement;
   root.setAttribute('data-theme',t);
   root.setAttribute('data-theme-resolved',dark?'dark':'light');
