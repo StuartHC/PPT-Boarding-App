@@ -1268,8 +1268,8 @@ function moveRow(b,kind){
   return `<div class="mover ${done?'done':'pend'}" id="${kind==='in'?'in':'out'}-${b.id}">
     <button type="button" class="mover-main" data-b="${b.id}">${petPic(bPets(b)[0],'pthumb')}<span class="tx"><b>${esc(names(b))}</b><span>${esc((famById(b.fam)||{}).name||'')} · ${cname(cageOn(b,kind==='in'?b.start:add(b.end,-1)))}${when?` · ${esc(when)}`:''}</span></span></button>
     <span class="chip ${done?'ok':'warn'}">${done?(kind==='in'?T.checked_in:T.checked_out):T.pending}</span>
-    ${done?`<span class="hint">${whoBy?esc(whoBy):''}${stamp?` · ${fmtAt(stamp)}`:''}</span>`:`<button type="button" class="btn sm ${kind==='in'?'blue':'primary'}" data-act="${kind==='in'?'chin':'chout'}" data-b2="${b.id}">${kind==='in'?T.check_in:T.check_out}</button>`}
-    <div class="timerow"><label>${kind==='in'?T.arrive_at:T.collect_at}<input type="time" data-time="${kind}" data-b2="${b.id}" value="${esc(when)}"></label></div>
+    ${done?`<span class="hint">${whoBy?esc(whoBy):''}${stamp?` · ${fmtAt(stamp)}`:''}</span>`:`<button type="button" class="btn sm blue" data-act="${kind==='in'?'chin':'chout'}" data-b2="${b.id}">${kind==='in'?T.check_in:T.check_out}</button>`}
+    <div class="timerow"><label><span>${kind==='in'?T.arrive_at:T.collect_at}</span><input type="time" data-time="${kind}" data-b2="${b.id}" value="${esc(when)}"></label></div>
   </div>`;
 }
 function kennelMoves(id,day){
