@@ -45,6 +45,8 @@ try {
       bodyOverflow: getComputedStyle(document.body).overflow,
       scrollers,
       gridOverflow: getComputedStyle(grid).overscrollBehavior,
+      gridOverflowX: getComputedStyle(grid).overscrollBehaviorX,
+      gridOverflowY: getComputedStyle(grid).overscrollBehaviorY,
       snap: getComputedStyle(grid).scrollSnapType,
     };
   });
@@ -52,7 +54,8 @@ try {
   if (before.docY > 1 || before.docX > 1) throw new Error("Calendar page can scroll: " + JSON.stringify(before));
   if (before.htmlOverflow !== "hidden" || before.bodyOverflow !== "hidden") throw new Error("Calendar html/body still scroll: " + JSON.stringify(before));
   if (before.scrollers.length !== 1 || before.scrollers[0] !== "calScroll") throw new Error("Calendar has extra scrollers: " + JSON.stringify(before));
-  if (before.snap !== "none") throw new Error("Calendar scroll snap is on");
+  if (before.gridOverflowX !== "none" || before.gridOverflowY !== "none") throw new Error("Calendar overscroll is not locked: " + JSON.stringify(before));
+  if (!String(before.snap).includes("x") || !String(before.snap).includes("mandatory")) throw new Error("Calendar day snap is off: " + JSON.stringify(before));
 
   await page.evaluate(() => {
     const grid = document.getElementById("calScroll");
@@ -80,7 +83,56 @@ try {
     throw new Error("Calendar scroll reset: " + JSON.stringify({ kept, after }));
   }
   if (after.docY > 1) throw new Error("Calendar page scrolled after refresh");
-  console.log("calendar scroll check passed", { before, kept, after });
+
+  await page.click('[data-act="calview"][data-v="week"]');
+  await page.waitForSelector("#calScroll");
+  await page.waitForTimeout(200);
+  const gridBox = await page.locator("#calScroll").boundingBox();
+  if (!gridBox) throw new Error("Week planner is missing");
+  const start = await page.evaluate(() => {
+    const grid = document.getElementById("calScroll");
+    grid.scrollLeft = 0;
+    grid.scrollTop = 40;
+    return { left: grid.scrollLeft, top: grid.scrollTop, pitch: (() => {
+      const days = grid.querySelectorAll(".pday");
+      return days.length > 1 ? days[1].offsetLeft - days[0].offsetLeft : 76;
+    })() };
+  });
+  const originX = gridBox.x + Math.min(gridBox.width - 30, 220);
+  const originY = gridBox.y + Math.min(gridBox.height - 40, 180);
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (x1, y1, x2, y2) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x1, y: y1 }] });
+    for (let i = 1; i <= 10; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x1 + (x2 - x1) * i / 10, y: y1 + (y2 - y1) * i / 10 }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await swipe(originX, originY, originX - 150, originY + 46);
+  await page.waitForTimeout(800);
+  const sideways = await page.evaluate(() => {
+    const grid = document.getElementById("calScroll");
+    const lab = grid.querySelector(".plab").getBoundingClientRect();
+    const days = [...grid.querySelectorAll(".pday")];
+    const gap = Math.min(...days.map((day) => Math.abs(day.getBoundingClientRect().left - lab.right)));
+    return { left: grid.scrollLeft, top: grid.scrollTop, gap };
+  });
+  if (Math.abs(sideways.top - start.top) > 2) throw new Error("Horizontal swipe also moved vertically: " + JSON.stringify({ start, sideways }));
+  if (sideways.left < start.pitch * 0.5) throw new Error("Horizontal swipe did not move the week: " + JSON.stringify({ start, sideways }));
+  if (sideways.left > start.pitch * 4.2) throw new Error("Week swipe flung too far: " + JSON.stringify({ start, sideways }));
+  if (sideways.gap > 8) throw new Error("Week swipe did not snap to a day column: " + JSON.stringify(sideways));
+
+  const beforeUp = await page.evaluate(() => document.getElementById("calScroll").scrollTop);
+  await swipe(originX, originY, originX + 28, originY - 140);
+  await page.waitForTimeout(500);
+  const upward = await page.evaluate(() => {
+    const grid = document.getElementById("calScroll");
+    return { left: grid.scrollLeft, top: grid.scrollTop };
+  });
+  if (Math.abs(upward.left - sideways.left) > 2) throw new Error("Vertical swipe also moved sideways: " + JSON.stringify({ sideways, upward }));
+  if (upward.top <= beforeUp + 8) throw new Error("Vertical swipe did not move the kennel rows: " + JSON.stringify({ beforeUp, upward }));
+
+  console.log("calendar scroll check passed", { before, kept, after, sideways, upward });
 } finally {
   await browser.close();
 }

@@ -434,7 +434,7 @@ const Store={
     const d=await DB.load();
     this._apply(d||{});
   },
-  async refresh(){if(this.pending)return;const done=Busy.start('load');try{this._apply(await DB.load())}catch(e){console.error(e)}finally{done()}},
+  async refresh(quiet){if(this.pending)return;const done=quiet?()=>{}:Busy.start('load');try{this._apply(await DB.load())}catch(e){console.error(e)}finally{done()}},
   /* writes go one after another, in order (a pet must not reach the database before its family) */
   _run(fn){this.pending++;const done=Busy.start('save');this.chain=this.chain.then(fn).catch(e=>{console.error(e);toast(T.db_err+': '+(e.message||e),true);setTimeout(()=>this.refresh().then(softRender),50)}).finally(()=>{this.pending--;done()});return this.chain},
   _new(){return {by:this.user,cAt:new Date().toISOString(),ub:'',uAt:''}},
@@ -956,9 +956,11 @@ function calDataStamp(){
     +pets.map(p=>[p.id,p.name,p.size,p.notes,p.meds,(p.alerts||[]).join(','),p.medStart,p.medEnd].join(':')).join('|')+'|'
     +observations.map(o=>[o.id,o.dog,o.kind,o.at,o.text,(o.tags||[]).join(',')].join(':')).join('|');
 }
+let calRefreshLater=false;
+function calScrollBusy(){return view==='cal'&&(calPan.on||Date.now()<scrollingUntil)}
 function softRender(){
   if(document.getElementById('cfm')||authing||recovering||drag.active||$('#sheetRoot').innerHTML)return;
-  if(Date.now()<scrollingUntil)return;
+  if(calScrollBusy()){calRefreshLater=true;return}
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   const sc=$('#calScroll');if(sc){calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop}
   if(view==='cal'&&calDataStamp()===calStamp)return;
@@ -1348,6 +1350,18 @@ function pinBarNames(){
     const shift=Math.max(0,Math.min(max,hold-barLeft));
     pn.style.transform=shift?`translateX(${shift}px)`:'';
   });
+}
+function calSnapLeft(sc,left){
+  const days=[...sc.querySelectorAll('.pday')];
+  if(!days.length)return Math.max(0,left);
+  const lab=calLabW(sc),box=sc.getBoundingClientRect();
+  let best=0,dist=Infinity;
+  days.forEach(btn=>{
+    const want=Math.max(0,sc.scrollLeft+btn.getBoundingClientRect().left-box.left-lab-4);
+    const d=Math.abs(want-left);
+    if(d<dist){dist=d;best=want}
+  });
+  return Math.min(Math.max(0,sc.scrollWidth-sc.clientWidth),best);
 }
 function calScrollToDay(day){
   const sc=$('#calScroll');if(!sc)return;
@@ -2183,6 +2197,7 @@ const ghostAt=(g,e)=>{g.style.transform=`translate3d(${e.clientX}px,${e.clientY}
 function dragStart(e){
   const bar=drag.bar;const b=bookings.find(x=>x.id===bar.dataset.b);if(!b||!canEditStay(b))return;
   drag.active=true;drag.b=b;drag.from=bar.dataset.from||b.start;drag.to=bar.dataset.to||b.end;document.body.classList.add('dragging');
+  calPan.on=false;calPan.lock='';const panSc=$('#calScroll');if(panSc)panSc.classList.remove('panning');
   bar.classList.remove('press');bar.classList.add('lift');
   const g=bar.cloneNode(true);g.classList.add('ghost');g.classList.remove('lift','press','arrive','cl','cr','half','l0','l1');g.style.left='0';g.style.top='0';ghostAt(g,e);g.style.width=Math.min(bar.offsetWidth,220)+'px';g.style.height='36px';g.style.fontSize='13px';
   document.body.appendChild(g);drag.ghost=g;
@@ -2245,7 +2260,64 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{if(drag.bar||drag.active){const was=drag.active;dragEnd(true);if(was)drag.suppressClick=true}});
 document.addEventListener('pointercancel',()=>dragEnd(false));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.bar'))e.preventDefault()});
-document.addEventListener('touchmove',e=>{if(drag.active)e.preventDefault()},{passive:false});
+const calPan={on:false,lock:'',x:0,y:0,left:0,top:0,lastX:0,lastT:0,vx:0};
+function calPanEnd(){
+  if(!calPan.on)return;
+  const sc=$('#calScroll'),lock=calPan.lock,vx=calPan.vx,from=calPan.left;
+  calPan.on=false;calPan.lock='';
+  if(sc)sc.classList.remove('panning');
+  if(!sc||lock!=='x'){if(sc&&lock==='y')sc.scrollLeft=from;scrollingUntil=Date.now()+450;setTimeout(afterCalScroll,470);return}
+  cacheCalPitch();
+  const maxDays=calView==='week'?3:4;
+  const dir=vx<-0.12?1:vx>0.12?-1:0;
+  let left=sc.scrollLeft;
+  if(dir)left+=dir*Math.min(maxDays,Math.max(1,Math.round(Math.abs(vx)*2)))*calPitch;
+  const start=calSnapLeft(sc,from);
+  left=Math.max(start-maxDays*calPitch,Math.min(start+maxDays*calPitch,left));
+  sc.scrollTo({left:calSnapLeft(sc,left),behavior:'smooth'});
+  scrollingUntil=Date.now()+700;
+  setTimeout(afterCalScroll,720);
+}
+function afterCalScroll(){
+  if(calScrollBusy())return;
+  syncMonthPill();pinBarNames();
+  if(!calRefreshLater)return;
+  calRefreshLater=false;
+  Store.refresh(true).then(softRender);
+}
+document.addEventListener('touchstart',e=>{
+  if(view!=='cal'||e.touches.length!==1||drag.active||!e.target.closest('#calScroll')){if(e.touches.length!==1)calPan.on=false;return}
+  const sc=$('#calScroll');if(!sc)return;
+  sc.classList.add('panning');
+  calPan.on=true;calPan.lock='';calPan.x=calPan.lastX=e.touches[0].clientX;calPan.y=e.touches[0].clientY;
+  calPan.left=sc.scrollLeft;calPan.top=sc.scrollTop;calPan.lastT=Date.now();calPan.vx=0;
+  scrollingUntil=Date.now()+1500;
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(drag.active){e.preventDefault();return}
+  if(!calPan.on||e.touches.length!==1)return;
+  const sc=$('#calScroll');if(!sc)return;
+  const x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-calPan.x,dy=y-calPan.y;
+  if(!calPan.lock){
+    if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+    calPan.lock=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+  }
+  e.preventDefault();
+  if(calPan.lock==='x'){
+    const now=Date.now(),dt=Math.max(1,now-calPan.lastT);
+    calPan.vx=(x-calPan.lastX)/dt;calPan.lastX=x;calPan.lastT=now;
+    const max=Math.max(0,sc.scrollWidth-sc.clientWidth);
+    sc.scrollLeft=Math.max(0,Math.min(max,calPan.left-dx));
+    sc.scrollTop=calPan.top;
+  }else{
+    const maxY=Math.max(0,sc.scrollHeight-sc.clientHeight);
+    sc.scrollTop=Math.max(0,Math.min(maxY,calPan.top-dy));
+    sc.scrollLeft=calPan.left;
+  }
+  scrollingUntil=Date.now()+1500;
+},{passive:false});
+document.addEventListener('touchend',calPanEnd,{passive:true});
+document.addEventListener('touchcancel',calPanEnd,{passive:true});
 document.addEventListener('touchstart',()=>{},{passive:true});   /* iPhone only shows :active (the pressed look) when a touchstart listener exists */
 let daySwipe=null;
 document.addEventListener('touchstart',e=>{
@@ -2264,10 +2336,15 @@ document.addEventListener('scroll',e=>{
   scrollingUntil=Date.now()+700;
   const sc=e.target&&e.target.id==='calScroll'?e.target:null;
   if(!sc)return;
+  if(calPan.lock==='y')sc.scrollLeft=calPan.left;
+  if(calPan.lock==='x')sc.scrollTop=calPan.top;
+  const maxX=Math.max(0,sc.scrollWidth-sc.clientWidth),maxY=Math.max(0,sc.scrollHeight-sc.clientHeight);
+  if(sc.scrollLeft<0)sc.scrollLeft=0;else if(sc.scrollLeft>maxX)sc.scrollLeft=maxX;
+  if(sc.scrollTop<0)sc.scrollTop=0;else if(sc.scrollTop>maxY)sc.scrollTop=maxY;
   calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop;
   if(drag.timer){clearTimeout(drag.timer);drag.timer=null;if(drag.bar){drag.bar.classList.remove('press');drag.bar=null}}
   clearTimeout(calScrollIdle);
-  calScrollIdle=setTimeout(()=>{syncMonthPill();pinBarNames()},140);
+  calScrollIdle=setTimeout(()=>{afterCalScroll()},140);
 },{passive:true,capture:true});
 
 
@@ -2556,7 +2633,7 @@ document.addEventListener('keydown',e=>{
 let syncOn=false;
 function startSync(){
   if(syncOn)return;syncOn=true;
-  const tick=async()=>{if(document.hidden||saving||authing||recovering)return;await Store.refresh();softRender()};
+  const tick=async()=>{if(document.hidden||saving||authing||recovering)return;if(calScrollBusy()){calRefreshLater=true;return}await Store.refresh(true);softRender()};
   setInterval(tick,30000);
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('focus',tick);
