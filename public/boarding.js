@@ -423,7 +423,7 @@ const Api={
 let DB=Api;
 
 const Store={
-  user:'', pending:0, chain:Promise.resolve(),
+  user:'', pending:0, chain:Promise.resolve(), _load:null,
   _apply(d){
     families=(d.families||[]).map(f=>Object.assign({phone:'',emergencyName:'',emergencyPhone:''},f));
     pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:'',photo:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
@@ -440,7 +440,13 @@ const Store={
     const d=await DB.load();
     this._apply(d||{});
   },
-  async refresh(quiet){if(this.pending)return;const done=quiet?()=>{}:Busy.start('load');try{this._apply(await DB.load())}catch(e){console.error(e)}finally{done()}},
+  async refresh(quiet){
+    if(this.pending)return;
+    if(this._load)return this._load;
+    const done=quiet?()=>{}:Busy.start('load');
+    this._load=(async()=>{try{this._apply(await DB.load())}catch(e){console.error(e)}finally{done();this._load=null}})();
+    return this._load;
+  },
   /* writes go one after another, in order (a pet must not reach the database before its family) */
   _run(fn){this.pending++;const done=Busy.start('save');this.chain=this.chain.then(fn).catch(e=>{console.error(e);toast(T.db_err+': '+(e.message||e),true);setTimeout(()=>this.refresh().then(softRender),50)}).finally(()=>{this.pending--;done()});return this.chain},
   _new(){return {by:this.user,cAt:new Date().toISOString(),ub:'',uAt:''}},
@@ -1392,10 +1398,10 @@ function pinBarNames(){
 function calSnapLeft(sc,left){
   const days=[...sc.querySelectorAll('.pday')];
   if(!days.length)return Math.max(0,left);
-  const lab=calLabW(sc),box=sc.getBoundingClientRect();
+  const lab=calLabW(sc);
   let best=0,dist=Infinity;
   days.forEach(btn=>{
-    const want=Math.max(0,sc.scrollLeft+btn.getBoundingClientRect().left-box.left-lab-4);
+    const want=Math.max(0,btn.offsetLeft-lab-4);
     const d=Math.abs(want-left);
     if(d<dist){dist=d;best=want}
   });
@@ -1406,7 +1412,7 @@ function calScrollToDay(day){
   if(day<calStart)day=calStart;
   if(day>calEnd)day=calEnd;
   const btn=sc.querySelector('.pday[data-d="'+day+'"]');
-  if(!btn){if(day!==calFocus){calFocus=day;calKeepFocus=true;render()}return}
+  if(!btn){calFocus=day;calKeepFocus=true;render();return}
   const scRect=sc.getBoundingClientRect(),btnRect=btn.getBoundingClientRect();
   sc.scrollLeft=Math.max(0,sc.scrollLeft+btnRect.left-scRect.left-calLabW(sc)-6);
   calScrollLeft=sc.scrollLeft;
@@ -2359,20 +2365,9 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.bar'))e.preven
 const calPan={on:false,lock:'',x:0,y:0,left:0,top:0,lastX:0,lastT:0,vx:0};
 function calPanEnd(){
   if(!calPan.on)return;
-  const sc=$('#calScroll'),lock=calPan.lock,vx=calPan.vx,from=calPan.left;
   calPan.on=false;calPan.lock='';
-  if(sc)sc.classList.remove('panning');
-  if(!sc||lock!=='x'){if(sc&&lock==='y')sc.scrollLeft=from;scrollingUntil=Date.now()+450;setTimeout(afterCalScroll,470);return}
-  cacheCalPitch();
-  const maxDays=calView==='7'?3:4;
-  const dir=vx<-0.12?1:vx>0.12?-1:0;
-  let left=sc.scrollLeft;
-  if(dir)left+=dir*Math.min(maxDays,Math.max(1,Math.round(Math.abs(vx)*2)))*calPitch;
-  const start=calSnapLeft(sc,from);
-  left=Math.max(start-maxDays*calPitch,Math.min(start+maxDays*calPitch,left));
-  sc.scrollTo({left:calSnapLeft(sc,left),behavior:'smooth'});
-  scrollingUntil=Date.now()+700;
-  setTimeout(afterCalScroll,720);
+  scrollingUntil=Date.now()+450;
+  setTimeout(afterCalScroll,470);
 }
 function afterCalScroll(){
   if(calScrollBusy())return;
@@ -2384,32 +2379,13 @@ function afterCalScroll(){
 document.addEventListener('touchstart',e=>{
   if(view!=='cal'||e.touches.length!==1||drag.active||!e.target.closest('#calScroll')){if(e.touches.length!==1)calPan.on=false;return}
   const sc=$('#calScroll');if(!sc)return;
-  sc.classList.add('panning');
-  calPan.on=true;calPan.lock='';calPan.x=calPan.lastX=e.touches[0].clientX;calPan.y=e.touches[0].clientY;
-  calPan.left=sc.scrollLeft;calPan.top=sc.scrollTop;calPan.lastT=Date.now();calPan.vx=0;
+  calPan.on=true;calPan.lock='';calPan.x=e.touches[0].clientX;calPan.y=e.touches[0].clientY;
+  calPan.left=sc.scrollLeft;calPan.top=sc.scrollTop;
   scrollingUntil=Date.now()+1500;
 },{passive:true});
 document.addEventListener('touchmove',e=>{
   if(drag.active){e.preventDefault();return}
   if(!calPan.on||e.touches.length!==1)return;
-  const sc=$('#calScroll');if(!sc)return;
-  const x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-calPan.x,dy=y-calPan.y;
-  if(!calPan.lock){
-    if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
-    calPan.lock=Math.abs(dx)>=Math.abs(dy)?'x':'y';
-  }
-  e.preventDefault();
-  if(calPan.lock==='x'){
-    const now=Date.now(),dt=Math.max(1,now-calPan.lastT);
-    calPan.vx=(x-calPan.lastX)/dt;calPan.lastX=x;calPan.lastT=now;
-    const max=Math.max(0,sc.scrollWidth-sc.clientWidth);
-    sc.scrollLeft=Math.max(0,Math.min(max,calPan.left-dx));
-    sc.scrollTop=calPan.top;
-  }else{
-    const maxY=Math.max(0,sc.scrollHeight-sc.clientHeight);
-    sc.scrollTop=Math.max(0,Math.min(maxY,calPan.top-dy));
-    sc.scrollLeft=calPan.left;
-  }
   scrollingUntil=Date.now()+1500;
 },{passive:false});
 document.addEventListener('touchend',calPanEnd,{passive:true});
@@ -2432,15 +2408,10 @@ document.addEventListener('scroll',e=>{
   scrollingUntil=Date.now()+700;
   const sc=e.target&&e.target.id==='calScroll'?e.target:null;
   if(!sc)return;
-  if(calPan.lock==='y')sc.scrollLeft=calPan.left;
-  if(calPan.lock==='x')sc.scrollTop=calPan.top;
-  const maxX=Math.max(0,sc.scrollWidth-sc.clientWidth),maxY=Math.max(0,sc.scrollHeight-sc.clientHeight);
-  if(sc.scrollLeft<0)sc.scrollLeft=0;else if(sc.scrollLeft>maxX)sc.scrollLeft=maxX;
-  if(sc.scrollTop<0)sc.scrollTop=0;else if(sc.scrollTop>maxY)sc.scrollTop=maxY;
   calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop;
   if(drag.timer){clearTimeout(drag.timer);drag.timer=null;if(drag.bar){drag.bar.classList.remove('press');drag.bar=null}}
   clearTimeout(calScrollIdle);
-  calScrollIdle=setTimeout(()=>{afterCalScroll()},140);
+  calScrollIdle=setTimeout(()=>{afterCalScroll()},180);
 },{passive:true,capture:true});
 
 
@@ -2449,6 +2420,8 @@ document.addEventListener('scroll',e=>{
    ============================================================ */
 document.addEventListener('click',e=>{
   if(drag.suppressClick){drag.suppressClick=false;e.preventDefault();return}
+  const menu=$('#userMenu');
+  if(menu&&!menu.hidden&&!e.target.closest('#userMenu,[data-act="usermenu"],[data-act="moremenu"]'))menu.hidden=true;
   const t=e.target.closest('[data-view],[data-act],[data-b],[data-lang]');if(!t)return;
   const D=t.dataset,a=D.act;
   if(D.lang){setLang(D.lang);return}
