@@ -888,7 +888,7 @@ function applyTheme(choice){
   root.setAttribute('data-theme',t);
   root.setAttribute('data-theme-resolved',dark?'dark':'light');
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',dark?'#363E49':'#E8F0F9');
+  if(meta)meta.setAttribute('content',dark?'#1F3453':'#E8F0F9');
 }
 function setTheme(choice){
   const t=choice==='light'||choice==='dark'?choice:'auto';
@@ -1466,7 +1466,7 @@ function plannerCell(c,day){
   const here=staysOn(c.id,day),out=staysOut(c.id,day);
   if(here.length||out.length)return `<div class="pcell under" aria-hidden="true"></div>`;
   if(c.res)return `<div class="pcell resv">${esc(c.res)}</div>`;
-  return `<button type="button" class="pcell free${day===TODAY?' todaycol':''}" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}"><i class="freedot" aria-hidden="true"></i></button>`;
+  return `<button type="button" class="pcell free${day===TODAY?' todaycol':''}" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
 }
 function stayBars(c,days){
   if(c.off||oosCage(c.id)||!days.length)return '';
@@ -1508,7 +1508,7 @@ function viewCal(){
     </div>
   </div>
   <div class="plan-scroll" id="calScroll"><div class="planner view-${calView}" style="--days:${span}">
-  <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}<small>${freeCount(d,sp)} ${T.avail_short}</small></button>`).join('')}</div>
+  <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
   <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav${d===TODAY?' today':''}">${freeCount(d,sp)}</div>`).join('')}</div>
   ${calView==='month'?`<div class="prow caprow"><div class="plab">${T.capacity}</div>${days.map(d=>{const x=availShare(d);return `<div class="pcap ${x.tone}">${x.free<=0?T.cap_full:x.pct+'%'}</div>`}).join('')}</div>`:''}</div>`;
   ZONES[sp].forEach(z=>{
@@ -1522,7 +1522,7 @@ function viewCal(){
   });
   CALIX=null;
   return h+`</div></div>
-  <details class="fold"><summary>${T.more_info}</summary><p class="hint">${T.tap_book}</p><div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div></details>`;
+  <div class="plegend"><span><i class="sw book"></i>${T.lg_booked}</span><span><i class="sw free"></i>${T.lg_free}</span><span><i class="sw due"></i>${T.lg_due}</span><span><i class="alertx">✚</i>${T.lg_alert_s}</span></div>`;
 }
 /* the folded "what fits" list remembers if it was open */
 let fitOpen=false;
