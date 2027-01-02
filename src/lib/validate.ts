@@ -39,6 +39,12 @@ export function clip(value: unknown, max: number): string | null {
   return value.trim();
 }
 
+/** Phone may contain digits, + and spaces, and must include at least 9 digits. */
+export function phoneOk(value: string): boolean {
+  if (!value || !/^[+\d ]+$/.test(value)) return false;
+  return value.replace(/\D/g, "").length >= 9;
+}
+
 export function day(value: unknown): string | null {
   if (typeof value !== "string" || !DAY.test(value)) return null;
   const [year, month, date] = value.split("-").map(Number);
