@@ -84,7 +84,7 @@ try {
   }
   if (after.docY > 1) throw new Error("Calendar page scrolled after refresh");
 
-  await page.click('[data-act="calview"][data-v="week"]');
+  await page.selectOption("[data-viewdrop]", "week");
   await page.waitForSelector("#calScroll");
   await page.waitForTimeout(200);
   const gridBox = await page.locator("#calScroll").boundingBox();

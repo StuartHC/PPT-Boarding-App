@@ -1,4 +1,4 @@
-import { sql } from "./db";
+import { sql, withTx } from "./db";
 import { loadOffice, notifyNewBooking } from "./office";
 import { stayLocked, writeAudit } from "./audit";
 import { canCorrect } from "./guard";
@@ -861,6 +861,87 @@ export async function moveKennel(gate: Ok, body: Record<string, unknown>): Promi
     await writeAudit(gate, "kennel-move", `${fromCage} → ${toCage} · overlap ${overlap ? "yes" : "no"}`, reason);
     return json({ id, cage: primary, segs: next, overlap });
   } catch (error) {
+    return dbError(error, "save");
+  }
+}
+
+export async function saveKennelPlan(gate: Ok, body: Record<string, unknown>): Promise<Response> {
+  const moves = Array.isArray(body.moves) ? body.moves : null;
+  if (!moves || !moves.length || moves.length > 40) return json({ error: "Check the kennel moves" }, 400);
+  try {
+    const prepared: { id: string; next: Seg[]; stamp: string; from: string; reason: string }[] = [];
+    for (const item of moves) {
+      if (!item || typeof item !== "object") return json({ error: "Check the kennel moves" }, 400);
+      const row = item as Record<string, unknown>;
+      const id = uuid(row.id);
+      if (!id) return json({ error: "Check the kennel moves" }, 400);
+      const found = await sql<{ cage: string; cage_segs: unknown; start_date: string; end_date: string; pet_ids: string[]; family_id: string; updated_at: string | null }>(
+        "select cage, cage_segs, start_date, end_date, pet_ids, family_id, updated_at from bookings where id = $1 and realm = $2 and cancelled_at is null",
+        [id, gate.realm],
+      );
+      if (!found.length) return json({ error: "That stay was not found" }, 404);
+      const locked = await stayLocked(gate.realm, id);
+      const reason = clip(row.reason, 200) || "";
+      if (locked && !canCorrect(gate.role)) return json({ error: "Completed stays are read-only" }, 403);
+      if (locked && !reason) return json({ error: "Write a reason for this correction" }, 400);
+      const stamp = textTime(found[0].updated_at);
+      const sent = typeof row.updatedAt === "string" ? row.updatedAt : "";
+      if (stamp !== sent) return json({ error: "Something changed while you were planning. Reload and try again." }, 409);
+      const start = textDay(found[0].start_date);
+      const end = textDay(found[0].end_date);
+      const next = readSegs(row.segs, start, end, found[0].cage);
+      if (!next) return json({ error: "Check the kennel and dates" }, 400);
+      const petIds = textList(found[0].pet_ids);
+      for (const seg of next) {
+        const cats = catCage(seg.cage);
+        const pets = await petsOfFamily(petIds, found[0].family_id, gate.realm);
+        if (pets.some((pet) => (pet.species === "cat") !== cats)) return json({ error: "That kennel does not take these animals" }, 400);
+        const down = await sql<{ out_of_service: boolean }>("select out_of_service from kennel_care where realm = $1 and cage = $2", [gate.realm, seg.cage]);
+        if (down[0]?.out_of_service) return json({ error: "That kennel is out of service" }, 409);
+      }
+      const current = readSegs(typeof found[0].cage_segs === "string" ? JSON.parse(found[0].cage_segs) : found[0].cage_segs, start, end, found[0].cage);
+      prepared.push({
+        id,
+        next,
+        stamp,
+        reason,
+        from: (current || []).map((seg) => `${seg.cage} ${seg.s}–${seg.e}`).join(", "),
+      });
+    }
+    await withTx(async (query) => {
+      for (const move of prepared) {
+        const rows = await query<{ updated_at: string | null }>(
+          "select updated_at from bookings where id = $1 and realm = $2 and cancelled_at is null for update",
+          [move.id, gate.realm],
+        );
+        if (!rows.length || textTime(rows[0].updated_at) !== move.stamp) throw new Error("stale-plan");
+        await query(
+          "update bookings set cage = $1, cage_segs = $2::jsonb, updated_by = $3, updated_at = now() where id = $4 and realm = $5",
+          [move.next[0].cage, JSON.stringify(move.next), gate.label, move.id, gate.realm],
+        );
+      }
+      const live = await query<{ id: string; cage: string; cage_segs: unknown; start_date: string; end_date: string }>(
+        "select id, cage, cage_segs, start_date, end_date from bookings where realm = $1 and cancelled_at is null",
+        [gate.realm],
+      );
+      const parsed = live.map((row) => ({
+        id: row.id,
+        segs: readSegs(typeof row.cage_segs === "string" ? JSON.parse(String(row.cage_segs)) : row.cage_segs, textDay(row.start_date), textDay(row.end_date), row.cage),
+      }));
+      for (let i = 0; i < parsed.length; i++) {
+        for (let j = i + 1; j < parsed.length; j++) {
+          if (parsed[i].segs && parsed[j].segs && segsOverlap(parsed[i].segs!, parsed[j].segs!)) throw new Error("plan-overlap");
+        }
+      }
+    });
+    for (const move of prepared) {
+      await writeAudit(gate, "kennel-move", `${move.from} → ${move.next.map((seg) => `${seg.cage} ${seg.s}–${seg.e}`).join(", ")} · overlap no`, move.reason);
+    }
+    return json({ ok: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "stale-plan") return json({ error: "Something changed while you were planning. Reload and try again." }, 409);
+    if (message === "plan-overlap") return json({ error: "These kennel moves still overlap. Move one dog before saving." }, 409);
     return dbError(error, "save");
   }
 }
