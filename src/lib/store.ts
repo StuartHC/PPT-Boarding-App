@@ -1,4 +1,5 @@
 import { sql, withTx } from "./db";
+import { madridToday, moveFromDay, segsOverlap as nightsSegsOverlap } from "./overlap";
 import { loadOffice, notifyNewBooking } from "./office";
 import { stayLocked, writeAudit } from "./audit";
 import { canCorrect } from "./guard";
@@ -25,9 +26,10 @@ type Ok = Extract<Gate, { ok: true }>;
 function textDay(value: unknown): string {
   if (value == null || value === "") return "";
   if (value instanceof Date) {
-    const year = value.getUTCFullYear();
-    const month = String(value.getUTCMonth() + 1).padStart(2, "0");
-    const date = String(value.getUTCDate()).padStart(2, "0");
+    const utcMidnight = value.getUTCHours() === 0 && value.getUTCMinutes() === 0 && value.getUTCSeconds() === 0;
+    const year = utcMidnight ? value.getUTCFullYear() : value.getFullYear();
+    const month = String((utcMidnight ? value.getUTCMonth() : value.getMonth()) + 1).padStart(2, "0");
+    const date = String(utcMidnight ? value.getUTCDate() : value.getDate()).padStart(2, "0");
     return `${year}-${month}-${date}`;
   }
   const match = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
@@ -56,8 +58,27 @@ function sameIds(a: string[], b: string[]): boolean {
   return left.every((item, index) => item === right[index]);
 }
 
+async function recomputeOverlapFlags(realm: string): Promise<void> {
+  const rows = await sql<{ id: string; cage: string; cage_segs: unknown; start_date: string; end_date: string; overlap_open: boolean }>(
+    "select id, cage, cage_segs, start_date, end_date, overlap_open from bookings where realm = $1 and cancelled_at is null",
+    [realm],
+  );
+  const stays = rows.map((row) => {
+    const start = textDay(row.start_date);
+    const end = textDay(row.end_date);
+    const raw = typeof row.cage_segs === "string" ? JSON.parse(String(row.cage_segs)) : row.cage_segs;
+    return { id: row.id, open: !!row.overlap_open, segs: readSegs(raw, start, end, row.cage) || [{ s: start, e: end, cage: row.cage }] };
+  });
+  for (const stay of stays) {
+    const genuine = stays.some((other) => other.id !== stay.id && segsOverlap(stay.segs, other.segs));
+    if (genuine === stay.open) continue;
+    await sql("update bookings set overlap_open = $1 where id = $2 and realm = $3", [genuine, stay.id, realm]);
+  }
+}
+
 export async function loadAll(realm: string, email = "", role = "staff"): Promise<Response> {
   try {
+    await recomputeOverlapFlags(realm).catch(() => undefined);
     const [families, pets, bookings, observations, kennelCare, careChecks, handover] = await Promise.all([
       sql("select id, name, first_name, surname, phone, emergency_name, emergency_phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
       sql("select id, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, photo, age, weight, vaccine_info, vaccine_expiry, vet_name, vet_phone, created_by, created_at, updated_by, updated_at from pets where realm = $1", [realm]),
@@ -617,14 +638,20 @@ async function stayBlocked(
     [realm, cage],
   );
   if (down[0]?.out_of_service) return "That kennel is out of service";
-  const busy = await sql<{ id: string; family_id: string; mix_fams: string[] | null }>(
-    `select id, family_id, mix_fams from bookings
-     where realm = $1 and cage = $2 and start_date < $3::date and end_date > $4::date
+  const busy = await sql<{ id: string; family_id: string; mix_fams: string[] | null; cage: string; cage_segs: unknown; start_date: string; end_date: string }>(
+    `select id, family_id, mix_fams, cage, cage_segs, start_date, end_date from bookings
+     where realm = $1 and start_date < $2::date and end_date > $3::date
        and cancelled_at is null
-       and ($5::uuid is null or id <> $5::uuid)`,
-    [realm, cage, end, start, exclude],
+       and ($4::uuid is null or id <> $4::uuid)`,
+    [realm, end, start, exclude],
   );
+  const want = [{ s: start, e: end, cage }];
   for (const row of busy) {
+    const startDay = textDay(row.start_date);
+    const endDay = textDay(row.end_date);
+    const rawSegs = typeof row.cage_segs === "string" ? JSON.parse(row.cage_segs) : row.cage_segs;
+    const theirsSegs = readSegs(rawSegs, startDay, endDay, row.cage) || [{ s: startDay, e: endDay, cage: row.cage }];
+    if (!segsOverlap(want, theirsSegs)) continue;
     if (row.family_id === familyId) continue;
     const theirs = textList(row.mix_fams);
     if (mix.includes(row.family_id) || theirs.includes(familyId)) continue;
@@ -826,7 +853,7 @@ function splitSegs(segs: Seg[], from: string, to: string, cage: string): Seg[] {
 }
 
 function segsOverlap(a: Seg[], b: Seg[]): boolean {
-  return a.some((left) => b.some((right) => left.cage === right.cage && left.s < right.e && right.s < left.e));
+  return nightsSegsOverlap(a, b, madridToday());
 }
 
 export async function moveKennel(gate: Ok, body: Record<string, unknown>): Promise<Response> {
@@ -851,7 +878,8 @@ export async function moveKennel(gate: Ok, body: Record<string, unknown>): Promi
     if (Array.isArray(body.segs)) next = readSegs(body.segs, start, end, rows[0].cage);
     else {
       const cage = typeof body.cage === "string" && CAGES.has(body.cage) ? body.cage : null;
-      const from = body.from == null || body.from === "" ? start : day(body.from);
+      const asked = body.from == null || body.from === "" ? start : day(body.from);
+      const from = asked ? moveFromDay(start, asked, madridToday()) : null;
       const to = body.to == null || body.to === "" ? end : day(body.to);
       if (!cage || !from || !to || from < start || to > end || to <= from) return json({ error: "Check the kennel and dates" }, 400);
       next = splitSegs(current, from, to, cage);

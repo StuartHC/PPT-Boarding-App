@@ -439,7 +439,8 @@ const Store={
     families=(d.families||[]).map(f=>Object.assign({phone:'',firstName:'',surname:'',emergencyName:'',emergencyPhone:''},f));
     pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:'',photo:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
     const known=new Set(pets.map(p=>p.id));
-    const allBooks=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,segs:Array.isArray(b.segs)?b.segs:[],start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',inAt:b.inAt||'',inBy:b.inBy||'',outAt:b.outAt||'',outBy:b.outBy||'',arriveTime:b.arriveTime||'',collectTime:b.collectTime||'',price:+b.price||0,deposit:+b.deposit||0,balance:+b.balance||0,cancelledAt:b.cancelledAt||'',cancelledBy:b.cancelledBy||'',cancelReason:b.cancelReason||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
+    const dayOnly=v=>String(v||'').slice(0,10);
+    const allBooks=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,segs:(Array.isArray(b.segs)?b.segs:[]).map(g=>({s:dayOnly(g.s),e:dayOnly(g.e),cage:g.cage})).filter(g=>g.s&&g.e&&g.cage&&g.e>g.s),start:dayOnly(b.start),end:dayOnly(b.end),groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',inAt:b.inAt||'',inBy:b.inBy||'',outAt:b.outAt||'',outBy:b.outBy||'',arriveTime:b.arriveTime||'',collectTime:b.collectTime||'',price:+b.price||0,deposit:+b.deposit||0,balance:+b.balance||0,cancelledAt:b.cancelledAt||'',cancelledBy:b.cancelledBy||'',cancelReason:b.cancelReason||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
     cancelled=allBooks.filter(b=>b.cancelledAt);
     bookings=allBooks.filter(b=>!b.cancelledAt);
     observations=(d.observations||[]).filter(o=>known.has(o.dog)).map(o=>Object.assign({kind:'note',issue:null,status:''},o));
@@ -573,7 +574,7 @@ function canMove(b,cageId){
   return why(CAGE[cageId],bSizes(b),b.fam,b.start,b.end,[],b.id,bLone(b),b.mix||[]);
 }
 /* stays of OTHER families in kennel cid that overlap [s,e) */
-const overlapOthers=(cid,fam,s,e,exclude)=>bookings.filter(o=>o.id!==exclude&&o.fam!==fam&&segsOf(o).some(g=>g.cage===cid&&g.s<e&&g.e>s));
+const overlapOthers=(cid,fam,s,e,exclude)=>{const from=clashStart(s,e);return from?bookings.filter(o=>o.id!==exclude&&o.fam!==fam&&segsOf(o).some(g=>segHits(g,cid,from,e))):[]};
 /* a choice made by hand: {r:null} fits · {r} no (red, no button)
    {r,offer:true,size,fam,fams} the only problems are things a person can approve (dogs only):
      size = dogs bigger than the kennel allows (never in Rec 1) · fam = another (not approved) family, listed in fams
@@ -1499,11 +1500,21 @@ function calScrollToDay(day){
 }
 const segsOf=b=>(b.segs&&b.segs.length)?b.segs:[{s:b.start,e:b.end,cage:b.cage}];
 const cageOn=(b,day)=>{const hit=segsOf(b).find(g=>g.s<=day&&day<g.e);return hit?hit.cage:b.cage};
+/* nights are half-open [start, end): checkout morning is not a night, so A.end === B.start is turnover.
+   Nights before today in Europe/Madrid never count as a clash. */
+const overlapToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const nightsOverlap=(aStart,aEnd,bStart,bEnd)=>aStart<bEnd&&bStart<aEnd;
+const clashStart=(from,to)=>{const day=overlapToday(),s=from<day?day:from;return s<to?s:''};
+const moveFrom=(b,from)=>{const day=overlapToday();return b.start<day&&from<day?day:from};
+const segHits=(g,cid,s,e)=>{const from=clashStart(s,e);return !!from&&g.cage===cid&&nightsOverlap(g.s,g.e,from,e)};
+function nightTaken(cage,day,exclude){
+  if(day<overlapToday())return false;
+  return bookings.some(o=>o.id!==exclude&&segsOf(o).some(h=>h.cage===cage&&h.s<=day&&day<h.e));
+}
 function kennelOverlap(b){
+  const day0=overlapToday();
   return segsOf(b).some(g=>{
-    for(let d=g.s;d<g.e;d=add(d,1)){
-      if(bookings.some(o=>o.id!==b.id&&segsOf(o).some(h=>h.cage===g.cage&&h.s<=d&&d<h.e)))return true;
-    }
+    for(let d=g.s<day0?day0:g.s;d<g.e;d=add(d,1))if(nightTaken(g.cage,d,b.id))return true;
     return false;
   });
 }
@@ -1581,14 +1592,25 @@ function stayBars(c,days){
     const b=x.b,g=x.g;
     const start=g.s<first?first:g.s;
     const end=g.e>rEnd?rEnd:g.e;
-    const i0=Math.max(0,diff(first,start));
-    const i1=Math.min(days.length,diff(first,end)+(g.e<=last?1:0));
-    const span=Math.max(1,i1-i0);
-    const pets=bPets(b),due=b.end===TODAY||b.end===calFocus,over=kennelOverlap(b);
+    const pets=bPets(b),due=b.end===TODAY||b.end===calFocus;
     const names=pets.map(p=>esc(p.name)).join(' + ');
     const lane=lanes.length>1?` lane l${Math.min(x.lane,2)}`:'';
-    const narrow=span<2||(calView==='month'&&span<3);
-    return `<button type="button" class="pbar bar${due?' due':''}${over?' overlap':''}${narrow?' nw':''}${b.id===justMoved?' arrive':''}${lane}" data-b="${b.id}" data-from="${g.s}" data-to="${g.e}" style="left:calc(${i0} * (var(--cell) + var(--gap)));width:calc(${span} * var(--cell) + ${Math.max(0,span-1)} * var(--gap))" aria-label="${esc(pets.map(p=>p.name).join(' + '))}, ${fmt(b.start)} – ${fmt(b.end)}">${barMarks(b,g,narrow)}<span class="pn"><b>${names}</b>${over?`<small>${T.overlap_flag}</small>`:due?`<small>${T.due_out}</small>`:''}</span></button>`;
+    const pieces=[];
+    let run=null;
+    for(let d=start;d<end;d=add(d,1)){
+      const hit=nightTaken(g.cage,d,b.id);
+      if(!run||run.hit!==hit){run={s:d,e:add(d,1),hit};pieces.push(run)}
+      else run.e=add(d,1);
+    }
+    if(!pieces.length)pieces.push({s:start,e:end,hit:false});
+    return pieces.map(p=>{
+      const p0=Math.max(0,diff(first,p.s<first?first:p.s));
+      const p1=Math.min(days.length,diff(first,p.e>rEnd?rEnd:p.e));
+      const pspan=Math.max(1,p1-p0);
+      const narrow=pspan<2||(calView==='month'&&pspan<3);
+      const over=p.hit;
+      return `<button type="button" class="pbar bar${due&&!over?' due':''}${over?' overlap':''}${narrow?' nw':''}${b.id===justMoved?' arrive':''}${lane}" data-b="${b.id}" data-from="${g.s}" data-to="${g.e}" style="left:calc(${p0} * (var(--cell) + var(--gap)));width:calc(${pspan} * var(--cell) + ${Math.max(0,pspan-1)} * var(--gap))" aria-label="${esc(pets.map(p=>p.name).join(' + '))}, ${fmt(b.start)} – ${fmt(b.end)}">${barMarks(b,g,narrow)}<span class="pn"><b>${names}</b>${over?`<small>${T.overlap_flag}</small>`:due?`<small>${T.due_out}</small>`:''}</span></button>`;
+    }).join('');
   }).join('');
 }
 function viewCal(){
@@ -2172,10 +2194,13 @@ function planSnapshot(){
   bookings.forEach(b=>{planDraft[b.id]={cage:b.cage,segs:segsOf(b).map(g=>({...g})),uAt:b.uAt||''}});
 }
 function kennelBusyOn(b,cage,from,to){
-  for(let d=from;d<to;d=add(d,1)){
-    if(bookings.some(o=>o.id!==b.id&&segsOf(o).some(h=>h.cage===cage&&h.s<=d&&d<h.e)))return true;
-  }
+  const start=clashStart(from,to);if(!start)return false;
+  for(let d=start;d<to;d=add(d,1))if(nightTaken(cage,d,b.id))return true;
   return false;
+}
+function overlapNames(b,cage,from,to){
+  const start=clashStart(from,to);if(!start)return [];
+  return bookings.filter(o=>o.id!==b.id&&segsOf(o).some(g=>segHits(g,cage,start,to))).map(o=>names(o));
 }
 function applyKennelMove(b,cage,from,to,overlapOk,segs){
   const before={id:b.id,cage:b.cage,segs:segsOf(b).map(g=>({...g}))};
@@ -2219,8 +2244,9 @@ function savePlan(){
 }
 function swapKennels(id){
   const b=bookings.find(x=>x.id===id),cage=$('#mv')&&$('#mv').value;if(!b||!cage)return;
-  const from=($('#mv-from')&&$('#mv-from').value)||b.start,to=($('#mv-to')&&$('#mv-to').value)||b.end;
-  const others=bookings.filter(o=>o.id!==b.id&&segsOf(o).some(g=>g.cage===cage&&g.s<to&&g.e>from));
+  let from=($('#mv-from')&&$('#mv-from').value)||b.start,to=($('#mv-to')&&$('#mv-to').value)||b.end;
+  from=moveFrom(b,from);
+  const others=bookings.filter(o=>o.id!==b.id&&segsOf(o).some(g=>segHits(g,cage,from,to)));
   if(others.length!==1){toast(T.overlap_q,true);return}
   const o=others[0],mine=cageOn(b,from),theirs=cage;
   if(!canEditStay(b)||!canEditStay(o)){toast(T.stay_locked,true);return}
@@ -2242,7 +2268,7 @@ function swapKennels(id){
 function requestKennelMove(id,cage,from,to){
   const b=bookings.find(x=>x.id===id);if(!b)return false;
   if(!canEditStay(b)){toast(T.stay_locked,true);return false}
-  from=from||b.start;to=to||b.end;
+  from=moveFrom(b,from||b.start);to=to||b.end;
   if(!cage||from<b.start||to>b.end||to<=from){toast(T.err_dates,true);return false}
   const same=segsOf(b).every(g=>g.e<=from||g.s>=to||g.cage===cage);
   if(same){toast(T.m_same,true);return false}
@@ -2251,8 +2277,8 @@ function requestKennelMove(id,cage,from,to){
   if(blocked&&blocked!=='m_full'&&blocked!=='m_same'&&!(overlap&&blocked==='m_family')){toast(T[blocked]||blocked,true);return false}
   const go=()=>applyKennelMove(b,cage,from,to,overlap);
   if(overlap){
-    const other=bookings.find(o=>o.id!==b.id&&segsOf(o).some(g=>g.cage===cage&&g.s<to&&g.e>from));
-    mixPending={q:`${esc(names(b))}${other?` / ${esc(names(other))}`:''} · ${esc(cname(cage))} · ${fmt(from)} – ${fmt(to)}. ${T.overlap_q}`,yes:T.overlap_yes,run:go};
+    const other=overlapNames(b,cage,from,to).join(', ');
+    mixPending={q:`${esc(names(b))}${other?` / ${esc(other)}`:''} · ${esc(cname(cage))} · ${fmt(from)} – ${fmt(to)}. ${T.overlap_q}`,yes:T.overlap_yes,run:go};
     askMix();
     return false;
   }
@@ -2430,9 +2456,9 @@ function dragOver(e){
   if(id!==drag.over){
     document.querySelectorAll('.crow.drop-ok,.crow.drop-bad,.crow.drop-mix').forEach(r=>r.classList.remove('drop-ok','drop-bad','drop-mix'));
     drag.over=id;
-    if(id){const r=canMove(Object.assign({},drag.b,{cage:cageOn(drag.b,drag.from),start:drag.from,end:drag.to}),id);
+    if(id){const from=moveFrom(drag.b,drag.from);const r=canMove(Object.assign({},drag.b,{cage:cageOn(drag.b,from),start:from,end:drag.to}),id);
       if(r==='m_same'){drag.tip.className='dragtip';drag.tip.textContent=T.drag_hint}
-      else if(r==='m_full'||kennelBusyOn(drag.b,id,drag.from,drag.to)){row.classList.add('drop-mix');drag.tip.className='dragtip mix';drag.tip.textContent=T.overlap_flag}
+      else if(r==='m_full'||kennelBusyOn(drag.b,id,from,drag.to)){row.classList.add('drop-mix');drag.tip.className='dragtip mix';drag.tip.textContent=T.overlap_flag}
       else if(r){row.classList.add('drop-bad');drag.tip.className='dragtip bad';drag.tip.textContent=T[r]}
       else{row.classList.add('drop-ok');drag.tip.className='dragtip ok';drag.tip.textContent=T.drop_here(cname(id))}
     }else{drag.tip.className='dragtip';drag.tip.textContent=T.drag_hint}
