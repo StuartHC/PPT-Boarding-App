@@ -540,7 +540,23 @@ export async function runAutoImport(): Promise<void> {
        on conflict (key) do update set value = 'done', summary = $2::jsonb, at = now()`,
       [AUTO_KEY, JSON.stringify(summary)],
     );
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error && error.message === "signin-failed"
+      ? "Could not sign in to the old app"
+      : "Could not read or save the old app data";
     console.error("old-app import failed");
+    await sql(
+      `insert into import_state (key, value, summary, at) values ($1, 'failed', $2::jsonb, now())
+       on conflict (key) do update set value = 'failed', summary = $2::jsonb, at = now()`,
+      [AUTO_KEY, JSON.stringify({ error: message })],
+    ).catch(() => undefined);
   }
+}
+
+export async function readAutoState(): Promise<{ status: string; error: string }> {
+  const rows = await sql<{ value: string; summary: { error?: string } | string }>("select value, summary from import_state where key = $1", [AUTO_KEY]);
+  if (!rows.length) return { status: "pending", error: "" };
+  const raw = rows[0].summary;
+  const summary = typeof raw === "string" ? JSON.parse(raw) as { error?: string } : raw;
+  return { status: rows[0].value || "pending", error: summary?.error || "" };
 }

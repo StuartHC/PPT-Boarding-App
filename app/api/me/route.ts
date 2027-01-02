@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     label: opened.label,
     email: opened.email,
     admin: opened.admin,
+    adminProfile: opened.adminProfile,
     role: opened.role,
     pinOk: opened.pinOk,
     pinSetup: opened.pinSetup,

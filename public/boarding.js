@@ -126,7 +126,7 @@ en:{
   pin_title:'Enter your PIN', pin_set:'Choose a PIN', pin_set_sub:'Admin and manager profiles need a PIN of 4 to 6 digits.', pin_label:'PIN', pin_again:'Repeat PIN', pin_save:'Save PIN', pin_bad:'That PIN is not correct.', pin_need:'Use 4 to 6 digits, and make both PINs the same.', pin_unset:'An admin must set a PIN for this profile first.', pin_staff:'Set PIN', pin_current:'Current PIN',
   theme:'Theme', theme_light:'Light', theme_dark:'Dark', theme_auto:'Auto',
   pick_who:'Who are you?', change_user:'Change user', sign_out:'Sign out', staff_admin:'Staff', staff_add:'Add staff', staff_remove:'Remove', staff_pass:'Change password', staff_current:'Current password', staff_next:'New password', staff_saved:'Saved', role_admin:'Admin', role_manager:'Manager', role_staff:'Kennel staff', role_save:'Save role', stay_locked:'This completed stay is read-only.', correct_reason:'Reason for this correction', audit:'Change history',
-  import_old:'Import from old app', import_sub:'Reads the old boarding app and shows what would be added. The old app is not changed.', import_email:'Old app email', import_pass:'Old app password', import_preview:'Preview', import_now:'Import now', import_done:'Import finished', import_last:'Last import result',
+  import_old:'Import from old app', import_sub:'Reads the old boarding app and shows what would be added. The old app is not changed.', import_email:'Old app email', import_pass:'Old app password', import_preview:'Preview', import_now:'Import now', import_done:'Import finished', import_last:'Last import result', import_pending:'The automatic import has not finished yet.', import_none:'No import result yet.',
   import_new:'New', import_matched:'Matched', import_clients:'Clients', import_pets:'Pets', import_stays:'Stays', import_notes:'Notes', import_conflicts:'Conflicts with current stays', import_overlaps:'Overlaps in the old data', import_prod_overlaps:'Overlaps with current stays', import_same:'Same-client shares', import_unmapped:'Unmapped kennels', import_invalid:'Invalid rows',
   search_all:'Search', search_ph:'Client, pet, booking or kennel', search_clients:'Clients', search_pets:'Pets', search_bookings:'Bookings', search_kennels:'Kennels', more_info:'More',
   card_site:'On site now', card_night:'Staying tonight', card_free:'Available', card_care:'Care tasks left',
@@ -275,6 +275,7 @@ es:{
   pin_title:'Escribe tu PIN', pin_set:'Elige un PIN', pin_set_sub:'Los perfiles de admin y encargado necesitan un PIN de 4 a 6 cifras.', pin_label:'PIN', pin_again:'Repite el PIN', pin_save:'Guardar PIN', pin_bad:'Ese PIN no es correcto.', pin_need:'Usa 4 a 6 cifras, y que los dos PIN coincidan.', pin_unset:'Un admin tiene que poner primero un PIN a este perfil.', pin_staff:'Poner PIN', pin_current:'PIN actual',
   theme:'Tema', theme_light:'Claro', theme_dark:'Oscuro', theme_auto:'Auto',
   pick_who:'¿Quién eres?', change_user:'Cambiar usuario', sign_out:'Salir', staff_admin:'Personal', staff_add:'Añadir', staff_remove:'Quitar', staff_pass:'Cambiar contraseña', staff_current:'Contraseña actual', staff_next:'Contraseña nueva', staff_saved:'Guardado', role_admin:'Admin', role_manager:'Encargado', role_staff:'Personal de jaulas', role_save:'Guardar puesto', stay_locked:'Esta estancia terminada solo se puede leer.', correct_reason:'Motivo de esta corrección', audit:'Historial de cambios',
+  import_pending:'La importación automática aún no ha terminado.', import_none:'Aún no hay resultado de importación.',
   import_old:'Importar de la app antigua', import_sub:'Lee la app antigua y muestra lo que se añadiría. La app antigua no se modifica.', import_email:'Correo de la app antigua', import_pass:'Contraseña de la app antigua', import_preview:'Vista previa', import_now:'Importar ahora', import_done:'Importación terminada', import_last:'Resultado de la última importación',
   import_new:'Nuevos', import_matched:'Coinciden', import_clients:'Clientes', import_pets:'Mascotas', import_stays:'Estancias', import_notes:'Notas', import_conflicts:'Choques con estancias actuales', import_overlaps:'Solapes en los datos antiguos', import_prod_overlaps:'Solapes con estancias actuales', import_same:'Mismo cliente', import_unmapped:'Jaulas sin correspondencia', import_invalid:'Filas no válidas',
   search_all:'Buscar', search_ph:'Cliente, mascota, reserva o jaula', search_clients:'Clientes', search_pets:'Mascotas', search_bookings:'Reservas', search_kennels:'Jaulas', more_info:'Más',
@@ -928,7 +929,7 @@ function chrome(){
   let box=$('#staffbtns');
   if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
   const unread=Store.user?noticeList().filter(n=>!noticeReads.has(n.key)).length:0;
-  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="searchopen">${T.search_all}</button><button type="button" data-view="clients">${T.tab_clients}</button><button type="button" data-view="kennels">${T.qa_kennels}</button><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="big">${T.big}</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><span class="hint" style="padding:4px 8px 0">${T.theme}</span><div class="themeseg" role="group" aria-label="${T.theme}">${['light','dark','auto'].map(k=>`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${(LS.get('ppt.theme')||'auto')===k}">${T['theme_'+k]}</button>`).join('')}</div><button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
+  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="searchopen">${T.search_all}</button><button type="button" data-view="clients">${T.tab_clients}</button><button type="button" data-view="kennels">${T.qa_kennels}</button><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}${Store.adminProfile?`<button type="button" data-act="importopen">${T.import_old}</button>`:''}<button type="button" data-act="big">${T.big}</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><span class="hint" style="padding:4px 8px 0">${T.theme}</span><div class="themeseg" role="group" aria-label="${T.theme}">${['light','dark','auto'].map(k=>`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${(LS.get('ppt.theme')||'auto')===k}">${T['theme_'+k]}</button>`).join('')}</div><button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
 }
 function passwordView(note){
   return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
@@ -965,7 +966,7 @@ async function openStaffAdmin(){
     <div class="field"><label>${T.staff_current}</label><input id="st-cur" type="password"></div>
     <div class="field"><label>${T.staff_next}</label><input id="st-new" type="password"></div>
     <div class="actions"><button type="button" class="btn" data-act="staffpass">${T.staff_pass}</button></div>
-    ${Store.admin?`<div class="actions"><button type="button" class="btn blue" data-act="importopen">${T.import_old}</button></div>`:''}`,'staff');
+    ${Store.adminProfile?`<div class="actions"><button type="button" class="btn blue" data-act="importopen">${T.import_old}</button></div>`:''}`,'staff');
 }
 function importSummaryHtml(s){
   if(!s)return '';
@@ -981,12 +982,23 @@ function importSummaryHtml(s){
     ${line(T.import_unmapped,s.unmappedKennels||0)}${samples(ex.unmapped)}
     ${line(T.import_invalid,s.invalid||0)}${samples(ex.invalid)}`;
 }
+function importPinSheet(){
+  const setup=!!Store.pinSetup;
+  sheet(T.import_old,head(T.import_old,setup?T.pin_set_sub:T.pin_title,'')+`
+    ${setup?`<div class="field"><label for="pin-new">${T.pin_label}</label><input id="pin-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <div class="field"><label for="pin-again">${T.pin_again}</label><input id="pin-again" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>`
+    :`<div class="field"><label for="imp-pin">${T.pin_label}</label><input id="imp-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>`}
+    <div id="pin-err"></div>
+    <div class="actions"><button class="btn blue" type="button" data-act="${setup?'importpinset':'importpin'}">${setup?T.pin_save:T.login_btn}</button></div>`,'import-pin');
+}
 async function openImportOld(summary){
-  if(!Store.admin)return;
-  let last=summary||null;
-  if(!last){try{last=(await Api.importStatus()).summary||null}catch(e){last=null}}
-  sheet(T.import_old,head(T.import_old,T.import_sub,'staff')+`
-    ${last?`<h2 class="sech">${T.import_last}</h2>${importSummaryHtml(last)}`:''}
+  if(!Store.adminProfile)return;
+  if(!Store.pinOk){importPinSheet();return}
+  let last=summary||null, auto=null;
+  if(!last){try{const got=await Api.importStatus();last=got.summary||null;auto=got.auto||null}catch(e){last=null}}
+  const autoLine=auto&&auto.status==='failed'?`<div class="err">${esc(auto.error||T.db_err)}</div>`:auto&&auto.status!=='done'&&!last?`<p class="hint">${T.import_pending}</p>`:'';
+  sheet(T.import_old,head(T.import_old,T.import_sub,'')+`
+    <h2 class="sech">${T.import_last}</h2>${autoLine}${last?importSummaryHtml(last):`<div class="statusline">${T.import_none}</div>`}
     <div class="field"><label for="imp-email">${T.import_email}</label><input id="imp-email" type="email" maxlength="120" autocomplete="off"></div>
     <div class="field"><label for="imp-pass">${T.import_pass}</label><input id="imp-pass" type="password" maxlength="200" autocomplete="off"></div>
     <div id="imp-out"></div>
@@ -2740,9 +2752,18 @@ document.addEventListener('click',e=>{
     case 'staffpass':
       Api.staff({action:'password',current:($('#st-cur')||{}).value||'',next:($('#st-new')||{}).value||''}).then(()=>{toast(T.staff_saved);closeSheet()}).catch(e=>toast(e.message||T.db_err,true));
       break;
-    case 'importopen':
+    case 'importopen':{
+      const menu=$('#userMenu');if(menu)menu.hidden=true;
       openImportOld().catch(e=>toast(e.message||T.db_err,true));
+      break}
+    case 'importpin':
+      Api.staff({action:'pick',email:Store.email,pin:($('#imp-pin')||{}).value||''}).then(()=>Api.me()).then(me=>{Store.admin=!!me.admin;Store.adminProfile=!!me.adminProfile;Store.pinOk=!!me.pinOk;Store.pinSetup=!!me.pinSetup;Store.role=me.role||Store.role;chrome();return openImportOld()}).catch(()=>{const box=$('#pin-err');if(box)box.innerHTML=`<div class="err">${T.pin_bad}</div>`});
       break;
+    case 'importpinset':{
+      const pin=($('#pin-new')||{}).value||'', again=($('#pin-again')||{}).value||'';
+      if(!/^\d{4,6}$/.test(pin)||pin!==again){const box=$('#pin-err');if(box)box.innerHTML=`<div class="err">${T.pin_need}</div>`;break}
+      Api.staff({action:'setpin',pin}).then(()=>Api.me()).then(me=>{Store.admin=!!me.admin;Store.adminProfile=!!me.adminProfile;Store.pinOk=!!me.pinOk;Store.pinSetup=!!me.pinSetup;chrome();return openImportOld()}).catch(e=>toast(e.message||T.db_err,true));
+      break}
     case 'importpreview':{
       const creds=importCreds();
       Api.importOld({action:'preview',email:creds.email,password:creds.password}).then(r=>{const box=$('#imp-out');if(box)box.innerHTML=importSummaryHtml(r.summary)}).catch(e=>toast(e.message||T.db_err,true));
@@ -2844,13 +2865,17 @@ async function boot(){
     booted=true;return;
   }
   if(me.pinSetup){
-    authing=true;Store.user=me.label||'';Store.admin=false;chrome();
+    authing=true;Store.user=me.label||'';Store.admin=false;Store.adminProfile=!!me.adminProfile||me.email==='stuart@premierpettravel.com';Store.pinSetup=true;Store.pinOk=false;Store.email=me.email||'';chrome();
     main.innerHTML=pinSetupView();
     booted=true;return;
   }
   authing=false;
   Store.user=me.label||'';
   Store.admin=!!me.admin;
+  Store.adminProfile=!!me.adminProfile||me.email==='stuart@premierpettravel.com';
+  Store.pinOk=!!me.pinOk;
+  Store.pinSetup=!!me.pinSetup;
+  Store.email=me.email||'';
   Store.role=me.role|| (me.admin?'admin':'staff');
   chrome();
   try{
