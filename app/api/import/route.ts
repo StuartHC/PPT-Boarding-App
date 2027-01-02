@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   if (body instanceof Response) return body;
   const action = typeof body.action === "string" ? body.action : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const password = typeof body.password === "string" ? body.password : "";
+  const password = typeof body.password === "string" ? body.password.trim() : "";
   if (!email || !password || email.length > 120 || password.length > 200) return json({ error: "Enter the old app email and password" }, 400);
   try {
     if (action === "preview") return json({ summary: await previewImport(opened.realm, email, password) });
@@ -38,7 +38,18 @@ export async function POST(request: Request) {
     return json({ error: "Bad request" }, 400);
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message === "signin-failed") return json({ error: "Could not sign in to the old app" }, 401);
+    if (message.startsWith("signin-failed")) {
+      const detail = message.replace(/^signin-failed:?\s*/, "").slice(0, 120);
+      return json({ error: detail ? `Could not sign in to the old app (${detail})` : "Could not sign in to the old app" }, 401);
+    }
+    if (message.startsWith("reach-failed")) {
+      const detail = message.replace(/^reach-failed:?\s*/, "").slice(0, 80);
+      return json({ error: detail ? `Could not reach the old app (${detail})` : "Could not reach the old app" }, 502);
+    }
+    if (message.startsWith("read-failed")) {
+      const detail = message.replace(/^read-failed:?\s*/, "").slice(0, 120);
+      return json({ error: detail ? `Could not read the old app (${detail})` : "Could not read the old app" }, 502);
+    }
     return json({ error: "Could not read the old app" }, 502);
   }
 }

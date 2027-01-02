@@ -107,8 +107,25 @@ function rangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: strin
 }
 
 async function oldFetch(path: string, init: RequestInit): Promise<Response> {
-  const response = await fetch(`${OLD_URL}${path}`, { ...init, cache: "no-store" });
-  return response;
+  try {
+    return await fetch(`${OLD_URL}${path}`, { ...init, cache: "no-store" });
+  } catch (error) {
+    const cause = error instanceof Error && "cause" in error ? (error.cause as { code?: string } | undefined) : undefined;
+    const code = cause?.code || (error instanceof Error ? error.name : "network");
+    throw new Error(`reach-failed: ${String(code).slice(0, 40)}`);
+  }
+}
+
+async function upstreamDetail(response: Response): Promise<string> {
+  let code = "";
+  try {
+    const body = await response.json() as { error_code?: unknown; error?: unknown; msg?: unknown; message?: unknown };
+    const raw = body.error_code || body.error || body.msg || body.message || "";
+    code = typeof raw === "string" ? raw.replace(/[^\w .:-]/g, "").slice(0, 80) : "";
+  } catch {
+    code = "";
+  }
+  return code ? `HTTP ${response.status} ${code}` : `HTTP ${response.status}`;
 }
 
 async function readTable(table: string, token: string): Promise<Record<string, unknown>[]> {
@@ -123,7 +140,7 @@ async function readTable(table: string, token: string): Promise<Record<string, u
         Prefer: "count=exact",
       },
     });
-    if (!response.ok) throw new Error("read-failed");
+    if (!response.ok) throw new Error(`read-failed: ${await upstreamDetail(response)}`);
     const page = await response.json();
     if (!Array.isArray(page)) throw new Error("read-failed");
     rows.push(...page);
@@ -135,20 +152,22 @@ async function readTable(table: string, token: string): Promise<Record<string, u
 /** Signs in once, reads the four tables, and drops the password and token from memory. */
 export async function readOldApp(email: string, password: string): Promise<OldDump> {
   let token = "";
+  const loginEmail = email.trim();
+  const loginPassword = password.trim();
   try {
+    // Publishable keys are not JWTs. Send the key on apikey only; a Bearer copy is rejected as an invalid JWT.
     const response = await oldFetch("/auth/v1/token?grant_type=password", {
       method: "POST",
       headers: {
         apikey: OLD_KEY,
-        Authorization: `Bearer ${OLD_KEY}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: loginEmail, password: loginPassword }),
     });
-    if (!response.ok) throw new Error("signin-failed");
+    if (!response.ok) throw new Error(`signin-failed: ${await upstreamDetail(response)}`);
     const body = await response.json() as { access_token?: unknown };
     token = typeof body.access_token === "string" ? body.access_token : "";
-    if (!token) throw new Error("signin-failed");
+    if (!token) throw new Error("signin-failed: HTTP 200 missing access token");
     const [families, pets, bookings, observations] = await Promise.all([
       readTable("families", token),
       readTable("pets", token),
@@ -525,7 +544,7 @@ export async function runAutoImport(): Promise<void> {
   const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
   if (!published && process.env.OLD_BOARDING_AUTO !== "1") return;
   const email = process.env.OLD_BOARDING_EMAIL?.trim() ?? "";
-  const password = process.env.OLD_BOARDING_PASSWORD ?? "";
+  const password = (process.env.OLD_BOARDING_PASSWORD ?? "").trim();
   if (!email || !password) return;
   try {
     const done = await sql<{ value: string }>("select value from import_state where key = $1", [AUTO_KEY]);
@@ -541,9 +560,13 @@ export async function runAutoImport(): Promise<void> {
       [AUTO_KEY, JSON.stringify(summary)],
     );
   } catch (error) {
-    const message = error instanceof Error && error.message === "signin-failed"
-      ? "Could not sign in to the old app"
-      : "Could not read or save the old app data";
+    const message = error instanceof Error && error.message.startsWith("signin-failed")
+      ? `Could not sign in to the old app (${error.message.replace(/^signin-failed:?\s*/, "") || "no detail"})`
+      : error instanceof Error && error.message.startsWith("reach-failed")
+        ? `Could not reach the old app (${error.message.replace(/^reach-failed:?\s*/, "") || "network"})`
+        : error instanceof Error && error.message.startsWith("read-failed")
+          ? `Could not read the old app (${error.message.replace(/^read-failed:?\s*/, "") || "no detail"})`
+          : "Could not read or save the old app data";
     console.error("old-app import failed");
     await sql(
       `insert into import_state (key, value, summary, at) values ($1, 'failed', $2::jsonb, now())
