@@ -370,13 +370,14 @@ body.big .wrap,body.big .sheet,body.big nav.tabs{zoom:1.15}
 .viewseg button{font:inherit;font-size:11px;font-weight:800;border:0;background:var(--surface);color:var(--muted);padding:6px 7px;min-height:40px;cursor:pointer}
 .viewseg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .plan-sub{display:flex;align-items:center;gap:6px;margin:0 0 6px}
-.pcap{display:grid;place-items:center;font-weight:800;font-size:12px;border-radius:10px;min-height:28px}
+.pcap{position:sticky;top:50px;display:grid;place-items:center;font-weight:800;font-size:12px;border-radius:10px;min-height:28px}
+.phead .plab{position:sticky;left:0;top:50px;z-index:7}
 .pcap.ok{background:var(--ok-soft);color:var(--ok)}
 .pcap.near{background:var(--warn-soft);color:var(--warn)}
 .pcap.full{background:var(--danger-soft);color:var(--danger)}
-.prow.crow{grid-template-columns:var(--lab) max-content}
-.ptrack{position:relative;min-height:58px}
-.pcells{display:grid;grid-template-columns:repeat(var(--days),var(--cell));gap:var(--gap)}
+.prow.crow{grid-template-columns:var(--lab) max-content;width:calc(var(--lab) + (var(--days) * (var(--cell) + var(--gap))) - var(--gap))}
+.ptrack{position:relative;min-height:58px;width:calc((var(--days) * (var(--cell) + var(--gap))) - var(--gap))}
+.pcells{display:grid;grid-template-columns:repeat(var(--days),var(--cell));gap:var(--gap);width:calc((var(--days) * (var(--cell) + var(--gap))) - var(--gap))}
 .pbar{position:absolute;top:3px;bottom:3px;z-index:2;border:1px solid var(--booked-border);border-radius:12px;background:var(--bar);color:var(--bar-ink);display:flex;align-items:center;gap:4px;padding:4px 6px;overflow:hidden;cursor:grab;font:inherit;text-align:left;touch-action:pan-x pan-y}
 .pbar.due,.pbar.overlap{background:var(--warn-soft);border-color:var(--warn)}
 .toast .btn{margin-left:8px}
@@ -408,17 +409,16 @@ button.pzone{font:inherit;width:100%;border:0;padding:0;cursor:pointer;text-alig
 .opt.alt .cg{font-size:15px}
 .plan-head h1{margin:0;flex:1 1 auto}
 button.monthpill,.monthpill{font:inherit;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;border:0;border-radius:999px;padding:6px 12px;white-space:nowrap;min-height:36px;cursor:pointer}
-.plan-scroll{--lab:86px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;overscroll-behavior-x:none;overscroll-behavior-y:none;margin:0;padding:0;touch-action:pan-x pan-y;scroll-snap-type:x mandatory;scroll-padding-left:calc(var(--lab) + 4px);background:var(--bg)}
-.plan-scroll.panning{scroll-snap-type:none}
+.plan-scroll{--lab:86px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;overscroll-behavior-x:none;overscroll-behavior-y:none;margin:0;padding:0;touch-action:pan-x pan-y;scroll-snap-type:x proximity;scroll-padding-left:calc(var(--lab) + 4px);scroll-padding-inline-end:12px;background:var(--bg)}
 .pday{scroll-snap-align:start;scroll-snap-stop:normal}
-.planner{--lab:86px;--cell:96px;--gap:4px;display:flex;flex-direction:column;gap:6px;width:max-content;min-width:100%;touch-action:pan-x pan-y}
-.prow,.prow.dates{display:grid;grid-template-columns:var(--lab) repeat(var(--days),var(--cell));gap:var(--gap);align-items:stretch}
-.phead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding-bottom:4px;touch-action:pan-x pan-y;box-shadow:0 6px 0 var(--bg)}
+.planner{--lab:86px;--cell:96px;--gap:4px;--endpad:calc(var(--lab) + 16px);display:flex;flex-direction:column;gap:6px;box-sizing:content-box;width:calc(var(--lab) + (var(--days) * (var(--cell) + var(--gap))) - var(--gap) + var(--endpad));min-width:100%;padding-right:var(--endpad);touch-action:pan-x pan-y}
+.prow,.prow.dates{display:grid;grid-template-columns:var(--lab) repeat(var(--days),var(--cell));gap:var(--gap);align-items:stretch;width:calc(var(--lab) + (var(--days) * (var(--cell) + var(--gap))) - var(--gap))}
+.phead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding-bottom:4px;width:calc(var(--lab) + (var(--days) * (var(--cell) + var(--gap))) - var(--gap));touch-action:pan-x pan-y;box-shadow:0 6px 0 var(--bg)}
 :root[data-theme-resolved="light"] .phead{background:var(--head);box-shadow:0 6px 0 var(--head)}
-.pcorner{position:sticky;left:0;z-index:7;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:800;font-size:12px}
+.pcorner{position:sticky;left:0;top:0;z-index:7;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:800;font-size:12px}
 :root[data-theme-resolved="light"] .pcorner{background:var(--head);color:var(--heading)}
 .prow.avail .plab,.phead .plab{z-index:7;background:var(--surface)}
-.pday{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;touch-action:pan-x pan-y}
+.pday{position:sticky;top:0;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;touch-action:pan-x pan-y}
 :root[data-theme-resolved="light"] .pday{background:var(--head)}
 .mpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 4px}
 .mbtn{font:inherit;font-weight:800;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -430,7 +430,7 @@ button.monthpill,.monthpill{font:inherit;background:var(--accent-soft);color:var
 button.plab{font:inherit;cursor:pointer}
 .plab small{font-weight:700;color:var(--muted);font-size:11px}
 .pav{display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--free-text);background:var(--free-bg);min-height:36px}
-.pzone{display:block;width:100%;margin-top:6px}
+.pzone{display:block;width:calc(var(--lab) + (var(--days) * (var(--cell) + var(--gap))) - var(--gap));margin-top:6px}
 .pzone span{position:sticky;left:0;z-index:4;display:block;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:6px 8px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;width:100%}
 .pcell{font:inherit;border:0;border-radius:12px;min-height:58px;padding:6px 6px;display:flex;align-items:center;gap:4px;text-align:left;cursor:pointer;color:var(--ink);touch-action:pan-x pan-y}
 button.pcell,button.pday,button.plab,button.klab{touch-action:pan-x pan-y}
