@@ -3,7 +3,7 @@
    ============================================================ */
 const I18N={
 en:{
-  sub:'Boarding', tab_today:'Today', tab_cal:'Calendar', tab_new:'New stay', tab_clients:'Clients',
+  sub:'Boarding', tab_today:'Today', tab_cal:'Planner', tab_new:'New stay', tab_clients:'Clients', tab_more:'More',
   Sp:{dog:'Dogs',cat:'Cats'}, sp1:{dog:'Dog',cat:'Cat'}, spn:{dog:['dog','dogs'],cat:['cat','cats']}, sp_pick:'Dogs or cats',
   big:'Larger text',
   cage:'Kennel', wood:'Wood', rec2:'Rec 2', rec1:'Rec 1', large:'Large', catk:'Cat kennel',
@@ -87,8 +87,10 @@ en:{
   rec1_sleep:r=>`${r} sleeps with another of Lucy's dogs`,
   cancel_stay:'Cancel stay', cancel_q:'Cancel this stay?', yes_cancel:'Yes, cancel', cancelled:'Stay cancelled', close:'Close',
   move_to:'Move kennel', move:'Move', moved:c=>`Moved to ${c}`, no_other:'No other kennel fits these dates.',
-  undo:'Undo', overlap_yes:'Continue', overlap_flag:'Overlap',
-  overlap_q:'Kennel overlap: this kennel already has a booking for these dates. Continue or cancel?',
+  undo:'Undo',   overlap_yes:'Continue planning', overlap_flag:'Overlap', overlap_swap:'Swap kennels',
+  overlap_q:'Kennel overlap: this kennel already has a booking for these dates. Continue planning or cancel?',
+  cap_full:'FULL', cap_line:(free,occ,pct)=>`${free} available · ${occ} occupied · ${pct}%`, avail_short:'avail',
+  plan_saved:'Kennel moves saved', plan_overlap:'These kennel moves still overlap. Move one dog before saving.',
   move_from:'From date', move_to_date:'To date (optional)', move_part:'Leave the dates blank to move the whole stay. A part move keeps the original check-in and check-out.',
   m_family:'Another family is in that kennel those nights',
   sz_warn:'Check the size: not what that kennel usually takes', sz_only:'The number of animals is fine. Only do it if they fit well.', sz_btn:'Put here anyway: it fits',
@@ -145,7 +147,7 @@ en:{
   busy_start:'Loading…', busy_login:'Signing in…', busy_load:'Updating…', busy_save:'Saving…',
 },
 es:{
-  sub:'Boarding', tab_today:'Hoy', tab_cal:'Calendario', tab_new:'Nueva', tab_clients:'Clientes',
+  sub:'Boarding', tab_today:'Hoy', tab_cal:'Planificador', tab_new:'Nueva', tab_clients:'Clientes', tab_more:'Más',
   Sp:{dog:'Perros',cat:'Gatos'}, sp1:{dog:'Perro',cat:'Gato'}, spn:{dog:['perro','perros'],cat:['gato','gatos']}, sp_pick:'Perros o gatos',
   big:'Texto más grande',
   cage:'Jaula', wood:'Madera', rec2:'Rec 2', rec1:'Rec 1', large:'Grande', catk:'Jaula gato',
@@ -229,8 +231,10 @@ es:{
   rec1_sleep:r=>`${r} duerme con otro perro de Lucy`,
   cancel_stay:'Cancelar estancia', cancel_q:'¿Cancelar esta estancia?', yes_cancel:'Sí, cancelar', cancelled:'Estancia cancelada', close:'Cerrar',
   move_to:'Mover de jaula', move:'Mover', moved:c=>`Movida a ${c}`, no_other:'Ninguna otra jaula cabe en estas fechas.',
-  undo:'Deshacer', overlap_yes:'Continuar', overlap_flag:'Solape',
-  overlap_q:'Solapamiento de jaula: esta jaula ya tiene una reserva en estas fechas. ¿Continuar o cancelar?',
+  undo:'Deshacer',   overlap_yes:'Seguir planificando', overlap_flag:'Solape', overlap_swap:'Intercambiar jaulas',
+  overlap_q:'Solapamiento de jaula: esta jaula ya tiene una reserva en estas fechas. ¿Seguir planificando o cancelar?',
+  cap_full:'COMPLETO', cap_line:(free,occ,pct)=>`${free} libres · ${occ} ocupadas · ${pct}%`, avail_short:'libres',
+  plan_saved:'Cambios de jaula guardados', plan_overlap:'Estos cambios de jaula siguen solapados. Mueve un perro antes de guardar.',
   move_from:'Desde', move_to_date:'Hasta (opcional)', move_part:'Deja las fechas en blanco para mover toda la estancia. Un traslado parcial no cambia la entrada ni la salida.',
   m_family:'En esa jaula hay otra familia esas noches',
   sz_warn:'Revisa el tamaño: no es lo habitual en esa jaula', sz_only:'El número de animales está bien. Hazlo solo si caben bien.', sz_btn:'Poner igualmente: cabe bien',
@@ -770,7 +774,7 @@ let calRevealToday=true;
 let calJump=null;
 let calFocus=TODAY;
 let calKeepFocus=false;
-let calView=LS.get('ppt.calview')||'3';
+let calView=LS.get('ppt.calview')||(typeof innerWidth==='number'&&innerWidth>=720?'week':'3');
 if(!['day','3','week','month'].includes(calView))calView='3';
 let planFilt='';
 let collapsedZones=(()=>{try{return new Set(JSON.parse(LS.get('ppt.zones')||'[]'))}catch(e){return new Set()}})();
@@ -871,7 +875,7 @@ const similarClients=(name,phone,except)=>{
   return families.filter(f=>f.id!==except&&((n&&f.name.trim().toLowerCase()===n)||(d.length>=6&&String(f.phone||'').replace(/\D/g,'')===d)));
 };
 const similarPets=(fam,name,species,except)=>pets.filter(p=>p.fam===fam&&p.id!==except&&p.species===species&&p.name.trim().toLowerCase()===String(name||'').trim().toLowerCase());
-const spSwitch=()=>`<div class="spsw" role="group" aria-label="${T.sp_pick}">${['dog','cat'].map(k=>`<button type="button" data-act="sp" data-sp="${k}" aria-pressed="${sp===k}">${T.Sp[k]}</button>`).join('')}</div>`;
+const spSwitch=()=>`<label class="spdrop"><select data-spdrop aria-label="${T.sp_pick}">${['dog','cat'].map(k=>`<option value="${k}"${sp===k?' selected':''}>${T.Sp[k]}</option>`).join('')}</select></label>`;
 /* only a discreet way out, and only at the bottom of Clients */
 const signOutFoot=()=>'';
 function applyTheme(choice){
@@ -894,12 +898,13 @@ function chrome(){
   $('#hsub').textContent=T.sub;$('#hdate').textContent=fmt(TODAY);
   $$('[data-t]').forEach(el=>el.textContent=T[el.dataset.t]);
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  const big=$('#bigbtn');big.setAttribute('aria-pressed',document.body.classList.contains('big'));big.setAttribute('aria-label',T.big);big.title=T.big;
+  const big=$('#bigbtn');if(big){big.setAttribute('aria-pressed',document.body.classList.contains('big'));big.setAttribute('aria-label',T.big);big.title=T.big;}
+  const fab=$('.fab');if(fab)fab.hidden=!Store.user||view==='new';
   $('#breeds').innerHTML=BREEDS.map(b=>`<option value="${esc(lang==='es'?b[1]:b[0])}">`).join('');
   let box=$('#staffbtns');
   if(!box){box=document.createElement('div');box.id='staffbtns';box.className='staffbtns';$('.topr').appendChild(box)}
   const unread=Store.user?noticeList().filter(n=>!noticeReads.has(n.key)).length:0;
-  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="searchopen" aria-label="${T.search_all}">⌕</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<span class="hint" style="padding:4px 8px 0">${T.theme}</span><div class="themeseg" role="group" aria-label="${T.theme}">${['light','dark','auto'].map(k=>`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${(LS.get('ppt.theme')||'auto')===k}">${T['theme_'+k]}</button>`).join('')}</div><button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
+  box.innerHTML=Store.user?`<button type="button" class="menubtn bell" data-act="notices" aria-label="${T.notices}">🔔${unread?`<i>${unread}</i>`:''}</button><button type="button" class="menubtn" data-act="usermenu" aria-expanded="false" aria-label="${esc(Store.user)}">⋯</button><div class="usermenu" id="userMenu" hidden><b>${esc(Store.user)}</b><button type="button" data-act="searchopen">${T.search_all}</button><button type="button" data-view="clients">${T.tab_clients}</button><button type="button" data-view="kennels">${T.qa_kennels}</button><button type="button" data-act="office">${T.office}</button>${Store.admin?`<button type="button" data-act="staffadmin">${T.staff_admin}</button>`:''}<button type="button" data-act="big">${T.big}</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><span class="hint" style="padding:4px 8px 0">${T.theme}</span><div class="themeseg" role="group" aria-label="${T.theme}">${['light','dark','auto'].map(k=>`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${(LS.get('ppt.theme')||'auto')===k}">${T['theme_'+k]}</button>`).join('')}</div><button type="button" data-act="changeuser">${T.change_user}</button><button type="button" data-act="signout">${T.sign_out}</button></div>`:'';
 }
 function passwordView(note){
   return `<div class="gate"><img src="/logo.png" alt="Premier Pet Travel"><h1>${T.login_title}</h1><p class="sub">${T.login_sub}</p>
@@ -960,7 +965,7 @@ let calRefreshLater=false;
 function calScrollBusy(){return view==='cal'&&(calPan.on||Date.now()<scrollingUntil)}
 function softRender(){
   if(document.getElementById('cfm')||authing||recovering||drag.active||$('#sheetRoot').innerHTML)return;
-  if(calScrollBusy()){calRefreshLater=true;return}
+  if(planDraft||calScrollBusy()){calRefreshLater=true;return}
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   const sc=$('#calScroll');if(sc){calScrollLeft=sc.scrollLeft;calScrollTop=sc.scrollTop}
   if(view==='cal'&&calDataStamp()===calStamp)return;
@@ -1198,14 +1203,14 @@ function viewKennels(){
   const day=boardDay;
   let h=`<button type="button" class="btn sm" data-view="today">${T.back}</button><h1>${T.kennel_screen}</h1><p class="sub">${cap(fmtLong(day))}</p>${spSwitch()}`;
   ZONES[sp].forEach(z=>{
-    h+=`<h2>${T['z_'+z]}</h2><div class="kgrid">`;
+    h+=`<h2>${T['z_'+z]}</h2><div class="kboard">`;
     CAGES.filter(c=>c.zone===z).forEach(c=>{
       const st=kennelState(c,day),mv=kennelMoves(c.id,day);
       const who=c.res?esc(c.res):st.petsHere.length?esc(st.petsHere.map(p=>p.name).join(', ')):'';
       const pics=st.petsHere.map(p=>petPic(p,'pthumb')).join('');
       const state=st.down?T.k_oos:st.dirty&&!st.busy?T.k_clean_need:st.busy?T.k_occupied:T.k_ready;
       const next=mv.nextIn?`${T.next_in}: ${esc(names(mv.nextIn))}${mv.nextIn.arriveTime?` · ${esc(mv.nextIn.arriveTime)}`:''}`:mv.nextOut?`${T.next_out}: ${esc(names(mv.nextOut))}${mv.nextOut.collectTime?` · ${esc(mv.nextOut.collectTime)}`:''}`:'';
-      h+=`<button type="button" class="kcell ${st.cls}${st.safety?' risk':''}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b>${pics?`<span class="kphotos">${pics}</span>`:''}<span>${st.safety?'⚠ ':st.down?'– ':st.dirty&&!st.busy?'! ':st.busy?'● ':'✓ '}${who||state}</span>${next?`<small>${next}</small>`:''}${st.safety?'<i class="riskdot" aria-hidden="true"></i>':''}</button>`;
+      h+=`<button type="button" class="kcard ${st.busy?'busy':'free'}" data-act="kday" data-k="${c.id}"><b>${clabel(c)}</b><span>${who||T.k_available}</span></button>`;
     });
     h+=`</div>`;
   });
@@ -1238,7 +1243,14 @@ function viewToday(){
   const ins=B.filter(b=>b.start===day),outs=B.filter(b=>b.end===day);
   const long=fmtLong(day);
   const siteN=cnt(site)+(sp==='dog'?LUCY.length:0),expN=cnt(exp)+(sp==='dog'?LUCY.length:0);
-  let h=`<div class="todaydash"><div class="daynav"><button type="button" class="darrow" data-act="dayprev" aria-label="${T.day_prev}">‹</button><h1>${cap(long)}</h1><button type="button" class="darrow" data-act="daynext" aria-label="${T.day_next}">›</button></div>
+  const free=freeCount(day,sp),total=cagesOf(sp).filter(c=>!oosCage(c.id)).length,occ=Math.max(0,total-free),pct=total?Math.round(occ*100/total):0;
+  let h=`<div class="todaydash"><div class="daynav"><button type="button" class="darrow" data-act="dayprev" aria-label="${T.day_prev}">‹</button><h1>${T.today}</h1><button type="button" class="darrow" data-act="daynext" aria-label="${T.day_next}">›</button></div>
+  <div class="todaymini">${[-1,0,1].map(n=>{const d=add(day,n);return `<button type="button" class="${d===day?'on':''}" data-act="dayset" data-d="${d}"><b>${fmt(d)}</b><small>${freeCount(d,sp)} ${T.avail_short}</small></button>`}).join('')}</div>
+  <div class="capbar ${free<=0?'full':''}"><span>${free<=0?T.cap_full:`${free} ${T.avail_short}`} · ${fmt(day)} · ${T.Sp[sp]} · ${pct}%</span><i><b style="width:${pct}%"></b></i></div>
+  <p><button type="button" class="linkbtn" data-view="kennels">${T.qa_kennels}</button> · <button type="button" class="linkbtn" data-view="cal">${T.tab_cal}</button></p>
+  <h2>${onToday?T.arriving:T.arriving_on}</h2>${ins.length?ins.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,b.start)))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_in}</div>`}
+  <h2>${onToday?T.leaving:T.leaving_on}</h2>${outs.length?outs.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,add(b.end,-1))))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_out}</div>`}
+  <h2>${T.card_site}</h2>${site.length?site.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,day)))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_stay}</div>`}
   ${onToday?'':`<button type="button" class="chip todaychip" data-act="daytoday">${T.today}</button>`}
   <p class="sub">${onToday?T.today_sub[sp]:T.day_sub[sp](long)}</p>${spSwitch()}
   <div class="field searchf"><input id="tq" value="${esc(todayQ)}" placeholder="${T.search_today}" autocomplete="off"></div>
@@ -1429,7 +1441,7 @@ function plannerCell(c,day){
   const here=staysOn(c.id,day),out=staysOut(c.id,day);
   if(here.length||out.length)return `<div class="pcell under" aria-hidden="true"></div>`;
   if(c.res)return `<div class="pcell resv">${esc(c.res)}</div>`;
-  return `<button type="button" class="pcell free" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}">${T.lg_free}</button>`;
+  return `<button type="button" class="pcell free${day===TODAY?' todaycol':''}" data-act="bookcell" data-k="${c.id}" data-d="${day}" aria-label="${T.book_here} ${clabel(c)} ${dayLabel(day)}"><i class="freedot" aria-hidden="true"></i></button>`;
 }
 function stayBars(c,days){
   if(c.off||oosCage(c.id)||!days.length)return '';
@@ -1457,11 +1469,12 @@ function viewCal(){
   const days=[];for(let i=0;i<span;i++)days.push(add(calStart,i));
   CALIX=staysIndex();
   const views=[['day',T.view_day],['3',T.view_3],['week',T.view_week],['month',T.view_month]];
-  let h=`${spSwitch()}<div class="plan-head"><h1>${T.planner}</h1><button type="button" class="monthpill" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${monthPillLabel(calFocus)}</button></div>
-  <div class="plan-tools">
-    <div class="seg views" role="group" aria-label="${T.planner}">${views.map(([k,lab])=>`<button type="button" data-act="calview" data-v="${k}" aria-pressed="${calView===k}">${lab}</button>`).join('')}</div>
-    <button type="button" class="btn sm" data-act="caltoday">${T.today}</button>
-    <label class="datejump"><span>${T.pick_date}</span><input id="cal-date" type="date" value="${calFocus}" min="${calStart}" max="${calEnd}"></label>
+  const free=freeCount(calFocus,sp),total=cagesOf(sp).filter(c=>!c.off&&!oosCage(c.id)).length,occ=Math.max(0,total-free),pct=total?Math.round(occ*100/total):0;
+  const tone=free<=0?'full':free<=Math.max(1,Math.round(total*0.2))?'near':'';
+  let h=`${spSwitch()}<div class="plan-head"><button type="button" class="darrow" data-act="calshift" data-n="-1" aria-label="${T.day_prev}">‹</button><button type="button" class="monthpill" id="monthPill" data-act="monthpick" aria-haspopup="dialog" aria-label="${T.month_pick}">${monthPillLabel(calFocus)}</button><label class="datejump"><input id="cal-date" type="date" value="${calFocus}" min="${calStart}" max="${calEnd}"></label><select class="viewdrop" data-viewdrop aria-label="${T.planner}">${views.map(([k,lab])=>`<option value="${k}"${calView===k?' selected':''}>${lab}</option>`).join('')}</select><button type="button" class="menubtn" data-act="planfilter" aria-label="${T.filt_free}">▽</button><button type="button" class="darrow" data-act="calshift" data-n="1" aria-label="${T.day_next}">›</button><button type="button" class="btn sm" data-act="caltoday">${T.today}</button></div>
+  <div class="capbar ${tone}"><span>${free<=0?T.cap_full:T.cap_line(free,occ,pct)}</span><i><b style="width:${pct}%"></b></i></div>
+  ${planDraft?`<div class="planbar"><button type="button" class="btn primary" data-act="plansave">${T.save}</button><button type="button" class="btn" data-act="planundo">${T.undo}</button><button type="button" class="btn" data-act="plandiscard">${T.cancel}</button></div>`:''}
+  <div class="plan-tools" id="planFilt" hidden>
     <div class="seg filt" role="group">
       <button type="button" data-act="planfilt" data-f="" aria-pressed="${!planFilt}">${T.Sp[sp]}</button>
       <button type="button" data-act="planfilt" data-f="free" aria-pressed="${planFilt==='free'}">${T.filt_free}</button>
@@ -1469,7 +1482,7 @@ function viewCal(){
     </div>
   </div>
   <div class="plan-scroll" id="calScroll"><div class="planner view-${calView}" style="--days:${span}">
-  <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
+  <div class="phead"><div class="prow dates"><div class="pcorner">${T.cage}</div>${days.map(d=>`<button type="button" class="pday${d===TODAY?' today':''}${d===calFocus?' on':''}" data-act="calday" data-d="${d}">${dayLabel(d)}<small>${freeCount(d,sp)} ${T.avail_short}</small></button>`).join('')}</div>
   <div class="prow avail"><div class="plab">${T.available}</div>${days.map(d=>`<div class="pav${d===TODAY?' today':''}">${freeCount(d,sp)}</div>`).join('')}</div></div>`;
   ZONES[sp].forEach(z=>{
     const shut=collapsedZones.has(z);
@@ -1966,7 +1979,7 @@ function openStay(id,edit){
      <dl><dt>${T.food}</dt><dd>${esc(d.food)||'—'}</dd><dt>${T.meds}</dt><dd>${d.meds?`<b class="warnt">${esc(d.meds)}</b>${medInfo(d).chip||medInfo(d).label?`<br>${medChip(medInfo(d))}`:''}`:T.none}</dd><dt>${T.notes}</dt><dd>${esc(d.notes)||'—'}</dd>
      <dt>${T.obs}</dt><dd>${op.length?op.map(i=>`<b class="${issueRed(i)?'badt':'warnt'}">${obsLine(i)||T.obs_tags.other} · ${T.day_n(issueDay(i))}</b>`).join('<br>'):o.length?`${obsLine(o[0])} <span class="hint">· ${fmtAt(o[0].at)}${o.length>1?` · +${o.length-1}`:''}</span>`:'—'}</dd></dl>
      ${canEditStay(b)?svcFor(c.sp).map(s=>{const on=b[s.k].includes(d.id);return `<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg">${[0,1].map(v=>`<button type="button" data-act="svc" data-s="${s.k}" data-b2="${b.id}" data-p="${d.id}" data-v="${v}" aria-pressed="${on===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`}).join(''):''}</div>`}).join('')}
-   ${canEditStay(b)?`<div class="moverow"><label class="flab" for="mv">${T.move_to}</label>${others.length?`<select id="mv">${others.map(x=>`<option value="${x.id}">${cname(x)}</option>`).join('')}</select><button class="btn blue sm" type="button" data-act="domove" data-b2="${b.id}">${T.move}</button>`:`<span class="hint">${T.no_other}</span>`}<label class="flab" for="mv-from">${T.move_from}</label><input id="mv-from" type="date" min="${b.start}" max="${add(b.end,-1)}"><label class="flab" for="mv-to">${T.move_to_date}</label><input id="mv-to" type="date" min="${add(b.start,1)}" max="${b.end}"><p class="hint">${T.move_part}</p></div>`:`<p class="hint">${T.stay_locked}</p>`}
+   ${canEditStay(b)?`<div class="moverow"><label class="flab" for="mv">${T.move_to}</label>${others.length?`<select id="mv">${others.map(x=>`<option value="${x.id}">${cname(x)}</option>`).join('')}</select><button class="btn blue sm" type="button" data-act="domove" data-b2="${b.id}">${T.move}</button><button class="btn sm" type="button" data-act="swapkennel" data-b2="${b.id}">${T.overlap_swap}</button>`:`<span class="hint">${T.no_other}</span>`}<label class="flab" for="mv-from">${T.move_from}</label><input id="mv-from" type="date" min="${b.start}" max="${add(b.end,-1)}"><label class="flab" for="mv-to">${T.move_to_date}</label><input id="mv-to" type="date" min="${add(b.start,1)}" max="${b.end}"><p class="hint">${T.move_part}</p></div>`:`<p class="hint">${T.stay_locked}</p>`}
    <div id="mvx"></div>
    <div class="card">${canEditStay(b)?`<div class="grid2"><div class="field"><label>${T.price}</label><input id="mn-price" type="number" min="0" step="0.01" value="${b.price||0}"></div><div class="field"><label>${T.deposit}</label><input id="mn-dep" type="number" min="0" step="0.01" value="${b.deposit||0}"></div></div>
    <div class="field"><label>${T.balance}</label><input id="mn-bal" type="number" min="0" step="0.01" value="${b.balance||0}"></div>
@@ -1994,7 +2007,12 @@ function saveStay(id){
   }
   commit();
 }
-let lastMove=null;
+let lastMove=null,planDraft=null,planUndo=[];
+function planSnapshot(){
+  if(planDraft)return;
+  planDraft={};
+  bookings.forEach(b=>{planDraft[b.id]={cage:b.cage,segs:segsOf(b).map(g=>({...g})),uAt:b.uAt||''}});
+}
 function kennelBusyOn(b,cage,from,to){
   for(let d=from;d<to;d=add(d,1)){
     if(bookings.some(o=>o.id!==b.id&&segsOf(o).some(h=>h.cage===cage&&h.s<=d&&d<h.e)))return true;
@@ -2015,18 +2033,53 @@ function applyKennelMove(b,cage,from,to,overlapOk,segs){
     b.segs=next;
   }
   b.cage=b.segs[0].cage;
+  planSnapshot();
+  planUndo.push(before);
   lastMove=before;
   render();
-  Api.ops({action:'kennelmove',id:b.id,cage,from,to,overlapOk:!!overlapOk,segs:segs||undefined,reason:b.reason||''}).then(()=>{
-    toast(T.moved(cname(cage)),false,()=>undoKennelMove());
-  }).catch(e=>{b.cage=before.cage;b.segs=before.segs;lastMove=null;render();toast(T.db_err+': '+(e.message||e),true)});
+  toast(T.moved(cname(cage)),false,()=>undoKennelMove());
 }
 function undoKennelMove(){
-  if(!lastMove)return;
-  const b=bookings.find(x=>x.id===lastMove.id);if(!b)return;
-  const prev=lastMove;lastMove=null;
-  b.cage=prev.cage;b.segs=prev.segs;render();
-  Api.ops({action:'kennelmove',id:b.id,segs:prev.segs,overlapOk:true,reason:b.reason||''}).catch(e=>toast(T.db_err+': '+(e.message||e),true));
+  const prev=planUndo.pop()||lastMove;
+  if(!prev)return;
+  const b=bookings.find(x=>x.id===prev.id);if(!b)return;
+  b.cage=prev.cage;b.segs=prev.segs;lastMove=planUndo[planUndo.length-1]||null;
+  if(!planUndo.length)planDraft=null;
+  render();
+}
+function discardPlan(){
+  if(!planDraft)return;
+  bookings.forEach(b=>{const prev=planDraft[b.id];if(!prev)return;b.cage=prev.cage;b.segs=prev.segs.map(g=>({...g}))});
+  planDraft=null;planUndo=[];lastMove=null;render();
+}
+function savePlan(){
+  if(!planDraft)return;
+  if(bookings.some(kennelOverlap)){toast(T.plan_overlap,true);return}
+  const moves=bookings.filter(b=>planDraft[b.id]&&JSON.stringify(segsOf(b))!==JSON.stringify(planDraft[b.id].segs)).map(b=>({id:b.id,segs:segsOf(b),updatedAt:planDraft[b.id].uAt,reason:b.reason||''}));
+  if(!moves.length){discardPlan();return}
+  Api.ops({action:'kennelsave',moves}).then(()=>Store.refresh()).then(()=>{planDraft=null;planUndo=[];lastMove=null;toast(T.plan_saved);render()}).catch(e=>toast(e.message||T.db_err,true));
+}
+function swapKennels(id){
+  const b=bookings.find(x=>x.id===id),cage=$('#mv')&&$('#mv').value;if(!b||!cage)return;
+  const from=($('#mv-from')&&$('#mv-from').value)||b.start,to=($('#mv-to')&&$('#mv-to').value)||b.end;
+  const others=bookings.filter(o=>o.id!==b.id&&segsOf(o).some(g=>g.cage===cage&&g.s<to&&g.e>from));
+  if(others.length!==1){toast(T.overlap_q,true);return}
+  const o=others[0],mine=cageOn(b,from),theirs=cage;
+  if(!canEditStay(b)||!canEditStay(o)){toast(T.stay_locked,true);return}
+  planSnapshot();
+  const swapOne=(stay,dest)=>{
+    const next=[];
+    segsOf(stay).forEach(g=>{
+      if(g.e<=from||g.s>=to){next.push({...g});return}
+      if(g.s<from)next.push({s:g.s,e:from,cage:g.cage});
+      next.push({s:g.s<from?from:g.s,e:g.e>to?to:g.e,cage:dest});
+      if(g.e>to)next.push({s:to,e:g.e,cage:g.cage});
+    });
+    stay.segs=next;stay.cage=next[0].cage;
+  };
+  planUndo.push({id:b.id,cage:b.cage,segs:segsOf(b).map(g=>({...g}))});
+  swapOne(b,theirs);swapOne(o,mine);
+  render();toast(T.overlap_swap,false,()=>undoKennelMove());
 }
 function requestKennelMove(id,cage,from,to){
   const b=bookings.find(x=>x.id===id);if(!b)return false;
@@ -2040,7 +2093,8 @@ function requestKennelMove(id,cage,from,to){
   if(blocked&&blocked!=='m_full'&&blocked!=='m_same'&&!(overlap&&blocked==='m_family')){toast(T[blocked]||blocked,true);return false}
   const go=()=>applyKennelMove(b,cage,from,to,overlap);
   if(overlap){
-    mixPending={q:T.overlap_q,yes:T.overlap_yes,run:go};
+    const other=bookings.find(o=>o.id!==b.id&&segsOf(o).some(g=>g.cage===cage&&g.s<to&&g.e>from));
+    mixPending={q:`${esc(names(b))}${other?` / ${esc(names(other))}`:''} · ${esc(cname(cage))} · ${fmt(from)} – ${fmt(to)}. ${T.overlap_q}`,yes:T.overlap_yes,run:go};
     askMix();
     return false;
   }
@@ -2404,6 +2458,14 @@ document.addEventListener('click',e=>{
       let day=D.d;if(day<calStart)day=calStart;
       calFocus=day;calScrollToDay(day);{const jump=$('#cal-date');if(jump)jump.value=day}break}
     case 'caltoday':calFocus=TODAY;calScrollToDay(TODAY);{const jump=$('#cal-date');if(jump)jump.value=TODAY}break;
+    case 'calshift':{const day=add(calFocus,Number(D.n)||0);calFocus=day<calStart?calStart:day>calEnd?calEnd:day;calScrollToDay(calFocus);render()}break;
+    case 'planfilter':{const box=$('#planFilt');if(box)box.hidden=!box.hidden}break;
+    case 'plansave':savePlan();break;
+    case 'planundo':undoKennelMove();break;
+    case 'plandiscard':discardPlan();break;
+    case 'swapkennel':swapKennels(D.b2);break;
+    case 'moremenu':{const menu=$('#userMenu');if(menu)menu.hidden=!menu.hidden}break;
+    case 'dayset':setBoardDay(D.d);break;
     case 'calview':
       if(['day','3','week','month'].includes(D.v)){calView=D.v;LS.set('ppt.calview',calView);calKeepFocus=true;render()}
       break;
@@ -2594,9 +2656,11 @@ document.addEventListener('change',e=>{
   if(id==='mv'||id==='nb-mc'){const x=document.getElementById(id==='mv'?'mvx':'nb-mx');if(x)x.innerHTML='';mixPending=null}
   if(id==='nb-s'||id==='es-s')fixOut(id);
   if(id==='nb-s'||id==='nb-e'){nb.s=$('#nb-s').value;nb.e=$('#nb-e').value;if(nb.step===4)nbResults()}
+  if(e.target.matches&&e.target.matches('[data-spdrop]')){setSp(e.target.value);return}
+  if(e.target.matches&&e.target.matches('[data-viewdrop]')){calView=e.target.value;LS.set('ppt.calview',calView);calKeepFocus=true;render();return}
   if(id==='cal-date'&&e.target.value){
     let day=e.target.value;if(day<calStart)day=calStart;if(day>calEnd)day=calEnd;
-    calFocus=day;calScrollToDay(day);if(planFilt)render();
+    calFocus=day;calKeepFocus=true;render();
   }
   if(e.target.matches&&e.target.matches('[data-time]')){
     const b=bookings.find(x=>x.id===e.target.dataset.b2);if(!b)return;
@@ -2633,7 +2697,7 @@ document.addEventListener('keydown',e=>{
 let syncOn=false;
 function startSync(){
   if(syncOn)return;syncOn=true;
-  const tick=async()=>{if(document.hidden||saving||authing||recovering)return;if(calScrollBusy()){calRefreshLater=true;return}await Store.refresh(true);softRender()};
+  const tick=async()=>{if(document.hidden||saving||authing||recovering)return;if(planDraft||calScrollBusy()){calRefreshLater=true;return}await Store.refresh(true);softRender()};
   setInterval(tick,30000);
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('focus',tick);

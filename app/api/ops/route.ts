@@ -1,5 +1,5 @@
 import { gate, json } from "@/src/lib/guard";
-import { ackHandover, addHandover, markKennelClean, moveKennel, setCareCheck, setKennelService, setPetPhoto, setStayPresence, setStayTimes } from "@/src/lib/store";
+import { ackHandover, addHandover, markKennelClean, moveKennel, saveKennelPlan, setCareCheck, setKennelService, setPetPhoto, setStayPresence, setStayTimes } from "@/src/lib/store";
 import { addIncident, addWaiting, markNoticeRead, pushPublicKey, savePushSub, setNotifyPref, setStayMoney, setWaitingStatus } from "@/src/lib/office";
 
 export const runtime = "nodejs";
@@ -33,6 +33,7 @@ export async function POST(request: Request) {
   if (action === "photo") return setPetPhoto(opened, body);
   if (action === "money") return setStayMoney(opened, body);
   if (action === "kennelmove") return moveKennel(opened, body);
+  if (action === "kennelsave") return saveKennelPlan(opened, body);
   if (action === "wait") return addWaiting(opened, body);
   if (action === "waitstatus") return setWaitingStatus(opened, body);
   if (action === "incident") return addIncident(opened, body);
