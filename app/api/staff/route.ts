@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     if (target === opened.email) headers.append("set-cookie", await makeCookie(opened.email, request, true, pinEpoch));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
   }
-  if (!opened.admin) return json({ error: "Only Stuart can change staff" }, 403);
+  if (!opened.admin && opened.role !== "manager") return json({ error: "Managers only" }, 403);
   if (action === "add") {
     const email = typeof ready.body.email === "string" ? ready.body.email.trim().toLowerCase() : "";
     const name = clip(ready.body.name, 80);
