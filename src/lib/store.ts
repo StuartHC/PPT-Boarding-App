@@ -61,7 +61,7 @@ export async function loadAll(realm: string, email = "", role = "staff"): Promis
       sql("select id, name, phone, emergency_name, emergency_phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
       sql("select id, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, photo, age, weight, vaccine_info, vaccine_expiry, vet_name, vet_phone, created_by, created_at, updated_by, updated_at from pets where realm = $1", [realm]),
       sql(
-        "select id, family_id, pet_ids, cage, start_date, end_date, grooming_ids, vet_ids, mix_fams, mix_by, mix_at, size_ok, size_ok_by, size_ok_at, checked_in_at, checked_in_by, checked_out_at, checked_out_by, arrive_time, collect_time, price, deposit, balance, cancelled_at, cancelled_by, cancel_reason, created_by, created_at, updated_by, updated_at from bookings where realm = $1 and (end_date >= ((timezone('Europe/Madrid', now()))::date - 400) or cancelled_at >= ((timezone('Europe/Madrid', now()))::date - 400))",
+        "select id, family_id, pet_ids, cage, cage_segs, start_date, end_date, grooming_ids, vet_ids, mix_fams, mix_by, mix_at, size_ok, size_ok_by, size_ok_at, checked_in_at, checked_in_by, checked_out_at, checked_out_by, arrive_time, collect_time, price, deposit, balance, cancelled_at, cancelled_by, cancel_reason, created_by, created_at, updated_by, updated_at from bookings where realm = $1 and (end_date >= ((timezone('Europe/Madrid', now()))::date - 400) or cancelled_at >= ((timezone('Europe/Madrid', now()))::date - 400))",
         [realm],
       ),
       sql(
@@ -115,6 +115,7 @@ export async function loadAll(realm: string, email = "", role = "staff"): Promis
         fam: str(row.family_id),
         pets: textList(row.pet_ids),
         cage: str(row.cage),
+        segs: Array.isArray(row.cage_segs) ? row.cage_segs : [],
         start: textDay(row.start_date),
         end: textDay(row.end_date),
         groom: textList(row.grooming_ids),
@@ -740,7 +741,8 @@ export async function updateBooking(gate: Ok, body: Record<string, unknown>): Pr
     const sizeSame = !!row.size_ok === sizeOk;
     const rows = await sql(
       `update bookings set cage=$1, start_date=$2, end_date=$3, grooming_ids=$4::uuid[], vet_ids=$5::uuid[],
-        mix_fams=$6::uuid[], mix_by=$7, mix_at=$8, size_ok=$9, size_ok_by=$10, size_ok_at=$11, updated_by=$12, updated_at=now()
+        mix_fams=$6::uuid[], mix_by=$7, mix_at=$8, size_ok=$9, size_ok_by=$10, size_ok_at=$11, updated_by=$12, updated_at=now(),
+        cage_segs=case when cage=$1 and start_date=$2::date and end_date=$3::date then cage_segs else '[]'::jsonb end
        where id=$13 and realm=$14 returning id`,
       [
         cage, start, end, groom, vet, others,
@@ -754,6 +756,110 @@ export async function updateBooking(gate: Ok, body: Record<string, unknown>): Pr
     );
     if (rows.length) await writeAudit(gate, locked ? "booking-correct" : "booking-update", `${cage} ${start} to ${end}`, reason);
     return rows.length ? json({ id }) : json({ error: "That stay was not found" }, 404);
+  } catch (error) {
+    return dbError(error, "save");
+  }
+}
+
+type Seg = { s: string; e: string; cage: string };
+
+function readSegs(raw: unknown, start: string, end: string, cage: string): Seg[] | null {
+  if (raw == null || (Array.isArray(raw) && raw.length === 0)) return [{ s: start, e: end, cage }];
+  if (!Array.isArray(raw) || raw.length > 40) return null;
+  const segs: Seg[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") return null;
+    const row = item as Record<string, unknown>;
+    const s = day(row.s);
+    const e = day(row.e);
+    const kennel = typeof row.cage === "string" && CAGES.has(row.cage) ? row.cage : null;
+    if (!s || !e || !kennel || e <= s) return null;
+    segs.push({ s, e, cage: kennel });
+  }
+  segs.sort((a, b) => (a.s < b.s ? -1 : 1));
+  if (segs[0].s !== start || segs[segs.length - 1].e !== end) return null;
+  for (let i = 1; i < segs.length; i++) if (segs[i].s !== segs[i - 1].e) return null;
+  return segs;
+}
+
+function splitSegs(segs: Seg[], from: string, to: string, cage: string): Seg[] {
+  const out: Seg[] = [];
+  for (const seg of segs) {
+    if (seg.e <= from || seg.s >= to) {
+      out.push(seg);
+      continue;
+    }
+    if (seg.s < from) out.push({ s: seg.s, e: from, cage: seg.cage });
+    out.push({ s: seg.s < from ? from : seg.s, e: seg.e > to ? to : seg.e, cage });
+    if (seg.e > to) out.push({ s: to, e: seg.e, cage: seg.cage });
+  }
+  const merged: Seg[] = [];
+  for (const seg of out) {
+    const last = merged[merged.length - 1];
+    if (last && last.cage === seg.cage && last.e === seg.s) last.e = seg.e;
+    else merged.push({ ...seg });
+  }
+  return merged;
+}
+
+function segsOverlap(a: Seg[], b: Seg[]): boolean {
+  return a.some((left) => b.some((right) => left.cage === right.cage && left.s < right.e && right.s < left.e));
+}
+
+export async function moveKennel(gate: Ok, body: Record<string, unknown>): Promise<Response> {
+  const id = uuid(body.id);
+  if (!id) return json({ error: "Bad request" }, 400);
+  try {
+    const rows = await sql<{ cage: string; cage_segs: unknown; start_date: string; end_date: string; pet_ids: string[]; family_id: string }>(
+      "select cage, cage_segs, start_date, end_date, pet_ids, family_id from bookings where id = $1 and realm = $2 and cancelled_at is null",
+      [id, gate.realm],
+    );
+    if (!rows.length) return json({ error: "That stay was not found" }, 404);
+    const locked = await stayLocked(gate.realm, id);
+    const reason = clip(body.reason, 200) || "";
+    if (locked && !canCorrect(gate.role)) return json({ error: "Completed stays are read-only" }, 403);
+    if (locked && !reason) return json({ error: "Write a reason for this correction" }, 400);
+    const start = textDay(rows[0].start_date);
+    const end = textDay(rows[0].end_date);
+    const rawSegs = typeof rows[0].cage_segs === "string" ? JSON.parse(rows[0].cage_segs) : rows[0].cage_segs;
+    const current = readSegs(rawSegs, start, end, rows[0].cage);
+    if (!current) return json({ error: "Check the stay" }, 400);
+    let next: Seg[] | null = null;
+    if (Array.isArray(body.segs)) next = readSegs(body.segs, start, end, rows[0].cage);
+    else {
+      const cage = typeof body.cage === "string" && CAGES.has(body.cage) ? body.cage : null;
+      const from = body.from == null || body.from === "" ? start : day(body.from);
+      const to = body.to == null || body.to === "" ? end : day(body.to);
+      if (!cage || !from || !to || from < start || to > end || to <= from) return json({ error: "Check the kennel and dates" }, 400);
+      next = splitSegs(current, from, to, cage);
+    }
+    if (!next) return json({ error: "Check the kennel and dates" }, 400);
+    const petIds = textList(rows[0].pet_ids);
+    for (const seg of next) {
+      const cats = catCage(seg.cage);
+      const pets = await petsOfFamily(petIds, rows[0].family_id, gate.realm);
+      if (pets.some((pet) => (pet.species === "cat") !== cats)) return json({ error: "That kennel does not take these animals" }, 400);
+      const down = await sql<{ out_of_service: boolean }>("select out_of_service from kennel_care where realm = $1 and cage = $2", [gate.realm, seg.cage]);
+      if (down[0]?.out_of_service) return json({ error: "That kennel is out of service" }, 409);
+    }
+    const others = await sql<{ id: string; cage: string; cage_segs: unknown; start_date: string; end_date: string }>(
+      "select id, cage, cage_segs, start_date, end_date from bookings where realm = $1 and cancelled_at is null and id <> $2 and start_date < $3::date and end_date > $4::date",
+      [gate.realm, id, end, start],
+    );
+    const overlap = others.some((row) => {
+      const theirs = readSegs(typeof row.cage_segs === "string" ? JSON.parse(row.cage_segs) : row.cage_segs, textDay(row.start_date), textDay(row.end_date), row.cage);
+      return !!theirs && segsOverlap(next, theirs);
+    });
+    if (overlap && body.overlapOk !== true) return json({ error: "overlap", overlap: true }, 409);
+    const primary = next[0].cage;
+    await sql(
+      "update bookings set cage = $1, cage_segs = $2::jsonb, updated_by = $3, updated_at = now() where id = $4 and realm = $5",
+      [primary, JSON.stringify(next), gate.label, id, gate.realm],
+    );
+    const fromCage = current.map((seg) => `${seg.cage} ${seg.s}–${seg.e}`).join(", ");
+    const toCage = next.map((seg) => `${seg.cage} ${seg.s}–${seg.e}`).join(", ");
+    await writeAudit(gate, "kennel-move", `${fromCage} → ${toCage} · overlap ${overlap ? "yes" : "no"}`, reason);
+    return json({ id, cage: primary, segs: next, overlap });
   } catch (error) {
     return dbError(error, "save");
   }
