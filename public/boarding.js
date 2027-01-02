@@ -1222,6 +1222,37 @@ function careLevel(p,day){
   if((p.notes&&p.notes.trim())||(p.food&&p.food.trim())||(p.alertsNote&&p.alertsNote.trim()))return 'blue';
   return '';
 }
+function petSiteNotes(p,day){
+  const out=[],blob=noteBlob(p),als=petAlerts(p);
+  const redAls=als.filter(k=>RED_AL.has(k)),amberAls=als.filter(k=>AMBER_AL.has(k));
+  const safety=redAls.length||safetyWords(blob);
+  if(safety){
+    const bits=[];
+    if(redAls.length)bits.push(redAls.map(k=>T.al[k]).join(', '));
+    if(p.alertsNote&&(redAls.length||safetyWords(String(p.alertsNote).toLowerCase())))bits.push(p.alertsNote);
+    if(p.notes&&safetyWords(String(p.notes).toLowerCase()))bits.push(p.notes);
+    if(bits.length)out.push({lv:'red',text:bits.join(' — ')});
+  }
+  if(amberAls.length)out.push({lv:'amber',text:amberAls.map(k=>T.al[k]).join(', ')});
+  const med=medInfo(p,day);
+  if(p.meds&&String(p.meds).trim())out.push({lv:'amber',text:p.meds+(med&&med.chip?` · ${med.chip}`:'')});
+  if(p.food&&String(p.food).trim())out.push({lv:'amber',text:p.food});
+  const note=(p.notes||'').trim();
+  if(note&&!safetyWords(note.toLowerCase())){
+    out.push({lv:positiveWords(note.toLowerCase())?'green':'blue',text:note});
+  }
+  if(p.alertsNote&&String(p.alertsNote).trim()&&!(safety&&(redAls.length||safetyWords(String(p.alertsNote).toLowerCase())))){
+    out.push({lv:'blue',text:p.alertsNote});
+  }
+  return out;
+}
+function siteCard(b,day){
+  const pets=bPets(b),many=pets.length>1;
+  const notes=pets.flatMap(p=>petSiteNotes(p,day).map(n=>({...n,pet:p.name})));
+  notes.sort((a,b)=>({red:0,amber:1,blue:2,green:3}[a.lv]-{red:0,amber:1,blue:2,green:3}[b.lv]));
+  const flag=notes.some(n=>n.lv==='red');
+  return `<button type="button" class="item sitecard${flag?' flagged':''}" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,day)))}</span>${notes.map(n=>`<span class="snote ${n.lv}">${n.lv==='red'?'⚠ ':''}${many?esc(n.pet)+' · ':''}${esc(n.text)}</span>`).join('')}</span>${flag?'<i class="siteflag" aria-hidden="true">⚠</i>':''}</button>`;
+}
 function careLine(p,day){
   const bits=[];
   if(petAlerts(p).length)bits.push(alertText(p));
@@ -1237,8 +1268,8 @@ function moveRow(b,kind){
   return `<div class="mover ${done?'done':'pend'}" id="${kind==='in'?'in':'out'}-${b.id}">
     <button type="button" class="mover-main" data-b="${b.id}">${petPic(bPets(b)[0],'pthumb')}<span class="tx"><b>${esc(names(b))}</b><span>${esc((famById(b.fam)||{}).name||'')} · ${cname(cageOn(b,kind==='in'?b.start:add(b.end,-1)))}${when?` · ${esc(when)}`:''}</span></span></button>
     <span class="chip ${done?'ok':'warn'}">${done?(kind==='in'?T.checked_in:T.checked_out):T.pending}</span>
-    ${done?`<span class="hint">${whoBy?esc(whoBy):''}${stamp?` · ${fmtAt(stamp)}`:''}</span>`:`<button type="button" class="btn sm ${kind==='in'?'blue':'primary'}" data-act="${kind==='in'?'chin':'chout'}" data-b2="${b.id}">${kind==='in'?T.check_in:T.check_out}</button>`}
-    <div class="timerow"><label>${kind==='in'?T.arrive_at:T.collect_at}<input type="time" data-time="${kind}" data-b2="${b.id}" value="${esc(when)}"></label></div>
+    ${done?`<span class="hint">${whoBy?esc(whoBy):''}${stamp?` · ${fmtAt(stamp)}`:''}</span>`:`<button type="button" class="btn sm blue" data-act="${kind==='in'?'chin':'chout'}" data-b2="${b.id}">${kind==='in'?T.check_in:T.check_out}</button>`}
+    <div class="timerow"><label><span>${kind==='in'?T.arrive_at:T.collect_at}</span><input type="time" data-time="${kind}" data-b2="${b.id}" value="${esc(when)}"></label></div>
   </div>`;
 }
 function kennelMoves(id,day){
@@ -1317,21 +1348,12 @@ function viewToday(){
   <p class="todaylinks"><button type="button" class="linkbtn" data-view="kennels">${T.qa_kennels}</button><button type="button" class="linkbtn" data-view="cal">${T.tab_cal}</button></p>
   <h2 id="sec-in">${onToday?T.arriving:T.arriving_on}</h2>${ins.length?ins.map(b=>moveRow(b,'in')).join(''):`<div class="empty">${onToday?T.nobody_in:T.nobody_in_on}</div>`}
   <h2 id="sec-out">${onToday?T.leaving:T.leaving_on}</h2>${outs.length?outs.map(b=>moveRow(b,'out')).join(''):`<div class="empty">${onToday?T.nobody_out:T.nobody_out_on}</div>`}
-  <h2>${T.card_site}</h2>${site.length?site.map(b=>`<button type="button" class="item" data-b="${b.id}"><span class="tx"><b>${esc(names(b))}</b><span>${esc(cname(cageOn(b,day)))}</span></span></button>`).join(''):`<div class="empty">${T.nobody_stay}</div>`}
+  <h2>${T.card_site}</h2>${site.length?site.map(b=>siteCard(b,day)).join(''):`<div class="empty">${T.nobody_stay}</div>`}
   ${onToday?'':`<button type="button" class="chip todaychip" data-act="daytoday">${T.today}</button>`}
   <p class="sub">${onToday?T.today_sub[sp]:T.day_sub[sp](long)}</p>${spSwitch()}
   <div class="field searchf"><input id="tq" value="${esc(todayQ)}" placeholder="${T.search_today}" autocomplete="off"></div>
   <div id="tq-hits">${searchHits(todayQ)}</div>
   `;
-  const seen=new Set(),pri={red:[],amber:[],blue:[],green:[]};
-  site.concat(ins,outs).forEach(b=>bPets(b).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);const lv=careLevel(p,day);if(lv)pri[lv].push({p,b})}));
-  h+=`<h2>${T.pri_red} · ${T.pri_amber} · ${T.pri_blue} · ${T.pri_green}</h2>`;
-  const any=pri.red.length+pri.amber.length+pri.blue.length+pri.green.length;
-  if(!any)h+=`<div class="empty">${T.pri_none}</div>`;
-  ['red','amber','blue','green'].forEach(lv=>{
-    if(!pri[lv].length)return;
-    h+=`<div class="prigroup ${lv}"><b>${lv==='red'?'⚠':lv==='amber'?'●':lv==='blue'?'ℹ':'✓'} ${T['pri_'+lv]}</b>${pri[lv].map(x=>`<button type="button" class="pri ${lv}" data-act="pet" data-p="${x.p.id}">${petPic(x.p,'pthumb')}<span><b>${esc(x.p.name)}</b> · ${cname(x.b.cage)}<small>${esc(careLine(x.p,day))}</small></span></button>`).join('')}</div>`;
-  });
   h+=`<div class="stats compact six">
    <button class="stat${todayFocus==='site'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="site"><div class="n">${siteN}</div><div class="t">${T.card_site}</div></button>
    <button class="stat${todayFocus==='night'?' on':''}" data-act="tfocus" data-to="sec-kennels" data-f="night"><div class="n">${expN}</div><div class="t">${T.card_night}</div></button>
