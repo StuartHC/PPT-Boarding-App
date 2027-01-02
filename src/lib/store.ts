@@ -9,6 +9,7 @@ import {
   asTime,
   catCage,
   clip,
+  phoneOk,
   day,
   kindOf,
   nights,
@@ -58,7 +59,7 @@ function sameIds(a: string[], b: string[]): boolean {
 export async function loadAll(realm: string, email = "", role = "staff"): Promise<Response> {
   try {
     const [families, pets, bookings, observations, kennelCare, careChecks, handover] = await Promise.all([
-      sql("select id, name, phone, emergency_name, emergency_phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
+      sql("select id, name, first_name, surname, phone, emergency_name, emergency_phone, created_by, created_at, updated_by, updated_at from families where realm = $1 order by lower(name), name", [realm]),
       sql("select id, family_id, species, name, breed, size, food, meds, notes, meds_start, meds_end, alerts, alerts_note, photo, age, weight, vaccine_info, vaccine_expiry, vet_name, vet_phone, created_by, created_at, updated_by, updated_at from pets where realm = $1", [realm]),
       sql(
         "select id, family_id, pet_ids, cage, cage_segs, start_date, end_date, grooming_ids, vet_ids, mix_fams, mix_by, mix_at, size_ok, size_ok_by, size_ok_at, checked_in_at, checked_in_by, checked_out_at, checked_out_by, arrive_time, collect_time, price, deposit, balance, cancelled_at, cancelled_by, cancel_reason, created_by, created_at, updated_by, updated_at from bookings where realm = $1 and (end_date >= ((timezone('Europe/Madrid', now()))::date - 400) or cancelled_at >= ((timezone('Europe/Madrid', now()))::date - 400))",
@@ -76,6 +77,8 @@ export async function loadAll(realm: string, email = "", role = "staff"): Promis
       families: families.map((row) => ({
         id: str(row.id),
         name: str(row.name),
+        firstName: str(row.first_name),
+        surname: str(row.surname),
         phone: str(row.phone),
         emergencyName: str(row.emergency_name),
         emergencyPhone: str(row.emergency_phone),
@@ -431,16 +434,25 @@ function familyExtras(body: Record<string, unknown>) {
   return { emergencyName, emergencyPhone };
 }
 
+function familyNames(body: Record<string, unknown>) {
+  const firstName = clip(body.firstName, 40);
+  const surname = clip(body.surname, 40);
+  const given = clip(body.name, 80);
+  if (firstName == null || surname == null || given == null) return null;
+  if (!firstName || !surname) return null;
+  return { firstName, surname, name: `${firstName} ${surname}` };
+}
+
 export async function createFamily(gate: Ok, body: Record<string, unknown>): Promise<Response> {
   const id = uuid(body.id);
-  const name = clip(body.name, 80);
+  const names = familyNames(body);
   const phone = clip(body.phone, 40);
   const extra = familyExtras(body);
-  if (!id || name == null || !name || phone == null || !extra) return json({ error: "Check the name and phone" }, 400);
+  if (!id || !names || phone == null || !phoneOk(phone) || !extra) return json({ error: "Check the name and phone" }, 400);
   try {
     const rows = await sql(
-      "insert into families (id, realm, name, phone, emergency_name, emergency_phone, created_by) values ($1, $2, $3, $4, $5, $6, $7) returning id",
-      [id, gate.realm, name, phone, extra.emergencyName, extra.emergencyPhone, gate.label],
+      "insert into families (id, realm, name, first_name, surname, phone, emergency_name, emergency_phone, created_by) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id",
+      [id, gate.realm, names.name, names.firstName, names.surname, phone, extra.emergencyName, extra.emergencyPhone, gate.label],
     );
     return rows.length ? json({ id: rows[0].id }, 201) : json({ error: "Could not save" }, 500);
   } catch (error) {
@@ -450,14 +462,14 @@ export async function createFamily(gate: Ok, body: Record<string, unknown>): Pro
 
 export async function updateFamily(gate: Ok, body: Record<string, unknown>): Promise<Response> {
   const id = uuid(body.id);
-  const name = clip(body.name, 80);
+  const names = familyNames(body);
   const phone = clip(body.phone, 40);
   const extra = familyExtras(body);
-  if (!id || name == null || !name || phone == null || !extra) return json({ error: "Check the name and phone" }, 400);
+  if (!id || !names || phone == null || !phoneOk(phone) || !extra) return json({ error: "Check the name and phone" }, 400);
   try {
     const rows = await sql(
-      "update families set name = $1, phone = $2, emergency_name = $3, emergency_phone = $4, updated_by = $5, updated_at = now() where id = $6 and realm = $7 returning id",
-      [name, phone, extra.emergencyName, extra.emergencyPhone, gate.label, id, gate.realm],
+      "update families set name = $1, first_name = $2, surname = $3, phone = $4, emergency_name = $5, emergency_phone = $6, updated_by = $7, updated_at = now() where id = $8 and realm = $9 returning id",
+      [names.name, names.firstName, names.surname, phone, extra.emergencyName, extra.emergencyPhone, gate.label, id, gate.realm],
     );
     return rows.length ? json({ id }) : json({ error: "That client was not found" }, 404);
   } catch (error) {
@@ -567,12 +579,23 @@ export async function updatePet(gate: Ok, body: Record<string, unknown>): Promis
     const species = existing[0].species === "cat" ? "cat" : "dog";
     const fields = petFields(body, species);
     if (!fields) return json({ error: "Check the pet" }, 400);
+    const before = await sql<{ food: string; meds: string; notes: string; alerts: string[] | null; alerts_note: string }>(
+      "select food, meds, notes, alerts, alerts_note from pets where id = $1 and realm = $2",
+      [id, gate.realm],
+    );
     const rows = await sql(
       `update pets set name=$1, breed=$2, size=$3, food=$4, meds=$5, notes=$6, meds_start=$7, meds_end=$8, alerts=$9::text[], alerts_note=$10,
         age=$11, weight=$12, vaccine_info=$13, vaccine_expiry=$14, vet_name=$15, vet_phone=$16, updated_by=$17, updated_at=now()
        where id=$18 and realm=$19 returning id`,
       [fields.name, fields.breed, fields.size, fields.food, fields.meds, fields.notes, fields.medStart, fields.medEnd, fields.alerts, fields.alertsNote, fields.age, fields.weight, fields.vaccineInfo, fields.vaccineExpiry, fields.vetName, fields.vetPhone, gate.label, id, gate.realm],
     );
+    if (rows.length && before[0]) {
+      const prev = before[0];
+      const alertsChanged = JSON.stringify(prev.alerts || []) !== JSON.stringify(fields.alerts) || str(prev.alerts_note) !== fields.alertsNote;
+      if (str(prev.food) !== fields.food || str(prev.meds) !== fields.meds || str(prev.notes) !== fields.notes || alertsChanged) {
+        await writeAudit(gate, "pet-care", `${fields.name}: food, medication, notes or alerts`);
+      }
+    }
     return rows.length ? json({ id }) : json({ error: "That pet was not found" }, 404);
   } catch (error) {
     return dbError(error, "save");

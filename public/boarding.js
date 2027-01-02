@@ -75,13 +75,15 @@ en:{
   n_share:{dog:'Dogs sharing a kennel are from the same client.',cat:'Cats sharing a kennel are from the same client.'}, n_each:'Who goes where: ', n_rec1:r=>`${r} has to be paired with another of Lucy's dogs those nights.`,
   n_large:'Lucy prefers not to use the large kennels.', n_over:(c,k)=>`${c} normally takes ${k}.`, n_cages:n=>`${n} kennel${n===1?'':'s'}`, book_this:'Book this',
   step_of:(a,b)=>`Step ${a} of ${b}`, finish:'Finish the booking', sum_dates:'Dates', sum_kennel:'Kennel', client:'Client',
-  fam_name:'Client name', phone:'Phone', phone_ph:'Optional', no_phone:'No phone saved', call:'Call', whatsapp:'WhatsApp',
+  fam_name:'Client name', first_name:'Name', surname:'Surname', phone:'Phone', phone_ph:'', no_phone:'No phone saved', call:'Call', whatsapp:'WhatsApp',
+  e_first:'Enter the name.', e_surname:'Enter the surname.', e_phone:'Enter a phone number with at least 9 digits. Use digits, + and spaces only.',
+  food_what:'What', food_amount:'Amount', food_times:'Times', care_add:'Add', care_edit:'Edit', care_save_first:'Save or cancel the open care card first.', dup_med:'That medication is already entered.',
   emerg:'Emergency contact', emerg_name:'Emergency name', emerg_phone:'Emergency phone', pay_hist:'Payment history', pay_none:'No amounts entered for these stays yet.',
   upcoming:'Upcoming stays', past_stays:'Previous stays', age:'Age', weight:'Weight', vaccines:'Vaccinations', vacc_exp:'Vaccination expiry', vet_name:'Vet', vet_phone:'Vet phone',
   vacc_due:'Vaccination expired or due',
   name:'Name', breed:'Breed', size:'Size', size_hint:'Set automatically for common breeds. Choose it yourself for any other breed, or if the dog is bigger or smaller than usual.', breed_ph:'Type the breed',
   food:'Food', meds:'Medication', none:'None', notes:'Notes', save_stay:'Save stay', back:'‹ Back',
-  e_fam:'Enter the client name.', e_pet:n=>`Enter the name of ${n}.`, nb_changed:'That kennel is no longer free for these dates or sizes. Go back and check the space again.',
+  e_fam:'Enter the name and surname.', e_pet:n=>`Enter the name of ${n}.`, nb_changed:'That kennel is no longer free for these dates or sizes. Go back and check the space again.',
   saved_in:c=>`Saved in ${c}`,
   st_done:'Finished', st_next:'Upcoming', st_in:'On site', status:'Status', dates:'Dates', night:'night', nights:'nights',
   rec1_sleep:r=>`${r} sleeps with another of Lucy's dogs`,
@@ -220,13 +222,15 @@ es:{
   n_share:{dog:'Los perros que comparten jaula son del mismo cliente.',cat:'Los gatos que comparten jaula son del mismo cliente.'}, n_each:'Reparto: ', n_rec1:r=>`Hay que juntar a ${r} con otro perro de Lucy esos días.`,
   n_large:'Lucy prefiere no usar las jaulas grandes.', n_over:(c,k)=>`En ${c} normalmente caben ${k}.`, n_cages:n=>`${n} jaula${n===1?'':'s'}`, book_this:'Reservar esta',
   step_of:(a,b)=>`Paso ${a} de ${b}`, finish:'Terminar la reserva', sum_dates:'Fechas', sum_kennel:'Jaula', client:'Cliente',
-  fam_name:'Nombre del cliente', phone:'Teléfono', phone_ph:'Opcional', no_phone:'Sin teléfono guardado', call:'Llamar', whatsapp:'WhatsApp',
+  fam_name:'Nombre del cliente', first_name:'Nombre', surname:'Apellidos', phone:'Teléfono', phone_ph:'', no_phone:'Sin teléfono guardado', call:'Llamar', whatsapp:'WhatsApp',
+  e_first:'Escribe el nombre.', e_surname:'Escribe los apellidos.', e_phone:'Escribe un teléfono de al menos 9 cifras. Solo cifras, + y espacios.',
+  food_what:'Qué', food_amount:'Cantidad', food_times:'Veces', care_add:'Añadir', care_edit:'Editar', care_save_first:'Guarda o cancela primero la ficha de cuidados abierta.', dup_med:'Esa medicación ya está puesta.',
   emerg:'Contacto de emergencia', emerg_name:'Nombre de emergencia', emerg_phone:'Teléfono de emergencia', pay_hist:'Historial de pagos', pay_none:'Aún no hay importes apuntados en estas estancias.',
   upcoming:'Próximas estancias', past_stays:'Estancias anteriores', age:'Edad', weight:'Peso', vaccines:'Vacunas', vacc_exp:'Caducidad de vacunas', vet_name:'Veterinario', vet_phone:'Teléfono del veterinario',
   vacc_due:'Vacuna caducada o pendiente',
   name:'Nombre', breed:'Raza', size:'Tamaño', size_hint:'Se pone solo con las razas comunes. Elígelo tú con cualquier otra raza, o si el perro es más grande o más pequeño de lo normal.', breed_ph:'Escribe la raza',
   food:'Comida', meds:'Medicación', none:'Ninguna', notes:'Notas', save_stay:'Guardar estancia', back:'‹ Volver',
-  e_fam:'Escribe el nombre del cliente.', e_pet:n=>`Escribe el nombre de: ${n}.`, nb_changed:'Esa jaula ya no está libre para estas fechas o tamaños. Vuelve atrás y comprueba el sitio otra vez.',
+  e_fam:'Escribe el nombre y los apellidos.', e_pet:n=>`Escribe el nombre de: ${n}.`, nb_changed:'Esa jaula ya no está libre para estas fechas o tamaños. Vuelve atrás y comprueba el sitio otra vez.',
   saved_in:c=>`Guardado en ${c}`,
   st_done:'Terminada', st_next:'Próxima', st_in:'En la finca', status:'Estado', dates:'Fechas', night:'noche', nights:'noches',
   rec1_sleep:r=>`${r} duerme con otro perro de Lucy`,
@@ -398,7 +402,7 @@ async function api(method,url,body){
   return r.json();
 }
 const petBody=d=>({id:d.id,fam:d.fam,species:d.species,name:d.name,breed:d.breed||'',size:d.size,food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:d.alerts||[],alertsNote:d.alertsNote||'',age:d.age||'',weight:d.weight||'',vaccineInfo:d.vaccineInfo||'',vaccineExpiry:d.vaccineExpiry||'',vetName:d.vetName||'',vetPhone:d.vetPhone||''});
-const famBody=f=>({id:f.id,name:f.name,phone:f.phone||'',emergencyName:f.emergencyName||'',emergencyPhone:f.emergencyPhone||''});
+const famBody=f=>({id:f.id,name:f.name,firstName:f.firstName||'',surname:f.surname||'',phone:f.phone||'',emergencyName:f.emergencyName||'',emergencyPhone:f.emergencyPhone||''});
 const bookBody=b=>({id:b.id,fam:b.fam,pets:b.pets||[],cage:b.cage,start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],sizeOk:!!b.sizeOk,reason:b.reason||''});
 const obsBody=o=>({id:o.id,dog:o.dog,at:o.at,tags:o.tags||[],text:o.text||'',kind:o.kind||'note',issue:o.issue||null,status:o.status||''});
 const Api={
@@ -425,7 +429,7 @@ let DB=Api;
 const Store={
   user:'', pending:0, chain:Promise.resolve(), _load:null,
   _apply(d){
-    families=(d.families||[]).map(f=>Object.assign({phone:'',emergencyName:'',emergencyPhone:''},f));
+    families=(d.families||[]).map(f=>Object.assign({phone:'',firstName:'',surname:'',emergencyName:'',emergencyPhone:''},f));
     pets=(d.pets||d.dogs||[]).map(p=>{const x=Object.assign({species:'dog',breed:'',food:'',meds:'',notes:'',medStart:'',medEnd:'',alertsNote:'',photo:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:''},p);x.alerts=Array.isArray(p.alerts)?p.alerts.slice():[];return x});          /* older saves had only dogs */
     const known=new Set(pets.map(p=>p.id));
     const allBooks=(d.bookings||[]).map(b=>({id:b.id,fam:b.fam,pets:(b.pets||b.dogs||[]).filter(id=>known.has(id)),cage:b.cage,segs:Array.isArray(b.segs)?b.segs:[],start:b.start,end:b.end,groom:b.groom||[],vet:b.vet||[],mix:b.mix||[],mixBy:b.mixBy||'',mixAt:b.mixAt||'',sizeOk:!!b.sizeOk,szBy:b.szBy||'',szAt:b.szAt||'',inAt:b.inAt||'',inBy:b.inBy||'',outAt:b.outAt||'',outBy:b.outBy||'',arriveTime:b.arriveTime||'',collectTime:b.collectTime||'',price:+b.price||0,deposit:+b.deposit||0,balance:+b.balance||0,cancelledAt:b.cancelledAt||'',cancelledBy:b.cancelledBy||'',cancelReason:b.cancelReason||'',by:b.by||'',cAt:b.cAt||'',ub:b.ub||'',uAt:b.uAt||''})).filter(b=>CAGE[b.cage]&&b.pets.length);
@@ -451,7 +455,7 @@ const Store={
   _run(fn){this.pending++;const done=Busy.start('save');this.chain=this.chain.then(fn).catch(e=>{console.error(e);toast(T.db_err+': '+(e.message||e),true);setTimeout(()=>this.refresh().then(softRender),50)}).finally(()=>{this.pending--;done()});return this.chain},
   _new(){return {by:this.user,cAt:new Date().toISOString(),ub:'',uAt:''}},
   _touch(x){x.ub=this.user;x.uAt=new Date().toISOString();return x},
-  addFamily(name,phone,extra){const f=Object.assign({id:uuid(),name,phone:phone||'',emergencyName:(extra&&extra.emergencyName)||'',emergencyPhone:(extra&&extra.emergencyPhone)||''},this._new());families.push(f);this._run(()=>DB.insertFamily(f));return f.id},
+  addFamily(name,phone,extra){const firstName=(extra&&extra.firstName)||'',surname=(extra&&extra.surname)||'';const f=Object.assign({id:uuid(),name,firstName,surname,phone:phone||'',emergencyName:(extra&&extra.emergencyName)||'',emergencyPhone:(extra&&extra.emergencyPhone)||''},this._new());families.push(f);this._run(()=>DB.insertFamily(f));return f.id},
   updateFamily(id,patch){const f=this._touch(famById(id));Object.assign(f,patch);this._run(()=>DB.updateFamily(f))},
   addPet(fam,species,d){const x={id:uuid(),fam,species,name:d.name,breed:d.breed||'',size:species==='cat'?'C':(d.size||breedSize(d.breed)),food:d.food||'',meds:d.meds||'',notes:d.notes||'',medStart:d.medStart||'',medEnd:d.medEnd||'',alerts:(d.alerts||[]).filter(k=>!(species==='cat'&&k==='nomix')),alertsNote:d.alertsNote||'',age:d.age||'',weight:d.weight||'',vaccineInfo:d.vaccineInfo||'',vaccineExpiry:d.vaccineExpiry||'',vetName:d.vetName||'',vetPhone:d.vetPhone||''};Object.assign(x,this._new());pets.push(x);this._run(()=>DB.insertPet(x));return x.id},
   updatePet(id,patch){const d=this._touch(petById(id));Object.assign(d,patch);this._run(()=>DB.updatePet(d))},
@@ -799,7 +803,12 @@ let loginNote='';        /* red message shown on the sign-in screen (e.g. the e-
 let booted=false;
 let cq='';               /* search text in Clients */
 const blankPet=()=>({name:'',breed:'',size:'M',food:'',meds:'',notes:'',medStart:'',medEnd:'',alerts:[],alertsNote:'',age:'',weight:'',vaccineInfo:'',vaccineExpiry:'',vetName:'',vetPhone:'',svc:{groom:false,vet:false}});
-const freshNB=()=>({s:add(TODAY,1),e:add(TODAY,4),client:null,q:'',picked:[],nNew:0,news:Array.from({length:MAXD},blankPet),added:[],addOpen:false,editId:'',draft:{name:'',breed:'',size:'M'},svcSaved:{groom:{},vet:{}},fname:'',phone:'',step:1,opt:null,opts:[],prefer:'',dupOk:false});
+const freshNB=()=>({s:add(TODAY,1),e:add(TODAY,4),client:null,q:'',picked:[],nNew:0,news:Array.from({length:MAXD},blankPet),added:[],addOpen:false,editId:'',draft:{name:'',breed:'',size:'M'},svcSaved:{groom:{},vet:{}},fname:'',firstName:'',surname:'',phone:'',step:1,opt:null,opts:[],prefer:'',dupOk:false,careEdit:''});
+const phoneOk=p=>{const s=String(p||'').trim();return !!s&&/^[+\d ]+$/.test(s)&&s.replace(/\D/g,'').length>=9};
+const clientDisplay=(first,surname)=>`${String(first||'').trim()} ${String(surname||'').trim()}`.trim();
+const foodParts=food=>{const bits=String(food||'').split(' · ');return bits.length===3?{what:bits[0],amount:bits[1],times:bits[2]}:{what:String(food||''),amount:'',times:''}};
+const foodJoin=(what,amount,times)=>[what,amount,times].map(x=>String(x||'').trim()).filter(Boolean).join(' · ');
+const medDup=meds=>{const parts=String(meds||'').split(/[,;\n]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);return parts.some((x,i)=>parts.indexOf(x)!==i)};
 let nb=freshNB();        /* the stay being booked in "New stay" */
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -1616,8 +1625,9 @@ function viewWizClient(){
     nb.client=null;
     who=`<div class="field"><label for="nb-q">${T.saved_client}</label><input id="nb-q" type="search" value="${esc(nb.q)}" placeholder="${T.saved_ph}" autocomplete="off"></div><div id="nb-clients"></div>
      <div class="orline"><span>${T.or_new}</span></div>
-     <div class="field"><label for="nd-fname">${T.fam_name}</label><input id="nd-fname" maxlength="80" value="${esc(nb.fname)}" autocomplete="off" autocapitalize="words"></div>
-     <div class="field"><label for="nd-phone">${T.phone}</label><input id="nd-phone" maxlength="40" type="tel" value="${esc(nb.phone)}" placeholder="${T.phone_ph}" autocomplete="off"></div>`;
+     <div class="grid2 names"><div class="field"><label for="nd-first">${T.first_name}</label><input id="nd-first" maxlength="40" value="${esc(nb.firstName)}" autocomplete="off" autocapitalize="words"></div>
+     <div class="field"><label for="nd-surname">${T.surname}</label><input id="nd-surname" maxlength="40" value="${esc(nb.surname)}" autocomplete="off" autocapitalize="words"></div></div>
+     <div class="field"><label for="nd-phone">${T.phone}</label><input id="nd-phone" maxlength="40" type="tel" value="${esc(nb.phone)}" autocomplete="off"></div>`;
   }
   return `${wizHead(1,T.s_client)}${spSwitch()}<div class="card">${who}</div>${wizNav(false,true)}`;
 }
@@ -1668,8 +1678,10 @@ function commitDraftPet(){
   const fail=msg=>{if(box)box.innerHTML=`<div class="err">${msg}</div>`};
   if(!nb.draft.name){fail(T.e_pet(T.name.toLowerCase()));return}
   if(!nb.client||!famById(nb.client)){
-    if(!nb.fname){fail(T.e_fam);return}
-    nb.client=Store.addFamily(nb.fname,nb.phone);
+    if(!nb.firstName||!nb.surname){fail(T.e_fam);return}
+    if(!phoneOk(nb.phone)){fail(T.e_phone);return}
+    nb.fname=clientDisplay(nb.firstName,nb.surname);
+    nb.client=Store.addFamily(nb.fname,nb.phone,{firstName:nb.firstName,surname:nb.surname});
   }
   const size=sp==='cat'?'C':(nb.draft.size||'M');
   if(nb.editId){
@@ -1765,7 +1777,7 @@ function nbManual(){
 }
 
 /* ---------- New stay: step 2 (details and save) ---------- */
-const svcFields=(key,get)=>`<span class="flab">${T.extras}</span>`+svcFor(sp).map(s=>`<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg" role="group" aria-label="${T[s.k]}">${[0,1].map(v=>`<button type="button" data-act="nbsvc" data-s="${s.k}" data-k="${key}" data-v="${v}" aria-pressed="${!!get(s.k)===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`).join('');
+const svcFields=(key,get)=>`<span class="flab">${T.extras}</span>`+svcFor(sp).map(s=>`<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg svcseg" role="group" aria-label="${T[s.k]}">${[0,1].map(v=>`<button type="button" data-act="nbsvc" data-s="${s.k}" data-k="${key}" data-v="${v}" aria-pressed="${!!get(s.k)===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`).join('');
 /* optional first / last day of a treatment */
 const medDates=(px,d)=>`<div class="grid2 dates"><div class="field"><label for="${px}-ms">${T.med_from}</label><input type="date" id="${px}-ms" value="${d.medStart||''}"></div><div class="field"><label for="${px}-me">${T.med_to}</label><input type="date" id="${px}-me" value="${d.medEnd||''}"></div></div><span class="hint" style="margin-top:-6px">${T.med_hint}</span>`;
 /* tidy the dates before saving: no medication = no dates; an end with no start starts on dflt */
@@ -1775,22 +1787,42 @@ function fixMed(d,dflt){
   if(!d.medStart)d.medStart=dflt;
   return d.medEnd<d.medStart?T.med_err:null;
 }
-function viewWizCare(){
-  if(!nb.opt){nb.step=4;return viewWizSpace()}
-  const saved=nbPicked().filter(p=>!(nb.added||[]).includes(p.id));
-  let h=`${wizHead(5,T.s_care)}`;
-  saved.forEach(p=>{h+=`<div class="card"><p class="step">${badges([p.size])} ${esc(p.name)} <span class="hint" style="font-weight:400">${petLine(p)}</span></p>${alertBox(p)}
-    <dl class="kv"><dt>${T.food}</dt><dd>${esc(p.food)||'—'}</dd><dt>${T.meds}</dt><dd>${esc(p.meds)||T.none}</dd><dt>${T.notes}</dt><dd>${esc(p.notes)||'—'}</dd></dl>
-    ${svcFields('s:'+p.id,k=>nb.svcSaved[k][p.id])}</div>`});
-  nbPicked().filter(p=>(nb.added||[]).includes(p.id)).forEach(p=>{
-    h+=`<div class="card" id="care-${p.id}"><p class="step">${badges([p.size])} ${esc(p.name)} <span class="hint" style="font-weight:400">${petLine(p)}</span></p>
-     ${alertFields('nd-a-'+p.id,p,undefined,sp)}
-     <div class="field"><label for="nd-a-${p.id}-food">${T.food}</label><input id="nd-a-${p.id}-food" maxlength="200" value="${esc(p.food)}"></div>
+function careFoodFields(px,food){
+  const f=foodParts(food);
+  return `<div class="field"><span class="flab">${T.food}</span><div class="grid2"><div class="field"><label for="${px}-food">${T.food_what}</label><input id="${px}-food" maxlength="80" value="${esc(f.what)}"></div>
+    <div class="field"><label for="${px}-famt">${T.food_amount}</label><input id="${px}-famt" maxlength="40" value="${esc(f.amount)}"></div></div>
+    <div class="field"><label for="${px}-ftimes">${T.food_times}</label><input id="${px}-ftimes" maxlength="40" value="${esc(f.times)}"></div></div>`;
+}
+function careReadRow(label,value,empty){
+  const text=String(value||'').trim();
+  return `<div class="grow"><span class="flab">${label}</span>${text?`<span>${esc(text)}</span>`:`<button type="button" class="btn sm" data-act="careedit" data-p="${empty}">${T.care_add}</button>`}</div>`;
+}
+function careCard(p){
+  const editing=nb.careEdit===p.id;
+  const tags=(p.alerts||[]).map(k=>T.al[k]).filter(Boolean).join(', ');
+  let body='';
+  if(editing){
+    body=`${alertFields('nd-a-'+p.id,p,undefined,sp)}
+     ${careFoodFields('nd-a-'+p.id,p.food)}
      <div class="field"><label for="nd-a-${p.id}-meds">${T.meds}</label><input id="nd-a-${p.id}-meds" maxlength="200" value="${esc(p.meds)}" placeholder="${T.none}"></div>
      ${medDates('nd-a-'+p.id,p)}
      <div class="field"><label for="nd-a-${p.id}-notes">${T.notes}</label><textarea id="nd-a-${p.id}-notes" maxlength="1000" rows="2">${esc(p.notes)}</textarea></div>
-     ${svcFields('s:'+p.id,k=>nb.svcSaved[k][p.id])}</div>`;
-  });
+     <div class="actions"><button type="button" class="btn" data-act="carecancel" data-p="${p.id}">${T.cancel}</button><button type="button" class="btn primary" data-act="caresave" data-p="${p.id}">${T.save}</button></div>
+     <div id="care-err-${p.id}"></div>`;
+  }else{
+    body=`${alertBox(p)}
+     ${careReadRow(T.food,p.food,p.id)}
+     ${careReadRow(T.meds,p.meds,p.id)}
+     ${careReadRow(T.notes,p.notes,p.id)}
+     ${careReadRow(T.alerts,tags,p.id)}
+     <div class="actions"><button type="button" class="btn sm" data-act="careedit" data-p="${p.id}">${T.care_edit}</button></div>`;
+  }
+  return `<div class="card" id="care-${p.id}"><p class="step">${badges([p.size])} ${esc(p.name)} <span class="hint" style="font-weight:400">${petLine(p)}</span></p>${body}${svcFields('s:'+p.id,k=>nb.svcSaved[k][p.id])}</div>`;
+}
+function viewWizCare(){
+  if(!nb.opt){nb.step=4;return viewWizSpace()}
+  let h=`${wizHead(5,T.s_care)}`;
+  nbPicked().forEach(p=>{h+=careCard(p)});
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i];
     h+=`<div class="card"><p class="step">${T.new_n(sp,i+1)}</p>
      <div class="field"><label for="nd-p${i}-name">${T.name}</label><input id="nd-p${i}-name" maxlength="80" value="${esc(d.name)}" autocomplete="off" autocapitalize="words"></div>
@@ -1827,13 +1859,16 @@ function dupBookings(){
 function syncWiz(){
   const v=id=>{const el=document.getElementById(id);return el?el.value:null};
   const set=(o,k,x)=>{if(x!==null)o[k]=x.trim()};
-  set(nb,'fname',v('nd-fname'));set(nb,'phone',v('nd-phone'));
+  set(nb,'firstName',v('nd-first'));set(nb,'surname',v('nd-surname'));set(nb,'phone',v('nd-phone'));
+  if(nb.firstName||nb.surname)nb.fname=clientDisplay(nb.firstName,nb.surname);
   if(nb.step===2){syncDraft();return}
   if(nb.step!==5)return;
-  (nb.added||[]).forEach(id=>{const d=petById(id);if(!d)return;
-    set(d,'food',v(`nd-a-${id}-food`));set(d,'meds',v(`nd-a-${id}-meds`));set(d,'notes',v(`nd-a-${id}-notes`));
-    set(d,'medStart',v(`nd-a-${id}-ms`));set(d,'medEnd',v(`nd-a-${id}-me`));
-    set(d,'alertsNote',v(`nd-a-${id}-alnote`));if(document.getElementById(`nd-a-${id}-alnote`))d.alerts=pressedAlerts(`#care-${id} [data-act="altag"]`);});
+  if(nb.careEdit){const d=petById(nb.careEdit);if(d&&document.getElementById(`nd-a-${d.id}-food`)){
+    d.food=foodJoin(v(`nd-a-${d.id}-food`),v(`nd-a-${d.id}-famt`),v(`nd-a-${d.id}-ftimes`));
+    set(d,'meds',v(`nd-a-${d.id}-meds`));set(d,'notes',v(`nd-a-${d.id}-notes`));
+    set(d,'medStart',v(`nd-a-${d.id}-ms`));set(d,'medEnd',v(`nd-a-${d.id}-me`));
+    set(d,'alertsNote',v(`nd-a-${d.id}-alnote`));if(document.getElementById(`nd-a-${d.id}-alnote`))d.alerts=pressedAlerts(`#care-${d.id} [data-act="altag"]`);
+  }}
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i];
     set(d,'name',v(`nd-p${i}-name`));const br=v(`nd-p${i}-breed`);if(br!==null)d.breed=breedKey(br);
     const sz=v(`nd-p${i}-size`);if(sz)d.size=sz;
@@ -1847,8 +1882,10 @@ function nbNext(){
   const box=$('#nd-err');
   const fail=msg=>{if(box)box.innerHTML=`<div class="err">${msg}</div>`};
   if(nb.step===1){
-    if(!nb.client&&!nb.fname){fail(T.e_fam);return}
+    if(!nb.client&&(!nb.firstName||!nb.surname)){fail(T.e_fam);return}
+    if(!nb.client&&!phoneOk(nb.phone)){fail(T.e_phone);return}
     if(!nb.client){
+      nb.fname=clientDisplay(nb.firstName,nb.surname);
       const hit=similarClients(nb.fname,nb.phone);
       if(hit.length&&!nb.dupOk){fail(`${T.dup_client}<br>${hit.map(f=>esc(f.name)).join(', ')}<br><button class="btn sm" type="button" data-act="nbdupok">${T.save_anyway}</button>`);return}
     }
@@ -1866,6 +1903,7 @@ function nbNext(){
     if(!nb.s||!nb.e||nb.e<=nb.s){fail(T.err_dates);return}
   }
   if(nb.step===5){
+    if(nb.careEdit){fail(T.care_save_first);return}
     const errs=[];
     for(let i=0;i<nb.nNew;i++)if(!nb.news[i].name)errs.push(T.e_pet(T.new_n(sp,i+1).toLowerCase()));
     for(let i=0;i<nb.nNew;i++){const d=nb.news[i],r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)||T.new_n(sp,i+1)}: ${r}`)}
@@ -1881,7 +1919,8 @@ async function nbSave(){
   syncWiz();
   const box=$('#nd-err'),errs=[];
   if(!nb.opt){nb.step=4;render();return}
-  if(!nb.client&&!nb.fname)errs.push(T.e_fam);
+  if(!nb.client&&(!nb.firstName||!nb.surname))errs.push(T.e_fam);
+  if(!nb.client&&!phoneOk(nb.phone))errs.push(T.e_phone);
   for(let i=0;i<nb.nNew;i++)if(!nb.news[i].name)errs.push(T.e_pet(T.new_n(sp,i+1).toLowerCase()));
   for(let i=0;i<nb.nNew;i++){const d=nb.news[i],r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)||T.new_n(sp,i+1)}: ${r}`)}
   (nb.added||[]).forEach(id=>{const d=petById(id);if(!d||!nb.picked.includes(id))return;const r=fixMed(d,nb.s>TODAY?nb.s:TODAY);if(r)errs.push(`${esc(d.name)}: ${r}`)});
@@ -1899,7 +1938,7 @@ async function nbSave(){
       if(r){if(box){box.innerHTML=`<div class="err">${r==='m_alone'?`<b>${T.m_alone}.</b> ${T.al_back}`:r==='m_size'||r==='m_pair'?`${T[r]}. ${T.al_back}`:T.nb_changed}</div>`;box.scrollIntoView({block:'center'})}return}
       pend.push({cage:p.cage,fam:famKey,start:nb.s,end:nb.e,sizes:zs,lone});
     }
-    const fam=nb.client||Store.addFamily(nb.fname,nb.phone);
+    const fam=nb.client||Store.addFamily(clientDisplay(nb.firstName,nb.surname),nb.phone,{firstName:nb.firstName,surname:nb.surname});
     const ids=nb.picked.slice(),mySvc=svcFor(sp),want={};
     mySvc.forEach(s=>{want[s.k]=new Set(nb.picked.filter(id=>nb.svcSaved[s.k][id]))});
     (nb.added||[]).forEach(id=>{const d=petById(id);if(d)Store.updatePet(id,{food:d.food,meds:d.meds,notes:d.notes,medStart:d.medStart,medEnd:d.medEnd,alerts:d.alerts,alertsNote:d.alertsNote})});
@@ -2026,7 +2065,7 @@ function openStay(id,edit){
    ${ps.map(d=>{const o=obsOf(d.id).filter(x=>x.kind==='note'||x.kind==='problem'),op=openIssues(d.id);return `<div class="petcard"><div class="hd">${badges([d.size])}<b>${esc(d.name)}</b><span class="hint">${petLine(d)}</span><button class="linkbtn go" type="button" data-act="pet" data-p="${d.id}" data-back="${back}">${T.profile}</button></div>
      <dl><dt>${T.food}</dt><dd>${esc(d.food)||'—'}</dd><dt>${T.meds}</dt><dd>${d.meds?`<b class="warnt">${esc(d.meds)}</b>${medInfo(d).chip||medInfo(d).label?`<br>${medChip(medInfo(d))}`:''}`:T.none}</dd><dt>${T.notes}</dt><dd>${esc(d.notes)||'—'}</dd>
      <dt>${T.obs}</dt><dd>${op.length?op.map(i=>`<b class="${issueRed(i)?'badt':'warnt'}">${obsLine(i)||T.obs_tags.other} · ${T.day_n(issueDay(i))}</b>`).join('<br>'):o.length?`${obsLine(o[0])} <span class="hint">· ${fmtAt(o[0].at)}${o.length>1?` · +${o.length-1}`:''}</span>`:'—'}</dd></dl>
-     ${canEditStay(b)?svcFor(c.sp).map(s=>{const on=b[s.k].includes(d.id);return `<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg">${[0,1].map(v=>`<button type="button" data-act="svc" data-s="${s.k}" data-b2="${b.id}" data-p="${d.id}" data-v="${v}" aria-pressed="${on===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`}).join(''):''}</div>`}).join('')}
+     ${canEditStay(b)?svcFor(c.sp).map(s=>{const on=b[s.k].includes(d.id);return `<div class="grow"><span class="flab">${s.icon} ${T[s.k]}</span><div class="seg svcseg">${[0,1].map(v=>`<button type="button" data-act="svc" data-s="${s.k}" data-b2="${b.id}" data-p="${d.id}" data-v="${v}" aria-pressed="${on===!!v}">${v?T.yes:T.no}</button>`).join('')}</div></div>`}).join(''):''}</div>`}).join('')}
    ${canEditStay(b)?`<div class="moverow"><label class="flab" for="mv">${T.move_to}</label>${others.length?`<select id="mv">${others.map(x=>`<option value="${x.id}">${cname(x)}</option>`).join('')}</select><button class="btn blue sm" type="button" data-act="domove" data-b2="${b.id}">${T.move}</button><button class="btn sm" type="button" data-act="swapkennel" data-b2="${b.id}">${T.overlap_swap}</button>`:`<span class="hint">${T.no_other}</span>`}<label class="flab" for="mv-from">${T.move_from}</label><input id="mv-from" type="date" min="${b.start}" max="${add(b.end,-1)}"><label class="flab" for="mv-to">${T.move_to_date}</label><input id="mv-to" type="date" min="${add(b.start,1)}" max="${b.end}"><p class="hint">${T.move_part}</p></div>`:`<p class="hint">${T.stay_locked}</p>`}
    <div id="mvx"></div>
    <div class="card">${canEditStay(b)?`<div class="grid2"><div class="field"><label>${T.price}</label><input id="mn-price" type="number" min="0" step="0.01" value="${b.price||0}"></div><div class="field"><label>${T.deposit}</label><input id="mn-dep" type="number" min="0" step="0.01" value="${b.deposit||0}"></div></div>
@@ -2247,14 +2286,15 @@ function openClient(id,edit){
   if(edit||!f){
     sheet(f?T.edit_client:T.new_client,head(f?T.edit_client:T.new_client,f?esc(f.name):'')+`
      <div class="card" style="margin-top:12px" data-enter='[data-act="saveclient"]'>
-      <div class="field"><label for="cf-name">${T.fam_name}</label><input id="cf-name" maxlength="80" value="${esc(f?f.name:'')}" autocomplete="off" autocapitalize="words"></div>
-      <div class="field"><label for="cf-phone">${T.phone}</label><input id="cf-phone" maxlength="40" type="tel" value="${esc(f?f.phone:'')}" placeholder="${T.phone_ph}" autocomplete="off"></div>
+      <div class="grid2 names"><div class="field"><label for="cf-first">${T.first_name}</label><input id="cf-first" maxlength="40" value="${esc(f?(f.firstName||(!f.surname?f.name:'')):'')}" autocomplete="off" autocapitalize="words"></div>
+      <div class="field"><label for="cf-surname">${T.surname}</label><input id="cf-surname" maxlength="40" value="${esc(f?(f.surname||''):'')}" autocomplete="off" autocapitalize="words"></div></div>
+      <div class="field"><label for="cf-phone">${T.phone}</label><input id="cf-phone" maxlength="40" type="tel" value="${esc(f?f.phone:'')}" autocomplete="off"></div>
       <div class="field"><label for="cf-en">${T.emerg_name}</label><input id="cf-en" maxlength="80" value="${esc(f?f.emergencyName||'':'')}" autocomplete="off" autocapitalize="words"></div>
       <div class="field"><label for="cf-ep">${T.emerg_phone}</label><input id="cf-ep" maxlength="40" type="tel" value="${esc(f?f.emergencyPhone||'':'')}" autocomplete="off"></div>
       <div id="cf-err"></div>
       <div class="actions" style="margin-top:0"><button class="btn primary" type="button" data-act="saveclient" data-f="${f?f.id:''}">${T.save}</button>
        <button class="btn" type="button" data-act="${f?'client':'close'}" data-f="${f?f.id:''}">${T.cancel}</button></div></div>`,'c:'+(f?f.id:'new')+':e');
-    $('#cf-name').focus();return;
+    $('#cf-first').focus();return;
   }
   const mine=pets.filter(p=>p.fam===f.id),back='c:'+f.id;
   const all=bookings.filter(b=>b.fam===f.id).sort((a,b)=>a.start<b.start?1:-1);
@@ -2274,13 +2314,16 @@ function openClient(id,edit){
    <div class="actions" id="dx" style="margin-top:22px"><button class="btn danger" type="button" data-act="askdelfam" data-f="${f.id}">${T.del_client}</button></div>`,'c:'+f.id);
 }
 function saveClient(t){
-  const name=$('#cf-name').value.trim(),phone=$('#cf-phone').value.trim();
+  const firstName=$('#cf-first').value.trim(),surname=$('#cf-surname').value.trim(),phone=$('#cf-phone').value.trim();
+  const name=clientDisplay(firstName,surname);
   const emergencyName=(($('#cf-en')||{}).value||'').trim(),emergencyPhone=(($('#cf-ep')||{}).value||'').trim();
-  if(!name){$('#cf-err').innerHTML=`<div class="err">${T.e_fam}</div>`;$('#cf-name').focus();return}
+  if(!firstName){$('#cf-err').innerHTML=`<div class="err">${T.e_first}</div>`;$('#cf-first').focus();return}
+  if(!surname){$('#cf-err').innerHTML=`<div class="err">${T.e_surname}</div>`;$('#cf-surname').focus();return}
+  if(!phoneOk(phone)){$('#cf-err').innerHTML=`<div class="err">${T.e_phone}</div>`;$('#cf-phone').focus();return}
   let id=t.dataset.f;
   const dup=similarClients(name,phone,id||'');
   if(dup.length&&t.dataset.ok!=='1'){$('#cf-err').innerHTML=`<div class="err">${T.dup_client}<br>${dup.map(f=>esc(f.name)).join(', ')}<div class="actions"><button class="btn sm" type="button" data-act="saveclient" data-f="${id||''}" data-ok="1">${T.save_anyway}</button></div></div>`;return}
-  if(id)Store.updateFamily(id,{name,phone,emergencyName,emergencyPhone});else id=Store.addFamily(name,phone,{emergencyName,emergencyPhone});
+  if(id)Store.updateFamily(id,{name,firstName,surname,phone,emergencyName,emergencyPhone});else id=Store.addFamily(name,phone,{firstName,surname,emergencyName,emergencyPhone});
   toast(T.client_saved);openClient(id);render();
 }
 function stayFor(id){
@@ -2529,6 +2572,24 @@ document.addEventListener('click',e=>{
     case 'nbsvc':{const on=D.v==='1',k=D.k;if(k[0]==='s')nb.svcSaved[D.s][k.slice(2)]=on;else nb.news[Number(k.slice(2))].svc[D.s]=on;
       [...t.parentElement.children].forEach(b=>b.setAttribute('aria-pressed',b===t));break}
     case 'nbsave':nbSave();break;
+    case 'careedit':{
+      if(nb.careEdit&&nb.careEdit!==D.p){toast(T.care_save_first,true);break}
+      const p=petById(D.p);if(!p)break;
+      nb.careSnap={id:p.id,food:p.food,meds:p.meds,notes:p.notes,medStart:p.medStart,medEnd:p.medEnd,alerts:(p.alerts||[]).slice(),alertsNote:p.alertsNote||''};
+      nb.careEdit=p.id;render();break}
+    case 'carecancel':{
+      const s=nb.careSnap,p=s&&petById(s.id);
+      if(p)Object.assign(p,{food:s.food,meds:s.meds,notes:s.notes,medStart:s.medStart,medEnd:s.medEnd,alerts:s.alerts,alertsNote:s.alertsNote});
+      nb.careEdit='';nb.careSnap=null;render();break}
+    case 'caresave':{
+      syncWiz();
+      const p=petById(D.p);if(!p)break;
+      const box=$('#care-err-'+p.id);
+      const bad=fixMed(p,nb.s>TODAY?nb.s:TODAY);
+      if(bad){if(box)box.innerHTML=`<div class="err">${bad}</div>`;break}
+      if(medDup(p.meds)){if(box)box.innerHTML=`<div class="err">${T.dup_med}</div>`;break}
+      Store.updatePet(p.id,{food:p.food,meds:p.meds,notes:p.notes,medStart:p.medStart,medEnd:p.medEnd,alerts:p.alerts,alertsNote:p.alertsNote});
+      nb.careEdit='';nb.careSnap=null;toast(T.pet_saved);render();break}
     /* clients, pets */
     case 'client':openClient(D.f,D.mode==='edit');break;
     case 'newclient':openClient(null,true);break;
