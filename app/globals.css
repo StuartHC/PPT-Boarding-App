@@ -88,7 +88,7 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0 0 2px;text-wrap
 .timerow{grid-column:1/-1}
 .timerow label{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:12px;color:var(--muted);font-weight:700}
 .timerow label span{flex:0 0 auto;min-width:0}
-.timerow input{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink);width:7.6em;min-height:32px;flex:0 0 7.6em}
+.timerow input{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink);width:9.6em;min-height:32px;flex:0 0 9.6em}
 .kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media (min-width:680px){.kgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kcell{position:relative;min-height:64px;border:0;border-radius:12px;padding:8px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}
@@ -326,7 +326,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .item .rt.go{color:var(--accent);font-weight:800;font-size:15px}
 .field label,.flab{font-size:15px}
 input,select,textarea{font-size:17px;min-height:48px}
-.timerow input[type="time"]{font-size:12px;font-weight:700;min-height:32px;height:32px;width:7.6em;max-width:7.6em;padding:4px 6px;flex:0 0 7.6em}
+.timerow input[type="time"]{font-size:12px;font-weight:700;min-height:32px;height:32px;width:9.6em;max-width:9.6em;padding:4px 6px;flex:0 0 9.6em}
 .seg button{font-size:15px;min-height:44px;padding:8px 14px}
 .seg button.num{min-width:48px;justify-content:center;font-weight:800}
 /* date fields: iOS gives them its own minimum width and they overflow; the native look is removed so they keep to their column
